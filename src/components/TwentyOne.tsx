@@ -4,7 +4,7 @@ import { totalStatus } from "../lib/total-status";
 import { Button } from "./ui/button";
 import type { RoomAction, RoomView } from "../lib/room-game";
 import {
-  aiStep, hit, newGame, playTrump, startRound, stay, total, TRUMPS, START_HP, type Difficulty, type State, type TrumpEvent,
+  aiStep, hit, newGame, playTrump, startRound, stay, total, TRUMPS, START_HP, type Difficulty, type State, type TrumpEvent, type TrumpId,
 } from "../lib/twentyone";
 
 function Card({ value, hidden, from }: { value: number; hidden?: boolean; from: "up" | "down" }) {
@@ -20,7 +20,7 @@ function Card({ value, hidden, from }: { value: number; hidden?: boolean; from: 
   );
 }
 
-function trumpSymbol(id: (typeof TRUMPS extends Record<infer K, unknown> ? K : never)): string {
+function trumpSymbol(id: TrumpId): string {
   const symbols: Record<string, string> = {
     draw2: "②", draw3: "③", draw4: "④", draw5: "⑤", draw6: "⑥", draw7: "⑦",
     remove: "⊖", return: "↶", exchange: "⇄", perfect: "★", perfectplus: "★+",
