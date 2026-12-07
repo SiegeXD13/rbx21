@@ -869,7 +869,7 @@
 
 
 /* Minimal end screen: quick black flicker, then a clean permanent blackout. */
-.ending-cinematic { position: fixed; inset: 0; z-index: 120; overflow: hidden; isolation: isolate; background: #000; color: #eee; }
+.ending-cinematic { position: fixed; inset: 0; z-index: 120; overflow: hidden; isolation: isolate; background: transparent; color: #eee; }
 .ending-flicker { position: absolute; inset: 0; background: #000; animation: ending-screen-flicker 2.1s steps(1, end) forwards; }
 @keyframes ending-screen-flicker {
   0%, 9%, 18%, 29%, 39%, 48%, 57% { opacity: 0; }
