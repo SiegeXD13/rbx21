@@ -7,12 +7,33 @@ import {
   aiStep, hit, newGame, playTrump, startRound, stay, total, TRUMPS, START_HP, type Difficulty, type State, type TrumpEvent, type TrumpId,
 } from "../lib/twentyone";
 
+function GameOverScene({ won, onRestart, busy }: { won: boolean; onRestart: () => void; busy: boolean }) {
+  return (
+    <div className={`ending-cinematic ${won ? "ending-winner" : "ending-loser"}`} role="dialog" aria-modal="true" aria-label={won ? "You won" : "You lose"}>
+      <div className="ending-scene" aria-hidden="true">
+        <div className="ending-room-glow" />
+        <div className="ending-figure ending-figure-far"><span className="ending-head" /><span className="ending-body" /></div>
+        <div className="ending-figure ending-figure-near"><span className="ending-head" /><span className="ending-body" /></div>
+        <div className="ending-saw"><span /></div>
+        <div className="ending-censor" />
+        <div className="ending-gloved-hands"><i /><i /></div>
+      </div>
+      <div className="ending-blackout" />
+      <div className="ending-title">
+        <div className="ending-title-main">{won ? "YOU WON..." : "YOU LOSE"}</div>
+        {won && <div className="ending-title-sub">but at what cost?</div>}
+        <Button variant="ghost" className="btn mt-8 h-auto" disabled={busy} onClick={onRestart}>New game</Button>
+      </div>
+    </div>
+  );
+}
+
 function Card({ value, hidden, from }: { value: number; hidden?: boolean; from: "up" | "down" }) {
   const tilt = ((value * 37) % 7) - 3;
   return (
     <div
       style={{ ["--tilt" as string]: `${tilt}deg` }}
-      className={`${from === "up" ? "deal-from-up" : "deal-from-down"} worn-card relative flex h-24 w-16 shrink-0 items-center justify-center rounded-md text-3xl font-bold sm:h-28 sm:w-20 ${hidden ? "card-back text-primary" : "text-card-foreground"}`}
+      className={`${from === "up" ? "deal-from-up" : "deal-from-down"} ${hidden ? "" : "card-face-reveal"} card-3d worn-card relative flex h-24 w-16 shrink-0 items-center justify-center rounded-md text-3xl font-bold sm:h-28 sm:w-20 ${hidden ? "card-back text-primary" : "text-card-foreground"}`}
     >
       {hidden ? "" : value}
       {!hidden && <span className="absolute top-1 left-1.5 text-xs opacity-70">{value}</span>}
@@ -140,6 +161,26 @@ function Heart({ on, i, low }: { on: boolean; i: number; low: boolean }) {
   );
 }
 
+function BetChips({ bet, side }: { bet: number; side: "up" | "down" }) {
+  const count = Math.min(12, Math.max(0, bet));
+  return (
+    <div className={`bet-chip-scene bet-chip-scene-${side}`} aria-label={`${bet} betting chips`}>
+      <div className="bet-chip-stack" aria-hidden="true">
+        {Array.from({ length: count }, (_, i) => (
+          <span key={i} className="bet-chip" style={{ bottom: `${i * 5}px`, zIndex: i + 1 }} />
+        ))}
+      </div>
+      <span className="bet-gloved-hand" aria-hidden="true">
+        <svg viewBox="0 0 120 76">
+          <path d="M5 48L24 42L35 25Q39 19 44 24L48 34L54 12Q57 5 63 9L65 32L72 14Q76 8 81 13L79 37L89 24Q95 19 99 26L91 48Q84 65 62 68L28 67Z" fill="#08090b" stroke="#34363a" strokeWidth="2"/>
+          <path d="M5 48L28 45L33 69L4 69Z" fill="#111318"/>
+          <path d="M4 47L29 43L33 51L6 56Z" fill="#77777b" opacity=".55"/>
+        </svg>
+      </span>
+    </div>
+  );
+}
+
 function Hp({ hp, label }: { hp: number; label: string }) {
   const low = hp > 0 && hp <= 3;
   return (
@@ -252,8 +293,17 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
         ? (s.turn === "player" ? "TIMES UP!" : "OPPONENT DIDN'T MOVE...")
         : null;
 
+  const gameWon = s.player.hp > 0;
+
   return (
     <main className="vignette min-h-dvh bg-background font-display text-foreground">
+      {s.phase === "gameOver" && (
+        <GameOverScene
+          won={gameWon}
+          onRestart={() => room ? onAction?.("restart") : setS(newGame())}
+          busy={busy}
+        />
+      )}
       {dangerPulse !== null && (
         <div aria-hidden="true" className="low-life-edges pointer-events-none fixed inset-0 z-[60]" style={{ ["--danger-pulse-duration" as string]: `${dangerPulse}s` }} />
       )}
@@ -399,7 +449,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <Hp hp={s.ai.hp} label={opponent} />
             <span className="text-xs text-muted-foreground">
-              Bet {s.ai.bet} · Trumps {room?.opponentTrumps ?? s.ai.trumps.length} · {reveal ? total(s.ai) : `? + ${aiVisible}`}
+              <span className="inline-flex items-center gap-2"><BetChips bet={s.ai.bet} side="down" />Bet {s.ai.bet}</span> · Trumps {room?.opponentTrumps ?? s.ai.trumps.length} · {reveal ? total(s.ai) : `? + ${aiVisible}`}
             </span>
           </div>
           <div className="flex items-center justify-between gap-3">
@@ -439,7 +489,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <Hp hp={s.player.hp} label="You" />
             <span className="text-xs text-muted-foreground">
-              Bet {s.player.bet} · Total{" "}
+              <span className="inline-flex items-center gap-2"><BetChips bet={s.player.bet} side="up" />Bet {s.player.bet}</span> · Total{" "}
               <span className={totalClasses[totalStatus(total(s.player), s.target)]}>{total(s.player)}</span>
             </span>
           </div>
