@@ -57,6 +57,7 @@ export type State = {
 };
 
 export const START_HP = 10;
+export const MAX_HAND_CARDS = 10;
 export const other = (s: Side): Side => (s === "player" ? "ai" : "player");
 export const total = (h: Hand) => h.cards.reduce((a, b) => a + b, 0);
 const who = (s: Side) => (s === "player" ? "You" : "Hoffman");
@@ -66,7 +67,7 @@ export function randomTrump(): TrumpId {
 }
 
 function drawRandom(s: State, side: Side) {
-  if (!s.deck.length) return;
+  if (!s.deck.length || s[side].cards.length >= MAX_HAND_CARDS) return;
   const i = Math.floor(Math.random() * s.deck.length);
   const [c] = s.deck.splice(i, 1);
   if (c !== undefined) s[side].cards.push(c);
@@ -108,7 +109,7 @@ export function startRound(prev: State): State {
 export function hit(prev: State): State {
   const s = structuredClone(prev);
   const side = s.turn;
-  if (!s.deck.length) return s;
+  if (!s.deck.length || s[side].cards.length >= MAX_HAND_CARDS) return s;
   drawRandom(s, side);
   if (Math.random() < 0.35) giveTrump(s, side);
   s.log.unshift(`${who(side)} drew a card.`);
@@ -147,7 +148,8 @@ export function playTrump(prev: State, index: number): State {
   let detail = "";
   if (n) {
     const i = s.deck.indexOf(n);
-    if (i >= 0) { s.deck.splice(i, 1); me.cards.push(n); detail = `${sub} drew the ${n}.`; }
+    if (me.cards.length >= MAX_HAND_CARDS) detail = `${sub} already has the maximum of ${MAX_HAND_CARDS} cards. Nothing was drawn.`;
+    else if (i >= 0) { s.deck.splice(i, 1); me.cards.push(n); detail = `${sub} drew the ${n}.`; }
     else detail = `The ${n} wasn't in the deck. Nothing happened.`;
   } else if (id === "remove") {
     const c = opp.cards.length > 1 ? opp.cards.pop() : undefined;
@@ -163,7 +165,8 @@ export function playTrump(prev: State, index: number): State {
     if (a !== undefined && b !== undefined) { me.cards.push(b); opp.cards.push(a); detail = `${sub} swapped a ${a} for ${opp_} ${b}.`; }
     else { if (a !== undefined) me.cards.push(a); detail = "There was nothing to swap."; }
   } else if (id === "perfect") {
-    if (s.deck.length) {
+    if (me.cards.length >= MAX_HAND_CARDS) detail = `${sub} already has the maximum of ${MAX_HAND_CARDS} cards. Nothing was drawn.`;
+    else if (s.deck.length) {
       const room = s.target - total(me);
       const fits = s.deck.filter((c) => c <= room);
       const pick = fits.length ? Math.max(...fits) : Math.min(...s.deck);
@@ -172,7 +175,8 @@ export function playTrump(prev: State, index: number): State {
     } else detail = "The deck is empty.";
       } else if (id === "perfectplus") {
     opp.bet += 3;
-    if (s.deck.length) {
+    if (me.cards.length >= MAX_HAND_CARDS) detail = `${sub} already has the maximum of ${MAX_HAND_CARDS} cards. The opponent bet still increased by 3.`;
+    else if (s.deck.length) {
       const room = s.target - total(me);
       const fits = s.deck.filter((c) => c <= room);
       const pick = fits.length ? Math.max(...fits) : Math.min(...s.deck);
@@ -287,6 +291,7 @@ export function aiKnowledge(s: State) {
 export function aiStep(s: State, difficulty: Difficulty = "medium"): State {
   const me = s.ai;
   const t = total(me);
+  if (me.cards.length >= MAX_HAND_CARDS) return stay(s);
   const find = (id: TrumpId) => me.trumps.indexOf(id);
   const knowledge = aiKnowledge(s);
   const pVisible = knowledge.playerVisible;
