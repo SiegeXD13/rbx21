@@ -187,6 +187,7 @@ export function playTrump(prev: State, index: number): State {
   } else if (id === "oneup" || id === "twoup") {
     const up = id === "oneup" ? 1 : 2;    opp.bet += up; detail = `${opp_[0]?.toUpperCase()}${opp_.slice(1)} bet went up by ${up} to ${opp.bet}.`;
   } else if (id === "allin") {
+    me.trumps = me.trumps.filter((trump) => trump !== "allin");
     opp.bet += 3;
     s.allInUsed[side] = true;
     detail = `${sub} played All In! ${opp_} bet increased by 3 to ${opp.bet}. This player has used their All In for the game.`;
@@ -325,7 +326,7 @@ export function aiStep(s: State, difficulty: Difficulty = "medium"): State {
     }
   }
     const allin = find("allin");
-  if (allin >= 0 && t >= s.target - 2 && t <= s.target && me.hp >= s.player.hp) return playTrump(s, allin);
+  if (allin >= 0 && !s.allInUsed?.ai && t >= s.target - 2 && t <= s.target && me.hp >= s.player.hp) return playTrump(s, allin);
   const sh = find("shield");
   if (sh >= 0 && me.bet > 1) return playTrump(s, sh);
   const safe = knowledge.unknown.length
