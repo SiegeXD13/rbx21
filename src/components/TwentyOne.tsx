@@ -11,16 +11,28 @@ function GameOverScene({ won, onRestart, busy }: { won: boolean; onRestart: () =
   return (
     <div className={`ending-cinematic ${won ? "ending-winner" : "ending-loser"}`} role="dialog" aria-modal="true" aria-label={won ? "You won" : "You lose"}>
       <div className="ending-scene" aria-hidden="true">
+        <div className="ending-room-ceiling" />
+        <div className="ending-room-backwall" />
+        <div className="ending-room-leftwall" />
+        <div className="ending-room-rightwall" />
+        <div className="ending-room-floor" />
         <div className="ending-room-glow" />
+        <div className="ending-room-lights"><i /><i /><i /></div>
+        <div className="ending-opponent-chair" />
         <div className="ending-opponent">
           <span className="ending-head" />
           <span className="ending-body" />
         </div>
+        <div className="ending-saw-mount" />
         <div className="ending-saw-chain" />
         <div className="ending-saw">
+          <span className="ending-saw-inner" />
           <span className="ending-saw-hub" />
         </div>
-        <div className="ending-table-edge" />
+        <div className="ending-table">
+          <div className="ending-table-surface" />
+          <div className="ending-table-front" />
+        </div>
         <div className="ending-impact-flash" />
       </div>
       <div className="ending-blackout" />
