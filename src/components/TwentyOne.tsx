@@ -178,20 +178,6 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
         <div aria-hidden="true" className="low-life-edges pointer-events-none fixed inset-0 z-[60]" style={{ ["--danger-pulse-duration" as string]: `${dangerPulse}s` }} />
       )}
       <div className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-4 px-4 py-5">
-        {(room?.status === "playing" || (!room && ((s.phase === "turn" && s.turn === "player") || localTimeoutIsFresh))) && (
-          <div className="mx-auto flex h-[120px] w-full max-w-[360px] shrink-0 items-center justify-center text-center" aria-live="polite">
-            {timeoutMessage ? (
-              <span className="animate-pulse text-[clamp(1.15rem,4vw,1.8rem)] font-bold leading-tight text-[#ff2424]" style={{ fontFamily: '"Rye", Georgia, serif' }}>
-                {timeoutMessage}
-              </span>
-            ) : (
-              <span className={`text-[42px] leading-none tabular-nums transition-colors duration-200 ${secondsLeft !== null && secondsLeft <= 10 ? "text-[#ff2424]" : "text-[#ead69b]"}`} style={{ fontFamily: '"Rye", Georgia, serif' }}>
-                {secondsLeft ?? 30}
-              </span>
-            )}
-          </div>
-        )}
-
         {shown && (
           <div key={shown.seq} role="status" onClick={() => setShown(null)} className="trump-reveal fixed inset-0 z-50 flex items-center justify-center bg-background/70 p-6">
             <div className="worn-card max-w-xs rounded-lg p-6 text-center" style={{ ["--tilt" as string]: "0deg" }}>
@@ -217,6 +203,19 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
         <section className="felt relative overflow-hidden rounded-xl border border-border p-4">
           <div className="lamp-dim pointer-events-none absolute inset-0" />
           <div className="spotlight pointer-events-none absolute inset-0" />
+          {(room?.status === "playing" || (!room && ((s.phase === "turn" && s.turn === "player") || localTimeoutIsFresh))) && (
+            <div className="pointer-events-none absolute left-1/2 top-0 z-10 flex h-[100px] w-[220px] -translate-x-1/2 items-center justify-center px-2 text-center" aria-live="polite">
+              {timeoutMessage ? (
+                <span className="animate-pulse text-[clamp(1rem,3vw,1.5rem)] font-bold leading-tight text-[#ff2424]" style={{ fontFamily: '"Rye", Georgia, serif' }}>
+                  {timeoutMessage}
+                </span>
+              ) : (
+                <span className={`text-[42px] leading-none tabular-nums transition-colors duration-200 ${secondsLeft !== null && secondsLeft <= 10 ? "text-[#ff2424]" : "text-[#ead69b]"}`} style={{ fontFamily: '"Rye", Georgia, serif' }}>
+                  {secondsLeft ?? 30}
+                </span>
+              )}
+            </div>
+          )}
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <Hp hp={s.ai.hp} label={opponent} />
             <span className="text-xs text-muted-foreground">
