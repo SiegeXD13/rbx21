@@ -20,6 +20,39 @@ function Card({ value, hidden, from }: { value: number; hidden?: boolean; from: 
   );
 }
 
+function TrumpSymbol({ id, className = "" }: { id: TrumpId; className?: string }) {
+  if (id === "allin") {
+    return (
+      <svg viewBox="0 0 120 90" className={className} role="img" aria-label="A huge pile of poker chips" fill="none" stroke="#c62835" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+        <g>
+          <path d="M12 63v8c0 5 13 9 29 9s29-4 29-9v-8" />
+          <ellipse cx="41" cy="63" rx="29" ry="9" />
+          <path d="M12 55v8c0 5 13 9 29 9s29-4 29-9v-8" />
+          <ellipse cx="41" cy="55" rx="29" ry="9" />
+          <path d="M12 47v8c0 5 13 9 29 9s29-4 29-9v-8" />
+          <ellipse cx="41" cy="47" rx="29" ry="9" />
+        </g>
+        <g>
+          <path d="M53 39v8c0 5 12 9 27 9s27-4 27-9v-8" />
+          <ellipse cx="80" cy="39" rx="27" ry="9" />
+          <path d="M53 31v8c0 5 12 9 27 9s27-4 27-9v-8" />
+          <ellipse cx="80" cy="31" rx="27" ry="9" />
+          <path d="M53 23v8c0 5 12 9 27 9s27-4 27-9v-8" />
+          <ellipse cx="80" cy="23" rx="27" ry="9" />
+        </g>
+        <g>
+          <path d="M4 35v7c0 4 8 7 18 7s18-3 18-7v-7" />
+          <ellipse cx="22" cy="35" rx="18" ry="7" />
+          <path d="M4 27v8c0 4 8 7 18 7s18-3 18-7v-8" />
+          <ellipse cx="22" cy="27" rx="18" ry="7" />
+        </g>
+        <path d="M22 27l4 3m-4-3-4 3M41 47l5 3m-5-3-5 3M80 23l5 3m-5-3-5 3" strokeWidth="2" />
+      </svg>
+    );
+  }
+  return <span className={className}>{trumpSymbol(id)}</span>;
+}
+
 function trumpSymbol(id: TrumpId): string {
   const symbols: Record<string, string> = {
     draw2: "②", draw3: "③", draw4: "④", draw5: "⑤", draw6: "⑥", draw7: "⑦",
@@ -229,7 +262,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
                     aria-label={`Select ${TRUMPS[id].name}`}
                   >
                     <span className="self-start text-[9px] uppercase tracking-widest opacity-65">21 · Trump</span>
-                    <span className="text-4xl leading-none text-primary">{trumpSymbol(id)}</span>
+                    <TrumpSymbol id={id} className="h-10 w-12 text-4xl leading-none text-primary" />
                     <span className="text-center">
                       <span className="block text-sm font-bold leading-tight">{TRUMPS[id].name}</span>
                       <span className="mt-1 block text-[10px] leading-tight opacity-75">{TRUMPS[id].text}</span>
@@ -262,12 +295,12 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
               aria-label={`Use ${TRUMPS[s.player.trumps[selectedTrump]].name}`}
             >
               <span className="self-start text-xs uppercase tracking-[0.2em] opacity-70">21 · Trump</span>
-              <span className="text-7xl leading-none text-primary" aria-hidden="true">{trumpSymbol(s.player.trumps[selectedTrump])}</span>
+              <TrumpSymbol id={s.player.trumps[selectedTrump]} className="h-28 w-36 text-7xl leading-none text-primary" />
               <span className="text-center">
                 <span className="block text-2xl font-bold">{TRUMPS[s.player.trumps[selectedTrump]].name}</span>
                 <span className="mt-2 block text-sm leading-relaxed opacity-80">{TRUMPS[s.player.trumps[selectedTrump]].text}</span>
               </span>
-              <span className="self-end rotate-180 text-xl text-primary" aria-hidden="true">{trumpSymbol(s.player.trumps[selectedTrump])}</span>
+              <TrumpSymbol id={s.player.trumps[selectedTrump]} className="h-7 w-9 rotate-180 text-xl text-primary" />
               <span className="absolute bottom-3 left-3 text-[10px] uppercase tracking-widest opacity-50">Tap again to use</span>
             </button>
           </div>
@@ -311,7 +344,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
                       style={{ marginLeft: `${(i - (shown.length - 1) / 2) * 13}px`, transform: `translate(-50%, -50%) rotate(${tilt}deg)`, ["--tilt" as string]: "0deg" }}
                     >
                       <span className="text-[7px] uppercase opacity-60">21</span>
-                      <span className="text-lg leading-none text-primary">{trumpSymbol(id)}</span>
+                      <TrumpSymbol id={id} className="h-7 w-9 text-lg leading-none text-primary" />
                       <span className="w-full truncate text-center text-[6px] font-bold">{TRUMPS[id].name}</span>
                     </span>
                   );
