@@ -103,6 +103,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
 
   const [shown, setShown] = useState<TrumpEvent | null>(null);
   const [selectedTrump, setSelectedTrump] = useState<number | null>(null);
+  const [trumpFanOpen, setTrumpFanOpen] = useState(false);
   const [timerNow, setTimerNow] = useState(Date.now());
   const [serverOffset, setServerOffset] = useState(0);
   const [localTurnDeadline, setLocalTurnDeadline] = useState<number | null>(null);
@@ -152,6 +153,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
 
   useEffect(() => {
     setSelectedTrump(null);
+    setTrumpFanOpen(false);
   }, [s?.turn, s?.phase, s?.round, room?.status]);
 
   useEffect(() => {
@@ -204,6 +206,41 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
           </div>
         )}
 
+        {trumpFanOpen && s.player.trumps.length > 0 && (
+          <div
+            className="fixed inset-0 z-[65] flex items-center justify-center bg-black/45 px-3 backdrop-blur-[2px]"
+            onClick={() => setTrumpFanOpen(false)}
+            role="presentation"
+          >
+            <div className="w-full max-w-[1100px]" onClick={(event) => event.stopPropagation()}>
+              <div className="mb-3 text-center text-xs uppercase tracking-[0.25em] text-[#ead69b]">Choose a trump card</div>
+              <div className="flex max-h-[72vh] items-center gap-2 overflow-x-auto overflow-y-hidden px-2 py-4">
+                {s.player.trumps.map((id, i) => (
+                  <button
+                    key={`fan-${id}-${i}`}
+                    type="button"
+                    disabled={!myTurn}
+                    onClick={() => {
+                      setSelectedTrump(i);
+                      setTrumpFanOpen(false);
+                    }}
+                    className="trump-card-face deal-from-up worn-card relative flex h-[min(52vw,210px)] min-h-[150px] w-[min(31vw,138px)] min-w-[105px] shrink-0 flex-col items-center justify-between rounded-lg p-2.5 text-card-foreground shadow-xl transition-all duration-300 hover:-translate-y-3 hover:scale-105 disabled:cursor-not-allowed disabled:opacity-70"
+                    style={{ ["--tilt" as string]: "0deg" }}
+                    aria-label={`Select ${TRUMPS[id].name}`}
+                  >
+                    <span className="self-start text-[9px] uppercase tracking-widest opacity-65">21 · Trump</span>
+                    <span className="text-4xl leading-none text-primary">{trumpSymbol(id)}</span>
+                    <span className="text-center">
+                      <span className="block text-sm font-bold leading-tight">{TRUMPS[id].name}</span>
+                      <span className="mt-1 block text-[10px] leading-tight opacity-75">{TRUMPS[id].text}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <div className="mt-2 text-center text-xs text-white/75">Tap a card to inspect it · Tap outside to close</div>
+            </div>
+          </div>
+        )}
         {selectedTrump !== null && s.player.trumps[selectedTrump] && (
           <div
             className="fixed inset-0 z-[70] flex items-center justify-center bg-black/65 p-6 backdrop-blur-[2px]"
@@ -254,33 +291,34 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
           <div className="lamp-dim pointer-events-none absolute inset-0" />
           <div className="spotlight pointer-events-none absolute inset-0" />
           {s.player.trumps.length > 0 && (
-            <div className="absolute right-2 top-1/2 z-20 flex w-[76px] -translate-y-1/2 flex-col items-center sm:right-3" aria-label="Your trump card pile">
-              <span className="mb-2 rounded bg-black/45 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-[#ead69b]">Trumps · {s.player.trumps.length}</span>
-              <div className="relative w-[70px]" style={{ height: `${88 + Math.max(0, s.player.trumps.length - 1) * 29}px` }}>
-                {s.player.trumps.map((id, i) => {
-                  const middle = (s.player.trumps.length - 1) / 2;
-                  const tilt = (i - middle) * 3;
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                setSelectedTrump(null);
+                setTrumpFanOpen(true);
+              }}
+              className="absolute right-3 top-1/2 z-20 flex h-[92px] w-[116px] -translate-y-1/2 flex-col items-center justify-center"
+              aria-label={`Open ${s.player.trumps.length} trump cards`}
+            >
+              <span className="relative block h-[66px] w-[104px]">
+                {s.player.trumps.slice(0, Math.min(5, s.player.trumps.length)).map((id, i, shown) => {
+                  const tilt = (i - (shown.length - 1) / 2) * 4;
                   return (
-                    <button
-                      key={`${id}-${i}`}
-                      type="button"
-                      disabled={!myTurn}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        setSelectedTrump(i);
-                      }}
-                      className="trump-card-back deal-from-up worn-card absolute left-0 flex h-[88px] w-[66px] flex-col items-center justify-between rounded-md border border-[#d6c49c] px-1 py-2 text-card-foreground shadow-lg transition-all duration-300 hover:z-30 hover:scale-105 disabled:cursor-not-allowed disabled:opacity-70"
-                      style={{ top: `${i * 29}px`, transform: `rotate(${tilt}deg)`, ["--tilt" as string]: "0deg" }}
-                      aria-label={`Select ${TRUMPS[id].name}`}
+                    <span
+                      key={`pile-${id}-${i}`}
+                      className="trump-card-back worn-card absolute left-1/2 top-1/2 flex h-[62px] w-[45px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-between rounded-md border border-[#d6c49c] px-0.5 py-1 text-card-foreground shadow-lg transition-all duration-300"
+                      style={{ marginLeft: `${(i - (shown.length - 1) / 2) * 13}px`, transform: `translate(-50%, -50%) rotate(${tilt}deg)`, ["--tilt" as string]: "0deg" }}
                     >
-                      <span className="text-[8px] uppercase tracking-widest opacity-60">21</span>
-                      <span className="text-2xl leading-none text-primary">{trumpSymbol(id)}</span>
-                      <span className="w-full truncate text-center text-[8px] font-semibold">{TRUMPS[id].name}</span>
-                    </button>
+                      <span className="text-[7px] uppercase opacity-60">21</span>
+                      <span className="text-lg leading-none text-primary">{trumpSymbol(id)}</span>
+                      <span className="w-full truncate text-center text-[6px] font-bold">{TRUMPS[id].name}</span>
+                    </span>
                   );
                 })}
-              </div>
-            </div>
+              </span>
+              <span className="mt-1 rounded bg-black/55 px-2 py-0.5 text-[9px] uppercase tracking-wider text-[#ead69b]">Trumps · {s.player.trumps.length}</span>
+            </button>
           )}
           {(room?.status === "playing" || (!room && ((s.phase === "turn" && s.turn === "player") || localTimeoutIsFresh))) && (
             <div className="pointer-events-none absolute left-1/2 top-0 z-10 flex h-[100px] w-[220px] -translate-x-1/2 items-center justify-center px-2 text-center" aria-live="polite">
