@@ -30,3 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Keep player low-life pulse timing in a browser-safe pure helper, with its threshold and progression tested separately from CSS; this keeps the warning tied to player lives without changing game rules.
+- Classify total highlights with a pure current-target helper and pass null for hidden scores; this supports target-changing trumps without leaking the opponent's hidden card.

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { lowLifePulseDuration } from "../lib/low-life";
+import { totalStatus } from "../lib/total-status";
 import {
   aiStep, hit, newGame, playTrump, startRound, stay, total, TRUMPS, START_HP, type State, type TrumpEvent,
 } from "../lib/twentyone";
@@ -19,10 +20,18 @@ function Card({ value, hidden, from }: { value: number; hidden?: boolean; from: 
   );
 }
 
-function BigTotal({ value, bust, label }: { value: string; bust: boolean; label: string }) {
+const totalClasses = {
+  exact: "text-total-gold total-golden-glow",
+  near: "text-total-gold",
+  bust: "text-primary",
+  normal: "text-foreground",
+};
+
+function BigTotal({ value, score, target, label }: { value: string; score: number | null; target: number; label: string }) {
+  const status = totalStatus(score, target);
   return (
     <div className="flex shrink-0 flex-col items-center leading-none">
-      <span className={`total-glow text-5xl sm:text-6xl ${bust ? "text-primary" : "text-foreground"}`}>{value}</span>
+      <span className={`${status === "exact" ? "" : "total-glow"} text-5xl sm:text-6xl ${totalClasses[status]}`}>{value}</span>
       <span className="mt-1 text-[10px] uppercase tracking-widest text-muted-foreground">{label}</span>
     </div>
   );
@@ -137,7 +146,7 @@ export default function TwentyOne() {
             <div className="flex min-w-0 gap-2 overflow-x-auto p-2">
               {s.ai.cards.map((c, i) => <Card key={`${s.round}-${i}-${c}`} value={c} hidden={i === 0 && !reveal} from="down" />)}
             </div>
-            <BigTotal value={reveal ? String(total(s.ai)) : `?+${aiVisible}`} bust={reveal && total(s.ai) > s.target} label="Hoffman" />
+            <BigTotal value={reveal ? String(total(s.ai)) : `?+${aiVisible}`} score={reveal ? total(s.ai) : null} target={s.target} label="Hoffman" />
           </div>
 
           <div className="my-4 flex min-h-12 items-center justify-center gap-4 text-center text-sm">
@@ -169,13 +178,13 @@ export default function TwentyOne() {
             <div className="flex min-w-0 gap-2 overflow-x-auto p-2">
               {s.player.cards.map((c, i) => <Card key={`${s.round}-${i}-${c}`} value={c} from="up" />)}
             </div>
-            <BigTotal value={String(total(s.player))} bust={total(s.player) > s.target} label={`You / ${s.target}`} />
+            <BigTotal value={String(total(s.player))} score={total(s.player)} target={s.target} label={`You / ${s.target}`} />
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <Hp hp={s.player.hp} label="You" />
             <span className="text-xs text-muted-foreground">
               Bet {s.player.bet} · Total{" "}
-              <span className={total(s.player) > s.target ? "text-primary" : "text-foreground"}>
+              <span className={totalClasses[totalStatus(total(s.player), s.target)]}>
                 {total(s.player)}
               </span>
             </span>
