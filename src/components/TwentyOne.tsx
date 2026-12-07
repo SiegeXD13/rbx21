@@ -321,7 +321,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
                 if (room) onAction?.("trump", index);
                 else setS((current) => current ? playTrump(current, index) : current);
               }}
-              className="trump-card-face trump-reveal worn-card relative flex h-[min(72vw,390px)] w-[min(54vw,270px)] flex-col items-center justify-between overflow-hidden rounded-xl p-5 text-card-foreground shadow-2xl transition-transform duration-300 hover:scale-[1.03] disabled:cursor-not-allowed"
+              className="trump-card-face worn-card relative flex h-[min(72vw,390px)] w-[min(54vw,270px)] flex-col items-center justify-between overflow-hidden rounded-xl p-5 text-card-foreground shadow-2xl transition-transform duration-300 hover:scale-[1.03] disabled:cursor-not-allowed"
               style={{ ["--tilt" as string]: "0deg" }}
               aria-label={`Use ${TRUMPS[s.player.trumps[selectedTrump]].name}`}
             >
