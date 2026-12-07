@@ -157,7 +157,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
             </span>
           </div>
           <div className="flex items-center justify-between gap-3">
-            <div className="flex min-w-0 gap-2 overflow-x-auto p-2">
+            <div className="flex min-w-0 gap-2 overflow-x-auto p-3">
               {s.ai.cards.map((c, i) => <Card key={`${s.round}-${i}-${c}`} value={c} hidden={i === 0 && !reveal} from="down" />)}
             </div>
             <BigTotal value={reveal ? String(total(s.ai)) : `?+${aiVisible}`} score={reveal ? total(s.ai) : null} target={s.target} label={opponent} />
@@ -189,7 +189,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
           </div>
 
           <div className="flex items-center justify-between gap-3">
-            <div className="flex min-w-0 gap-2 overflow-x-auto p-2">
+            <div className="flex min-w-0 gap-2 overflow-x-auto p-3">
               {s.player.cards.map((c, i) => <Card key={`${s.round}-${i}-${c}`} value={c} from="up" />)}
             </div>
             <BigTotal value={String(total(s.player))} score={total(s.player)} target={s.target} label={`You / ${s.target}`} />

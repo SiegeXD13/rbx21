@@ -102,6 +102,13 @@
   --felt: oklch(0.28 0.06 150);
   --paper: oklch(0.86 0.04 82);
   --paper-stain: oklch(0.7 0.07 65);
+  --paper-edge: oklch(0.46 0.055 70);
+  --paper-highlight: oklch(0.94 0.025 88);
+  --card-contact-shadow: oklch(0.06 0.008 45 / 0.7);
+  --card-cast-shadow: oklch(0.06 0.008 45 / 0.48);
+  --card-wear-shadow: inset 0 0 2px 1px color-mix(in oklab, var(--paper-edge) 70%, transparent), inset 2px 0 7px color-mix(in oklab, var(--dirt) 28%, transparent), inset -1px -2px 5px color-mix(in oklab, var(--paper-stain) 55%, transparent);
+  --card-table-shadow: 1px 1px 0 var(--paper-edge), 3px 3px 2px -1px var(--card-contact-shadow), 6px 5px 6px -2px var(--card-cast-shadow);
+  --deck-table-shadow: 1px 2px 0 var(--paper-edge), 2px 3px 0 var(--paper), 3px 4px 0 var(--paper-edge), 4px 5px 0 var(--paper), 5px 6px 0 var(--paper-edge), 6px 7px 0 var(--paper), 7px 8px 0 var(--paper-edge), 8px 9px 0 var(--paper), 9px 10px 0 var(--paper-edge), 11px 13px 4px -2px var(--card-contact-shadow), 19px 20px 15px -3px var(--card-cast-shadow);
   --wood: oklch(0.36 0.06 50);
   --wood-dark: oklch(0.2 0.04 45);
   --table-texture: url("/__l5e/assets-v1/c0f2e26b-1cb0-4e30-be0f-665da6a2d160/worn-table.png");
@@ -210,17 +217,20 @@
 @utility worn-card {
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.18 0 0 0 0 0.1 0 0 0 9 -6.2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),
-    linear-gradient(28deg, transparent 47%, color-mix(in oklab, var(--card-foreground) 18%, transparent) 48%, color-mix(in oklab, var(--paper) 90%, white) 49%, transparent 50.5%),
-    linear-gradient(-62deg, transparent 63%, color-mix(in oklab, var(--card-foreground) 14%, transparent) 64%, transparent 65.5%),
-    linear-gradient(90deg, transparent 49%, color-mix(in oklab, var(--card-foreground) 10%, transparent) 50%, transparent 51%),
-    radial-gradient(circle at 70% 30%, color-mix(in oklab, var(--dirt) 45%, transparent) 0 3%, transparent 4%),
-    radial-gradient(circle at 25% 75%, color-mix(in oklab, var(--dirt) 35%, transparent) 0 5%, transparent 9%),
+    linear-gradient(28deg, transparent 47.8%, color-mix(in oklab, var(--paper-edge) 16%, transparent) 48.4%, color-mix(in oklab, var(--paper-highlight) 45%, transparent) 49%, transparent 49.6%),
+    linear-gradient(-62deg, transparent 63.5%, color-mix(in oklab, var(--paper-edge) 13%, transparent) 64%, transparent 64.8%),
+    radial-gradient(ellipse at 0% 35%, color-mix(in oklab, var(--dirt) 40%, transparent), transparent 22%),
+    radial-gradient(ellipse at 100% 80%, color-mix(in oklab, var(--dirt) 35%, transparent), transparent 18%),
+    radial-gradient(ellipse at 40% 100%, color-mix(in oklab, var(--paper-edge) 30%, transparent), transparent 22%),
+    radial-gradient(circle at 70% 30%, color-mix(in oklab, var(--dirt) 18%, transparent) 0, transparent 8%),
+    radial-gradient(circle at 25% 75%, color-mix(in oklab, var(--dirt) 16%, transparent) 0, transparent 12%),
     radial-gradient(ellipse at 85% 90%, color-mix(in oklab, var(--paper-stain) 70%, transparent) 0, transparent 40%),
     radial-gradient(circle at 10% 10%, color-mix(in oklab, var(--dirt) 40%, transparent) 0, transparent 30%),
-    repeating-linear-gradient(115deg, transparent 0 3px, color-mix(in oklab, var(--card-foreground) 5%, transparent) 3px 4px),
-    linear-gradient(160deg, var(--paper), color-mix(in oklab, var(--paper) 65%, var(--paper-stain)));
-  border: 1px solid color-mix(in oklab, var(--card-foreground) 35%, transparent);
-  box-shadow: inset 0 0 16px color-mix(in oklab, var(--dirt) 80%, transparent), 0 8px 14px -4px oklch(0 0 0 / 0.7);
+    repeating-linear-gradient(115deg, transparent 0 2px, color-mix(in oklab, var(--paper-edge) 4%, transparent) 2px 3px),
+    linear-gradient(160deg, var(--paper), color-mix(in oklab, var(--paper) 80%, var(--paper-stain)));
+  border: 1px solid color-mix(in oklab, var(--paper-edge) 75%, var(--paper));
+  border-radius: 0.5rem;
+  box-shadow: var(--card-wear-shadow), var(--card-table-shadow);
   transform: rotate(var(--tilt, 0deg));
   font-family: var(--font-display);
 }
@@ -246,7 +256,7 @@
   background-clip: content-box !important;
   border: 5px solid var(--card-back-line) !important;
   outline: 1px solid var(--card-back) ; outline-offset: -8px;
-  box-shadow: 2px 2px 0 var(--card-back-line), 3px 3px 0 var(--muted), 5px 5px 0 var(--card-back-line), 6px 6px 0 var(--muted), 0 10px 16px oklch(0 0 0 / 0.7);
+  box-shadow: var(--card-wear-shadow), var(--deck-table-shadow);
 }
 @utility deal-from-up { animation: deal-up 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @utility deal-from-down { animation: deal-down 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
