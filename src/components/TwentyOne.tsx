@@ -82,7 +82,7 @@ export default function TwentyOne() {
 
           <div className="my-4 flex min-h-12 items-center justify-center gap-4 text-center text-sm">
             <div className="deck-stack shrink-0" aria-label={`Deck: ${s.deck.length} cards`}>
-              <span className="relative z-10 text-xs text-primary">{s.deck.length}</span>
+              <span className="relative z-10 text-lg text-primary">{s.deck.length}</span>
             </div>
             {s.phase === "turn" ? (
               <span className={myTurn ? "text-primary" : "text-muted-foreground"}>
