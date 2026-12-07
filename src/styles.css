@@ -118,7 +118,7 @@
   --card-back: oklch(0.45 0.16 25);
   --card-back-line: oklch(0.88 0.03 85);
   --lamp: oklch(0.85 0.1 75);
-  --flicker-cycle: 5s;
+  --flicker-cycle: 10s;
   --lamp-dim: oklch(0.05 0.01 45);
   --danger-edge: oklch(0.52 0.23 27);
   --total-gold: oklch(0.86 0.17 88);
