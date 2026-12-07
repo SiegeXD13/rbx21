@@ -245,16 +245,21 @@ export function playTrump(prev: State, index: number): State {
 }
 
 /** Who wins with these totals: closest to target without going over; both over → lower wins. */
-export function winner(p: number, a: number, target: number): Side | "draw" {
+export function winner(p: number, a: number, target: number, playerCardCount = 0, aiCardCount = 0): Side | "draw" {
+  // Equal totals are decided by who used fewer cards.
+  if (p === a) {
+    if (playerCardCount !== aiCardCount) return playerCardCount < aiCardCount ? "player" : "ai";
+    return "draw";
+  }
   const pb = p > target, ab = a > target;
-  if (pb && ab) return p === a ? "draw" : p < a ? "player" : "ai";
+  if (pb && ab) return p < a ? "player" : "ai";
   if (pb) return "ai";
   if (ab) return "player";
-  return p === a ? "draw" : p > a ? "player" : "ai";
+  return p > a ? "player" : "ai";
 }
 
 export function resolve(s: State): State {
-  const w = winner(total(s.player), total(s.ai), s.target);
+  const w = winner(total(s.player), total(s.ai), s.target, s.player.cards.length, s.ai.cards.length);
   if (w === "draw") s.result = "It's a draw. Nobody gets hurt.";
   else {
     const loser = other(w);
