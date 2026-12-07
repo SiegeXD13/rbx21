@@ -164,12 +164,12 @@ function Heart({ on, i, low }: { on: boolean; i: number; low: boolean }) {
 function BetChips({ bet, side }: { bet: number; side: "up" | "down" }) {
   const count = Math.min(12, Math.max(0, bet));
   return (
-    <div className={`bet-chip-scene bet-chip-scene-${side}`} aria-label={`${bet} betting chips`}>
-      <div className="bet-chip-stack" aria-hidden="true">
+    <span className={`bet-chip-scene bet-chip-scene-${side}`} aria-label={`${bet} betting chips`}>
+      <span className="bet-chip-stack" aria-hidden="true">
         {Array.from({ length: count }, (_, i) => (
           <span key={i} className="bet-chip" style={{ bottom: `${i * 5}px`, zIndex: i + 1 }} />
         ))}
-      </div>
+      </span>
       <span className="bet-gloved-hand" aria-hidden="true">
         <svg viewBox="0 0 120 76">
           <path d="M5 48L24 42L35 25Q39 19 44 24L48 34L54 12Q57 5 63 9L65 32L72 14Q76 8 81 13L79 37L89 24Q95 19 99 26L91 48Q84 65 62 68L28 67Z" fill="#08090b" stroke="#34363a" strokeWidth="2"/>
@@ -177,7 +177,7 @@ function BetChips({ bet, side }: { bet: number; side: "up" | "down" }) {
           <path d="M4 47L29 43L33 51L6 56Z" fill="#77777b" opacity=".55"/>
         </svg>
       </span>
-    </div>
+    </span>
   );
 }
 
