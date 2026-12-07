@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { lowLifePulseDuration } from "../lib/low-life";
 import { totalStatus } from "../lib/total-status";
 import { Button } from "./ui/button";
@@ -43,6 +43,7 @@ const HEART_PATH =
   "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
 
 function Heart({ on, i, low }: { on: boolean; i: number; low: boolean }) {
+  const gid = "hg" + useId().replace(/[^a-zA-Z0-9]/g, "");
   return (
     <span
       className="inline-flex"
@@ -52,11 +53,27 @@ function Heart({ on, i, low }: { on: boolean; i: number; low: boolean }) {
         viewBox="0 0 24 24"
         aria-hidden="true"
         className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${
-          on ? `text-primary ${low ? "heart-low" : "heart-on"}` : "text-muted-foreground/45"
+          on
+            ? `text-primary ${low ? "heart-low" : "heart-on"}`
+            : "text-muted-foreground/45 heart-empty"
         }`}
       >
         {on ? (
-          <path d={HEART_PATH} fill="currentColor" />
+          <>
+            <defs>
+              <linearGradient id={gid} x1="0.15" y1="0" x2="0.8" y2="1">
+                <stop offset="0%" stopColor="var(--heart-hi)" />
+                <stop offset="45%" stopColor="var(--primary)" />
+                <stop offset="100%" stopColor="var(--heart-lo)" />
+              </linearGradient>
+              <radialGradient id={`${gid}-sheen`} cx="0.32" cy="0.22" r="0.42">
+                <stop offset="0%" stopColor="oklch(1 0 0 / 0.7)" />
+                <stop offset="100%" stopColor="oklch(1 0 0 / 0)" />
+              </radialGradient>
+            </defs>
+            <path d={HEART_PATH} fill={`url(#${gid})`} stroke="var(--heart-lo)" strokeWidth="0.7" />
+            <path d={HEART_PATH} fill={`url(#${gid}-sheen)`} />
+          </>
         ) : (
           <path d={HEART_PATH} fill="none" stroke="currentColor" strokeWidth="1.8" />
         )}
