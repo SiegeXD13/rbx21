@@ -1,7 +1,7 @@
 export type TrumpId =
   | "draw2" | "draw3" | "draw4" | "draw5" | "draw6" | "draw7"
   | "remove" | "return" | "exchange" | "perfect" | "perfectplus" | "refresh"
-  | "oneup" | "twoup" | "shield" | "insurance" | "handover" | "trumpshuffle" | "go17" | "allin" | "go24" | "go27";
+  | "oneup" | "twoup" | "shield" | "insurance" | "handover" | "trumpshuffle" | "friendship" | "go17" | "allin" | "go24" | "go27";
 
 export const TRUMPS: Record<TrumpId, { name: string; text: string }> = {
   draw2: { name: "2 Card", text: "Draw the 2 card, if it's still in the deck." },
@@ -22,6 +22,7 @@ export const TRUMPS: Record<TrumpId, { name: string; text: string }> = {
   insurance: { name: "Insurance", text: "Reduce your bet by 3 this round, down to a minimum of 0." },
   handover: { name: "Hand It Over", text: "Cancel the effect of your opponent’s most recently played trump card and draw two new trump cards." },
   trumpshuffle: { name: "Trump Refresh", text: "Discard all your trump cards and draw three new random ones." },
+  friendship: { name: "Friendship", text: "You and your opponent each receive one random trump card." },
   go17: { name: "Go for 17", text: "The target becomes 17 this round." },
   go24: { name: "Go for 24", text: "The target becomes 24 this round." },
   go27: { name: "Go for 27", text: "The target becomes 27 this round." },
@@ -212,6 +213,14 @@ export function playTrump(prev: State, index: number): State {
     me.trumps = [];
     for (let i = 0; i < 3; i++) giveTrump(me);
     detail = `${sub} discarded ${discarded} trump card${discarded === 1 ? "" : "s"} and drew ${me.trumps.length} new ones.`;
+  } else if (id === "friendship") {
+    const yourCount = me.trumps.length;
+    const opponentCount = opp.trumps.length;
+    giveTrump(me);
+    giveTrump(opp);
+    const yourReceived = me.trumps.length - yourCount;
+    const opponentReceived = opp.trumps.length - opponentCount;
+    detail = `Friendship: You received ${yourReceived} trump card${yourReceived === 1 ? "" : "s"} and your opponent received ${opponentReceived}.`;
   } else {
     s.target = id === "go17" ? 17 : id === "go24" ? 24 : 27;
     detail = `The target is now ${s.target}.`;
