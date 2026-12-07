@@ -866,3 +866,23 @@
   .ending-opponent-chair { bottom: 18%; }
   .ending-table { bottom: -20%; height: 42%; }
 }
+
+
+/* Minimal end screen: quick black flicker, then a clean permanent blackout. */
+.ending-cinematic { position: fixed; inset: 0; z-index: 120; overflow: hidden; isolation: isolate; background: #000; color: #eee; }
+.ending-flicker { position: absolute; inset: 0; background: #000; animation: ending-screen-flicker 2.1s steps(1, end) forwards; }
+@keyframes ending-screen-flicker {
+  0%, 9%, 18%, 29%, 39%, 48%, 57% { opacity: 0; }
+  10%, 19%, 30%, 40%, 49%, 58%, 72%, 100% { opacity: 1; }
+}
+.ending-title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; opacity: 0; animation: ending-title-in 2.1s ease 1.85s forwards; }
+.ending-title-main, .ending-title-sub { font-family: "Rye", Georgia, serif; color: #a31320; text-shadow: 0 2px 0 #260307, 0 0 16px #590710, 1px 1px 0 #d04a4a; letter-spacing: .08em; }
+.ending-title-main { font-size: clamp(2.7rem, 9vw, 6.2rem); line-height: 1.05; font-weight: 900; }
+.ending-title-sub { margin-top: 16px; font-size: clamp(1.35rem, 4vw, 2.7rem); font-style: italic; }
+.ending-rematch-area { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 36px; }
+.ending-rematch-button { min-width: 190px; border: 1px solid #8d101b !important; background: #170307 !important; color: #e6c6c6 !important; font-family: "Rye", Georgia, serif; letter-spacing: .08em; }
+.ending-rematch-button:hover:not(:disabled) { background: #35070e !important; box-shadow: 0 0 22px rgba(150, 12, 28, .4); }
+.ending-rematch-button:disabled { opacity: .7; }
+.ending-rematch-note { color: rgba(235, 210, 210, .72); font-size: .82rem; }
+@keyframes ending-title-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .ending-flicker, .ending-title { animation-duration: .01ms !important; animation-delay: 0ms !important; } }
