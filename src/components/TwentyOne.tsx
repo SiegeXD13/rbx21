@@ -220,7 +220,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
                 if (room) onAction?.("trump", index);
                 else setS((current) => current ? playTrump(current, index) : current);
               }}
-              className="trump-card-face worn-card relative flex h-[min(72vw,390px)] w-[min(54vw,270px)] flex-col items-center justify-between rounded-xl p-5 text-card-foreground shadow-2xl transition-transform duration-300 hover:scale-[1.03] disabled:cursor-not-allowed"
+              className="trump-card-face trump-reveal worn-card relative flex h-[min(72vw,390px)] w-[min(54vw,270px)] flex-col items-center justify-between rounded-xl p-5 text-card-foreground shadow-2xl transition-transform duration-300 hover:scale-[1.03] disabled:cursor-not-allowed"
               style={{ ["--tilt" as string]: "0deg" }}
               aria-label={`Use ${TRUMPS[s.player.trumps[selectedTrump]].name}`}
             >
@@ -269,7 +269,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
                         event.stopPropagation();
                         setSelectedTrump(i);
                       }}
-                      className="trump-card-back worn-card absolute left-0 flex h-[88px] w-[66px] flex-col items-center justify-between rounded-md border border-[#d6c49c] px-1 py-2 text-card-foreground shadow-lg transition-all duration-300 hover:z-30 hover:scale-105 disabled:cursor-not-allowed disabled:opacity-70"
+                      className="trump-card-back deal-from-up worn-card absolute left-0 flex h-[88px] w-[66px] flex-col items-center justify-between rounded-md border border-[#d6c49c] px-1 py-2 text-card-foreground shadow-lg transition-all duration-300 hover:z-30 hover:scale-105 disabled:cursor-not-allowed disabled:opacity-70"
                       style={{ top: `${i * 29}px`, transform: `rotate(${tilt}deg)`, ["--tilt" as string]: "0deg" }}
                       aria-label={`Select ${TRUMPS[id].name}`}
                     >
