@@ -21,6 +21,19 @@ function Card({ value, hidden, from }: { value: number; hidden?: boolean; from: 
 }
 
 function TrumpSymbol({ id, className = "" }: { id: TrumpId; className?: string }) {
+  if (id === "insurance") {
+    return (
+      <svg viewBox="0 0 120 110" className={className} role="img" aria-label="Hexagonal dome shield" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 48Q15 12 60 7Q105 12 108 48L103 69Q91 91 60 103Q29 91 17 69Z" fill="currentColor" fillOpacity=".08" />
+        <path d="M12 48Q15 12 60 7Q105 12 108 48L103 69Q91 91 60 103Q29 91 17 69Z" />
+        <g strokeWidth="2.2">
+          <path d="M25 42L39 29L54 37L52 55L36 62L23 53Z M54 37L69 28L85 38L83 56L67 64L52 55Z M85 38L99 48L94 65L83 72L67 64L83 56Z" />
+          <path d="M36 62L52 55L67 64L65 82L49 89L34 78Z M67 64L83 72L80 88L65 96L65 82Z" />
+          <path d="M39 29L42 15M69 28L72 13M23 53L16 57M99 48L105 55" opacity=".8"/>
+        </g>
+      </svg>
+    );
+  }
   if (id === "perfectplus") {
     return (
       <span className={`relative inline-flex items-center justify-center leading-none ${className}`} aria-label="Perfect Draw Plus">
@@ -64,7 +77,7 @@ function TrumpSymbol({ id, className = "" }: { id: TrumpId; className?: string }
 function trumpSymbol(id: TrumpId): string {
   const symbols: Record<string, string> = {
     draw2: "②", draw3: "③", draw4: "④", draw5: "⑤", draw6: "⑥", draw7: "⑦",
-    remove: "⊖", return: "↶", exchange: "⇄", perfect: "★", perfectplus: "★+",
+    remove: "⊖", return: "↶", exchange: "⇄", perfect: "★", perfectplus: "★+", insurance: "⬡",
     refresh: "⟳", oneup: "↑1", twoup: "⇈", shield: "⛨", go17: "17",
     allin: "♦", go24: "24", go27: "27",
   };
