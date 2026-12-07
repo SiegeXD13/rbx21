@@ -488,3 +488,133 @@
 @media (prefers-reduced-motion: reduce) {
   .card-face-reveal, .ending-scene, .ending-blackout, .ending-title { animation-duration: .01ms !important; }
 }
+
+
+/* Red-lit, non-graphic saw finale. The blade stops above the opponent;
+   the blackout hides the final beat before any contact is shown. */
+.ending-scene {
+  background:
+    radial-gradient(ellipse at 50% 34%, rgba(116, 0, 8, .52), transparent 48%),
+    linear-gradient(180deg, #080001 0%, #160003 58%, #020000 100%);
+}
+.ending-room-glow {
+  background:
+    radial-gradient(ellipse at 50% 28%, rgba(230, 0, 18, .42), transparent 48%),
+    linear-gradient(90deg, rgba(90, 0, 5, .28), transparent 24% 76%, rgba(90, 0, 5, .28));
+  opacity: .9;
+  animation: ending-red-pulse 1.15s ease-in-out infinite alternate;
+}
+.ending-opponent {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  width: clamp(190px, 38vw, 410px);
+  height: 48%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 16px 30px #000);
+}
+.ending-opponent .ending-head {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 34%;
+  width: 32%;
+  height: 43%;
+  border-radius: 46% 46% 40% 40%;
+  background: linear-gradient(180deg, #090607 0%, #020202 78%);
+  box-shadow: inset 0 -18px 22px #000, 0 -3px 22px rgba(205, 0, 14, .28);
+}
+.ending-opponent .ending-body {
+  position: absolute;
+  top: 36%;
+  left: 2%;
+  width: 96%;
+  height: 76%;
+  clip-path: polygon(28% 0, 72% 0, 100% 100%, 0 100%);
+  background: linear-gradient(90deg, #030303, #10090a 48%, #030303);
+  box-shadow: inset 0 10px 24px #000;
+}
+.ending-saw-chain {
+  position: absolute;
+  z-index: 3;
+  left: calc(50% - 3px);
+  top: -3%;
+  width: 6px;
+  height: 17%;
+  background: repeating-linear-gradient(180deg, #5d5555 0 7px, #130e0e 7px 12px);
+  box-shadow: 0 0 12px rgba(255, 0, 20, .5);
+}
+.ending-saw {
+  --saw-size: clamp(150px, 29vw, 300px);
+  position: absolute;
+  z-index: 4;
+  top: 7%;
+  left: 50%;
+  width: var(--saw-size);
+  height: var(--saw-size);
+  margin-left: calc(var(--saw-size) / -2);
+  border-radius: 50%;
+  border: 7px solid #6e161b;
+  background:
+    radial-gradient(circle, #10090a 0 12%, transparent 13%),
+    repeating-conic-gradient(from 0deg, #d6c6c1 0deg 4deg, #4b4242 4deg 8deg, #180d0e 8deg 10deg);
+  box-shadow: 0 0 18px #f00019, 0 0 55px rgba(220, 0, 18, .6), inset 0 0 26px #050000;
+  animation: ending-saw-spin-lower 6.6s cubic-bezier(.5,0,.7,1) both;
+}
+.ending-saw::before {
+  content: "";
+  position: absolute;
+  inset: 14%;
+  border: 5px solid rgba(15, 8, 8, .92);
+  border-radius: 50%;
+  background: radial-gradient(circle, #080505 0 15%, #4a1015 16% 19%, transparent 20%);
+  box-shadow: inset 0 0 24px #000;
+}
+.ending-saw-hub {
+  position: absolute;
+  inset: 40%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #a34a4e, #160608 68%);
+  box-shadow: 0 0 12px #f21b2b;
+}
+.ending-table-edge {
+  position: absolute;
+  z-index: 5;
+  left: -8%;
+  right: -8%;
+  bottom: -5%;
+  height: 19%;
+  background: linear-gradient(180deg, #210306, #030101 65%);
+  border-top: 3px solid rgba(194, 0, 18, .8);
+  box-shadow: 0 -8px 30px rgba(190, 0, 15, .24);
+  transform: perspective(350px) rotateX(7deg);
+}
+.ending-impact-flash {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  pointer-events: none;
+  background: #e00018;
+  opacity: 0;
+  animation: ending-red-flash 6.6s ease both;
+}
+@keyframes ending-saw-spin-lower {
+  0% { transform: translateY(-38vh) rotate(0deg) scale(.72); }
+  18% { transform: translateY(-5vh) rotate(900deg) scale(1); }
+  62% { transform: translateY(18vh) rotate(4200deg) scale(1.04); }
+  70% { transform: translateY(21vh) rotate(5100deg) scale(1.04); }
+  76%, 100% { transform: translateY(21vh) rotate(5600deg) scale(1.04); }
+}
+@keyframes ending-red-pulse {
+  from { opacity: .58; filter: saturate(1); }
+  to { opacity: 1; filter: saturate(1.6); }
+}
+@keyframes ending-red-flash {
+  0%, 69% { opacity: 0; }
+  72% { opacity: .5; }
+  74% { opacity: .08; }
+  76%, 100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ending-saw, .ending-room-glow, .ending-impact-flash { animation-duration: .01ms !important; }
+}
