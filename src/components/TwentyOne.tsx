@@ -4,7 +4,7 @@ import { totalStatus } from "../lib/total-status";
 import { Button } from "./ui/button";
 import type { RoomAction, RoomView } from "../lib/room-game";
 import {
-  aiStep, hit, newGame, playTrump, startRound, stay, total, TRUMPS, START_HP, type Difficulty, type State, type TrumpEvent, type TrumpId,
+  aiStep, hit, newGame, playTrump, startRound, stay, total, TRUMPS, START_HP, MAX_HAND_CARDS, type Difficulty, type State, type TrumpEvent, type TrumpId,
 } from "../lib/twentyone";
 
 function GameOverScene({ won, onRestart, onRematch, busy, multiplayer, rematchRequested, opponentRequested }: {
@@ -493,7 +493,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
         </section>
 
         <div className="grid grid-cols-2 gap-3">
-          <Button variant="ghost" className="btn h-auto" disabled={!myTurn || !s.deck.length} onClick={() => room ? onAction?.("draw") : setS(hit(s))}>Hit</Button>
+          <Button variant="ghost" className="btn h-auto" disabled={!myTurn || !s.deck.length || s.player.cards.length >= MAX_HAND_CARDS} onClick={() => room ? onAction?.("draw") : setS(hit(s))}>Hit</Button>
           <Button variant="ghost" className="btn h-auto" disabled={!myTurn} onClick={() => room ? onAction?.("stay") : setS(stay(s))}>Stand</Button>
         </div>
 
