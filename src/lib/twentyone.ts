@@ -26,6 +26,7 @@ export const TRUMPS: Record<TrumpId, { name: string; text: string }> = {
 const ALL_TRUMPS = Object.keys(TRUMPS) as TrumpId[];
 
 export type Side = "player" | "ai";
+export type Difficulty = "easy" | "medium" | "hard";
 export type Hand = { cards: number[]; trumps: TrumpId[]; hp: number; bet: number };
 export type TrumpEvent = { side: Side; id: TrumpId; detail: string; seq: number };
 export type Phase = "turn" | "roundOver" | "gameOver";
@@ -198,12 +199,31 @@ export function aiKnowledge(s: State) {
 }
 
 /** One AI action: plays at most one trump, otherwise hits or stays. */
-export function aiStep(s: State): State {
+export function aiStep(s: State, difficulty: Difficulty = "medium"): State {
   const me = s.ai;
   const t = total(me);
   const find = (id: TrumpId) => me.trumps.indexOf(id);
   const knowledge = aiKnowledge(s);
   const pVisible = knowledge.playerVisible;
+  if (difficulty === "easy") {
+    if (t > s.target) {
+      const i = find("return");
+      if (i >= 0) return playTrump(s, i);
+    }
+    return knowledge.deckCount && t < s.target - 5 ? hit(s) : stay(s);
+  }
+  if (difficulty === "hard") {
+    const remove = find("remove");
+    if (remove >= 0 && pVisible >= s.target - 8 && t <= s.target) return playTrump(s, remove);
+    if (t > s.target) {
+      const last = me.cards.at(-1);
+      const theirs = s.player.cards.at(-1);
+      const exchange = find("exchange");
+      if (exchange >= 0 && last !== undefined && theirs !== undefined && s.player.cards.length > 1 && t - last + theirs <= s.target) return playTrump(s, exchange);
+      const refresh = find("refresh");
+      if (refresh >= 0 && !me.trumps.some((id) => id === "return" || id === "go24" || id === "go27")) return playTrump(s, refresh);
+    }
+  }
   if (t > s.target) {
     for (const id of ["return", "go24", "go27", "exchange"] as TrumpId[]) {
       const i = find(id);
@@ -230,7 +250,9 @@ export function aiStep(s: State): State {
   const safe = knowledge.unknown.length
     ? knowledge.unknown.filter((c) => t + c <= s.target).length / knowledge.unknown.length
     : 0;
-  if (knowledge.deckCount && t < s.target && (t <= s.target - 7 || safe > 0.55)) return hit(s);
+  const estimatedOpponent = pVisible + (knowledge.unknown.length ? knowledge.unknown.reduce((a, b) => a + b, 0) / knowledge.unknown.length : 0);
+  const threshold = difficulty === "hard" ? (t < estimatedOpponent ? 0.4 : 0.7) : 0.55;
+  if (knowledge.deckCount && t < s.target && (t <= s.target - 7 || safe > threshold)) return hit(s);
   return stay(s);
 }
 

@@ -52,6 +52,10 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-total-gold: var(--total-gold);
+  --color-menu-background: var(--menu-background);
+  --color-menu-surface: var(--menu-surface);
+  --color-menu-ink: var(--menu-ink);
+  --color-menu-muted: var(--menu-muted);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
@@ -107,6 +111,12 @@
   --danger-edge: oklch(0.52 0.23 27);
   --total-gold: oklch(0.86 0.17 88);
   --total-gold-glow: oklch(0.76 0.18 80);
+  --menu-background: oklch(0.105 0.005 85);
+  --menu-surface: oklch(0.18 0.024 85);
+  --menu-ink: oklch(0.88 0.07 88);
+  --menu-muted: oklch(0.54 0.05 88);
+  --menu-title-shadow: 0 0 45px color-mix(in oklab, var(--accent) 15%, transparent);
+  --menu-card-shadow: 0 5px 15px color-mix(in oklab, var(--background) 85%, transparent);
 }
 
 .dark {
@@ -154,6 +164,25 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
+}
+
+@utility menu-title {
+  font-size: 112px;
+  line-height: 1;
+  text-shadow: var(--menu-title-shadow);
+  @media (width >= 40rem) { font-size: 148px; }
+}
+@utility menu-card {
+  width: 44px; height: 68px;
+  box-shadow: var(--menu-card-shadow);
+  border: 1px solid var(--menu-muted);
+  &:nth-child(1) { transform: rotate(-15deg) translateY(10px); }
+  &:nth-child(2) { transform: rotate(-8deg) translateY(3px); }
+  &:nth-child(3) { transform: rotate(-2deg); }
+  &:nth-child(4) { transform: rotate(3deg); }
+  &:nth-child(5) { transform: rotate(9deg) translateY(3px); }
+  &:nth-child(6) { transform: rotate(15deg) translateY(10px); }
+  @media (width >= 40rem) { width: 62px; height: 90px; }
 }
 
 @utility felt {

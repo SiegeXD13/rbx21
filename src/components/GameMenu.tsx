@@ -1,0 +1,124 @@
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { ArrowLeft, Check, Copy, LoaderCircle } from "lucide-react";
+import { Button } from "./ui/button";
+import TwentyOne from "./TwentyOne";
+import { actInRoom, createRoom, joinRoom, readRoom } from "../lib/rooms.functions";
+import type { Difficulty } from "../lib/twentyone";
+import type { RoomAction, RoomView } from "../lib/room-game";
+
+export default function GameMenu() {
+  const [screen, setScreen] = useState<"menu" | "difficulty" | "multi" | "ai">("menu");
+  const [difficulty, setDifficulty] = useState<Difficulty>("medium");
+  const [room, setRoom] = useState<RoomView | null>(null);
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
+  const create = useServerFn(createRoom);
+  const join = useServerFn(joinRoom);
+  const read = useServerFn(readRoom);
+  const act = useServerFn(actInRoom);
+
+  useEffect(() => {
+    const saved = sessionStorage.getItem("21-room-code");
+    if (saved) void read({ data: { code: saved } }).then((r) => { setRoom(r); setScreen("multi"); }).catch(() => sessionStorage.removeItem("21-room-code"));
+  }, [read]);
+
+  useEffect(() => {
+    if (!room || room.status === "closed") return;
+    let stopped = false;
+    let running = false;
+    const refresh = async () => {
+      if (running || document.hidden) return;
+      running = true;
+      try {
+        const next = await read({ data: { code: room.code } });
+        if (!stopped) {
+          setRoom((prev) => prev && prev.code === next.code && next.version >= prev.version ? next : prev);
+          setError("");
+        }
+      } catch (e) {
+        if (!stopped) setError(e instanceof Error ? e.message : "Connection lost. Reconnecting…");
+      } finally { running = false; }
+    };
+    const timer = setInterval(() => void refresh(), 1500);
+    const onVisible = () => { if (!document.hidden) void refresh(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { stopped = true; clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
+  }, [room?.code, room?.status, read]);
+
+  const enterRoom = async (hosting: boolean) => {
+    setBusy(true); setError("");
+    try {
+      const next = hosting ? await create() : await join({ data: { code: code.trim().toUpperCase() } });
+      sessionStorage.setItem("21-room-code", next.code);
+      setRoom(next);
+    } catch (e) { setError(e instanceof Error ? e.message : "Couldn't connect. Try again."); }
+    finally { setBusy(false); }
+  };
+
+  const sendMove = async (action: RoomAction | "leave", index = 0) => {
+    if (!room || busy) return;
+    setBusy(true); setError("");
+    try {
+      const next = await act({ data: { code: room.code, version: room.version, action, index } });
+      setRoom(next);
+      if (action === "leave") { sessionStorage.removeItem("21-room-code"); setRoom(null); setScreen("menu"); }
+    } catch (e) { setError(e instanceof Error ? e.message : "Couldn't send your move. Try again."); }
+    finally { setBusy(false); }
+  };
+
+  if (screen === "ai") return <TwentyOne difficulty={difficulty} onMenu={() => setScreen("menu")} />;
+  if (room?.status === "playing") return <>
+    {error && <div role="alert" className="bg-background p-3 text-center font-display text-primary">{error}</div>}
+    <TwentyOne room={room} busy={busy} onAction={(action, index) => void sendMove(action, index)} onMenu={() => { if (window.confirm("Leave this room and end the match?")) void sendMove("leave"); }} />
+  </>;
+
+  return (
+    <main className="game-menu min-h-dvh bg-menu-background font-display text-menu-ink">
+      <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col items-center px-6 pb-8 pt-6 sm:pt-8">
+        <div className="menu-fan mb-5 flex justify-center gap-2 sm:gap-3" aria-hidden="true">
+          {[1, 5, 9, 3, 11, 7].map((n, i) => <div key={n} className={`menu-card flex items-center justify-center rounded-sm bg-card text-2xl font-bold sm:text-3xl ${i >= 2 ? "text-primary" : "text-card-foreground"}`}>{n}</div>)}
+        </div>
+        <h1 className="menu-title mt-3 text-center">21</h1>
+        <p className="mt-1 text-sm uppercase tracking-[0.4em] text-menu-muted sm:text-lg">Card Game</p>
+        <div className="menu-divider my-7 flex w-full items-center gap-5 text-accent" aria-hidden="true"><span className="h-px flex-1 bg-accent/25" />✦<span className="h-px flex-1 bg-accent/25" /></div>
+
+        <div className="w-full max-w-md space-y-4">
+          {room?.status === "waiting" ? <>
+            <h2 className="text-center text-xl">Your room code</h2>
+            <div className="flex items-center justify-center gap-3">
+              <output aria-label="Room code" className="text-3xl text-total-gold sm:text-4xl">{room.code}</output>
+              <Button variant="ghost" size="icon" title={copied ? "Copied" : "Copy room code"} aria-label="Copy room code" onClick={() => { void navigator.clipboard.writeText(room.code).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }).catch(() => setError("Select the code to copy it.")); }}>{copied ? <Check /> : <Copy />}</Button>
+            </div>
+            <p role="status" className="flex items-center justify-center gap-2 text-sm text-menu-muted"><LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />Waiting for another player…</p>
+            <Button variant="menu" className="w-full" disabled={busy} onClick={() => void sendMove("leave")}>Cancel room</Button>
+          </> : room?.status === "closed" ? <>
+            <h2 className="text-center text-xl">Room closed</h2>
+            <p className="text-center text-menu-muted">The other player left the room.</p>
+            <Button variant="menu" className="w-full" onClick={() => { sessionStorage.removeItem("21-room-code"); setRoom(null); setScreen("menu"); }}>Back to menu</Button>
+          </> : screen === "menu" ? <>
+            <Button variant="menuGold" className="w-full" onClick={() => { setError(""); setScreen("multi"); }}>Multiplayer</Button>
+            <div className="h-px bg-accent/20" />
+            <Button variant="menu" className="w-full" onClick={() => setScreen("difficulty")}>Play vs AI</Button>
+          </> : screen === "difficulty" ? <>
+            <h2 className="mb-5 text-center text-xl">Choose difficulty</h2>
+            {(["easy", "medium", "hard"] as const).map((level) => <Button key={level} variant={level === "medium" ? "menuGold" : "menu"} className="w-full" onClick={() => { setDifficulty(level); setScreen("ai"); }}>{level}</Button>)}
+          </> : <>
+            <h2 className="mb-5 text-center text-xl">Multiplayer</h2>
+            <Button variant="menuGold" className="w-full" disabled={busy} onClick={() => void enterRoom(true)}>{busy ? "Connecting…" : "Create room"}</Button>
+            <div className="flex items-center gap-3 text-menu-muted"><span className="h-px flex-1 bg-accent/20" />or<span className="h-px flex-1 bg-accent/20" /></div>
+            <form onSubmit={(e) => { e.preventDefault(); void enterRoom(false); }} className="space-y-3">
+              <label htmlFor="room-code" className="block text-center text-sm text-menu-muted">Room code</label>
+              <input id="room-code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z2-9]/g, "").slice(0, 8))} maxLength={8} autoComplete="off" spellCheck={false} placeholder="XXXXXXXX" className="h-14 w-full rounded-md border border-accent/40 bg-menu-surface text-center text-2xl text-menu-ink outline-none focus:border-total-gold" />
+              <Button type="submit" variant="menu" className="w-full" disabled={busy || code.length !== 8}>Join room</Button>
+            </form>
+          </>}
+          {error && <p role="alert" className="text-center text-sm text-primary">{error}</p>}
+          {screen !== "menu" && !room && <Button variant="ghost" className="mx-auto flex text-menu-muted" onClick={() => { setError(""); setScreen("menu"); }}><ArrowLeft />Back</Button>}
+        </div>
+      </div>
+    </main>
+  );
+}

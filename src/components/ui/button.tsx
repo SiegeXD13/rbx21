@@ -9,6 +9,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        menu: "min-h-16 h-auto whitespace-normal border border-menu-muted/40 bg-transparent px-6 py-4 text-xl uppercase text-menu-ink hover:border-accent hover:bg-menu-surface sm:min-h-20 sm:text-2xl",
+        menuGold: "min-h-16 h-auto whitespace-normal border border-accent bg-menu-surface px-6 py-4 text-xl uppercase text-total-gold hover:bg-accent/15 sm:min-h-20 sm:text-2xl",
         default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
