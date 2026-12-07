@@ -178,7 +178,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
         <div aria-hidden="true" className="low-life-edges pointer-events-none fixed inset-0 z-[60]" style={{ ["--danger-pulse-duration" as string]: `${dangerPulse}s` }} />
       )}
       <div className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-4 px-4 py-5">
-        {(room?.status === "playing" || (!room && s.phase === "turn" && s.turn === "player")) && (
+        {(room?.status === "playing" || (!room && ((s.phase === "turn" && s.turn === "player") || localTimeoutIsFresh))) && (
           <div className="mx-auto flex h-[120px] w-full max-w-[360px] shrink-0 items-center justify-center text-center" aria-live="polite">
             {timeoutMessage ? (
               <span className="animate-pulse text-[clamp(1.15rem,4vw,1.8rem)] font-bold leading-tight text-[#ff2424]" style={{ fontFamily: '"Rye", Georgia, serif' }}>
