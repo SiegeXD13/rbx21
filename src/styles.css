@@ -103,6 +103,7 @@
   --card-back: oklch(0.45 0.16 25);
   --card-back-line: oklch(0.88 0.03 85);
   --lamp: oklch(0.85 0.1 75);
+  --danger-edge: oklch(0.52 0.23 27);
 }
 
 .dark {
@@ -243,8 +244,18 @@
 @utility total-glow {
   text-shadow: 0 0 18px color-mix(in oklab, var(--lamp) 45%, transparent), 0 2px 0 oklch(0 0 0 / 0.8);
 }
+@utility low-life-edges {
+  background: radial-gradient(ellipse at center, transparent 48%, color-mix(in oklab, var(--danger-edge) 35%, transparent) 75%, var(--danger-edge) 100%);
+  animation: danger-edge-beat var(--danger-pulse-duration) ease-in-out infinite;
+}
+@keyframes danger-edge-beat {
+  0%, 100% { opacity: 0.12; }
+  25% { opacity: 0.85; }
+  55% { opacity: 0.22; }
+}
 @media (prefers-reduced-motion: reduce) {
   .deal-from-up, .deal-from-down, .spotlight, .heart-low { animation: none; }
+  .low-life-edges { animation: none; opacity: 0.4; }
 }
 
 @utility trump-reveal { animation: reveal 2.5s ease both; }

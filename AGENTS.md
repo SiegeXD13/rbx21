@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep player low-life pulse timing in a browser-safe pure helper, with its threshold and progression tested separately from CSS; this keeps the warning tied to player lives without changing game rules.

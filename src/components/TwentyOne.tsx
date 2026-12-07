@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { lowLifePulseDuration } from "../lib/low-life";
 import {
   aiStep, hit, newGame, playTrump, startRound, stay, total, TRUMPS, START_HP, type State, type TrumpEvent,
 } from "../lib/twentyone";
@@ -94,9 +95,17 @@ export default function TwentyOne() {
   const reveal = s.phase !== "turn";
   const myTurn = s.phase === "turn" && s.turn === "player";
   const aiVisible = s.ai.cards.slice(1).reduce((a, b) => a + b, 0);
+  const dangerPulse = lowLifePulseDuration(s.player.hp);
 
   return (
     <main className="vignette min-h-dvh bg-background font-display text-foreground">
+      {dangerPulse !== null && (
+        <div
+          aria-hidden="true"
+          className="low-life-edges pointer-events-none fixed inset-0 z-[60]"
+          style={{ ["--danger-pulse-duration" as string]: `${dangerPulse}s` }}
+        />
+      )}
       <div className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-4 px-4 py-5">
         {shown && (
           <div key={shown.seq} role="status" onClick={() => setShown(null)} className="trump-reveal fixed inset-0 z-50 flex items-center justify-center bg-background/70 p-6">
