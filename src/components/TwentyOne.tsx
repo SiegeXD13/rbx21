@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import {
-  aiStep, canChangeBet, changeBet, hit, MAX_BET, MIN_BET, newGame, playTrump, startRound, stay, total, TRUMPS, START_HP, type State, type TrumpEvent,
+  aiStep, hit, newGame, playTrump, startRound, stay, total, TRUMPS, START_HP, type State, type TrumpEvent,
 } from "../lib/twentyone";
 
 function Card({ value, hidden, from }: { value: number; hidden?: boolean; from: "up" | "down" }) {
@@ -141,14 +141,6 @@ export default function TwentyOne() {
             </span>
           </div>
         </section>
-
-        <div className="flex items-center justify-center gap-3 text-sm">
-          <span className="uppercase tracking-widest text-muted-foreground">Your bet</span>
-          <button className="btn !px-4 !py-1" aria-label="Lower bet" disabled={!canChangeBet(s) || s.player.bet <= MIN_BET} onClick={() => setS(changeBet(s, -1))}>−</button>
-          <span className="w-8 text-center text-3xl text-primary">{s.player.bet}</span>
-          <button className="btn !px-4 !py-1" aria-label="Raise bet" disabled={!canChangeBet(s) || s.player.bet >= MAX_BET} onClick={() => setS(changeBet(s, 1))}>+</button>
-          <span className="text-xs text-muted-foreground">lives lost if you lose</span>
-        </div>
 
         <div className="grid grid-cols-2 gap-3">
           <button className="btn" disabled={!myTurn || !s.deck.length} onClick={() => setS(hit(s))}>Draw</button>

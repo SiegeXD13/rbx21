@@ -9,16 +9,17 @@ describe("winner", () => {
   it("target changes", () => expect(winner(24, 20, 24)).toBe("player"));
 });
 
-import { changeBet, newGame, resolve, type State } from "../lib/twentyone";
-const fresh = (): State => { const s = newGame(); s.turn = "player"; return s; };
-describe("bets", () => {
-  it("raising the bet makes the loser lose more lives", () => {
-    const s = changeBet(changeBet(fresh(), 1), 1);
+import { newGame, playTrump, resolve, type State, type TrumpId } from "../lib/twentyone";
+const withTrump = (id: TrumpId): State => { const s = newGame(); s.turn = "player"; s.player.trumps = [id]; s.player.bet = 1; s.ai.bet = 1; return s; };
+describe("trump bets decide lives lost", () => {
+  it("Two-Up: opponent who loses loses 3 lives", () => {
+    const s = playTrump(withTrump("twoup"), 0);
     s.player.cards = [10, 9]; s.ai.cards = [2, 3];
-    const r = resolve(s);
-    expect(r.ai.hp).toBe(10 - 3);
+    expect(resolve(s).ai.hp).toBe(7);
   });
-  it("lowering never goes below 1", () => {
-    expect(changeBet(fresh(), -1).player.bet).toBe(1);
+  it("Shield: you lose 0 lives at bet 1", () => {
+    const s = playTrump(withTrump("shield"), 0);
+    s.player.cards = [2, 3]; s.ai.cards = [10, 9];
+    expect(resolve(s).player.hp).toBe(10);
   });
 });
