@@ -902,3 +902,89 @@
   background-position: center !important;
   background-size: 100% 100% !important;
 }
+
+
+/* Shared antique-card styling for every menu screen. */
+.menu-panel {
+  position: relative;
+  padding: clamp(1.15rem, 4vw, 2rem);
+  border: 1px solid color-mix(in oklab, var(--accent) 48%, transparent);
+  border-radius: 0.45rem;
+  background:
+    linear-gradient(135deg, rgba(125, 12, 27, .16), transparent 42%),
+    linear-gradient(315deg, rgba(125, 12, 27, .12), transparent 45%),
+    color-mix(in oklab, var(--menu-surface) 92%, black);
+  box-shadow: inset 0 0 0 5px rgba(230, 198, 150, .035), 0 18px 55px rgba(0,0,0,.42);
+}
+.menu-panel::before {
+  content: "✦";
+  position: absolute;
+  top: .45rem;
+  left: .65rem;
+  color: color-mix(in oklab, var(--accent) 65%, transparent);
+  font-size: .75rem;
+}
+.menu-panel::after {
+  content: "✦";
+  position: absolute;
+  right: .65rem;
+  bottom: .45rem;
+  color: color-mix(in oklab, var(--accent) 65%, transparent);
+  font-size: .75rem;
+}
+.menu-heading {
+  color: var(--menu-ink);
+  font-family: "Rye", Georgia, serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 12px rgba(0,0,0,.65);
+}
+.menu-logo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: clamp(150px, 30vw, 220px);
+  width: 100%;
+  margin-inline: auto;
+  color: #a7192d;
+  filter: drop-shadow(0 8px 18px rgba(0,0,0,.65));
+}
+.menu-logo-spade {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -53%);
+  font-family: Georgia, serif;
+  font-size: clamp(150px, 34vw, 225px);
+  line-height: .8;
+  color: #9e1729;
+  -webkit-text-stroke: 2px #e2c99e;
+  text-shadow: 0 0 0 #38050b, 3px 5px 0 #3c0710, 0 0 35px rgba(153, 12, 31, .45);
+}
+.menu-logo-wordmark {
+  position: relative;
+  z-index: 1;
+  padding: .18em .35em;
+  color: #f0dfc0;
+  background: linear-gradient(180deg, rgba(27,4,8,.95), rgba(54,5,13,.96));
+  border-block: 2px solid #b88d55;
+  font-family: "Rye", Georgia, serif;
+  font-size: clamp(1.3rem, 5vw, 2.45rem);
+  font-weight: 900;
+  letter-spacing: .12em;
+  text-shadow: 2px 3px 0 #450711, 0 0 12px rgba(0,0,0,.9);
+  transform: rotate(-3deg);
+}
+.menu-logo-wordmark::before,
+.menu-logo-wordmark::after {
+  content: "✦";
+  color: #bd9a65;
+  font-size: .55em;
+  vertical-align: .18em;
+  margin-inline: .5em;
+}
+.menu-room-code {
+  border: 1px solid rgba(184,141,85,.65);
+  background: rgba(15,5,7,.72);
+  color: #e8c98f;
+  box-shadow: inset 0 0 22px rgba(125,12,27,.2);
+}
