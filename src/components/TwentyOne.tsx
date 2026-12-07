@@ -388,9 +388,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
           </div>
 
           <div className="my-4 flex min-h-12 items-center justify-center gap-4 text-center text-sm">
-            <div className="deck-stack shrink-0" aria-label={`Deck: ${s.deck.length} cards`}>
-              <span className="relative z-10 rounded-full bg-card px-2 text-sm text-card-foreground">{s.deck.length}</span>
-            </div>
+            <div className="deck-stack shrink-0" aria-label="Card draw pile" />
             {s.phase === "turn" ? (
               <span className={myTurn ? "text-primary" : "text-muted-foreground"}>
                 {busy ? "Sending move…" : myTurn ? "Your move." : room ? "Opponent's move…" : "Hoffman is thinking…"}
