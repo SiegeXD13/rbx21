@@ -1,6 +1,6 @@
 import { hit, newGame, other, playTrump, startRound, stay, type Side, type State } from "./twentyone";
 
-export type RoomAction = "draw" | "stay" | "trump" | "next" | "restart";
+export type RoomAction = "draw" | "stay" | "trump" | "next" | "restart" | "rematch";
 export type RoomTimeout = {
   message: "TIMES UP!" | "OPPONENT DIDN'T MOVE...";
   at: number;
@@ -14,9 +14,12 @@ export type RoomView = {
   turnDeadline: number | null;
   timeout: RoomTimeout | null;
   serverNow: number;
+  rematchRequestedByMe: boolean;
+  rematchRequestedByOpponent: boolean;
 };
 
 export function roomGameAction(state: State, seat: Side, action: RoomAction, index = 0): State {
+  if (action === "rematch") throw new Error("Rematches are handled by the room server.");
   if (action === "next" || action === "restart") {
     if (action === "next" && state.phase !== "roundOver") throw new Error("The round is not over yet.");
     if (action === "restart" && state.phase !== "gameOver") throw new Error("The game is not over yet.");
