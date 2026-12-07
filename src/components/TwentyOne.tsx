@@ -224,8 +224,8 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
         </section>
 
         <div className="grid grid-cols-2 gap-3">
-          <Button variant="ghost" className="btn h-auto" disabled={!myTurn || !s.deck.length} onClick={() => room ? onAction?.("draw") : setS(hit(s))}>Draw</Button>
-          <Button variant="ghost" className="btn h-auto" disabled={!myTurn} onClick={() => room ? onAction?.("stay") : setS(stay(s))}>Stay</Button>
+          <Button variant="ghost" className="btn h-auto" disabled={!myTurn || !s.deck.length} onClick={() => room ? onAction?.("draw") : setS(hit(s))}>Hit</Button>
+          <Button variant="ghost" className="btn h-auto" disabled={!myTurn} onClick={() => room ? onAction?.("stay") : setS(stay(s))}>Stand</Button>
         </div>
 
         <section>
