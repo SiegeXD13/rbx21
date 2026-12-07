@@ -149,6 +149,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
         </header>
 
         <section className="felt relative overflow-hidden rounded-xl border border-border p-4">
+          <div className="lamp-dim pointer-events-none absolute inset-0" />
           <div className="spotlight pointer-events-none absolute inset-0" />
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <Hp hp={s.ai.hp} label={opponent} />
