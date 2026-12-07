@@ -331,7 +331,6 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
                 <span className="block text-2xl font-bold">{TRUMPS[s.player.trumps[selectedTrump]].name}</span>
                 <span className="mt-2 block text-sm leading-relaxed opacity-80">{TRUMPS[s.player.trumps[selectedTrump]].text}</span>
               </span>
-              <TrumpSymbol id={s.player.trumps[selectedTrump]} className="trump-symbol-glow relative z-10 h-12 w-14 rotate-180 text-5xl text-primary" />
               <span className="absolute bottom-3 left-3 text-[10px] uppercase tracking-widest opacity-50">Tap again to use</span>
             </button>
           </div>
