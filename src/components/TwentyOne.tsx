@@ -14,8 +14,6 @@ function GameOverScene({ won, onRestart, busy }: { won: boolean; onRestart: () =
         <div className="ending-room-glow" />
         <div className="ending-figure ending-figure-far"><span className="ending-head" /><span className="ending-body" /></div>
         <div className="ending-figure ending-figure-near"><span className="ending-head" /><span className="ending-body" /></div>
-        <div className="ending-saw"><span /></div>
-        <div className="ending-censor" />
         <div className="ending-gloved-hands"><i /><i /></div>
       </div>
       <div className="ending-blackout" />
@@ -157,26 +155,6 @@ function Heart({ on, i, low }: { on: boolean; i: number; low: boolean }) {
           </>
         ) : <path d={HEART_PATH} fill="none" stroke="currentColor" strokeWidth="1.8" />}
       </svg>
-    </span>
-  );
-}
-
-function BetChips({ bet, side }: { bet: number; side: "up" | "down" }) {
-  const count = Math.min(12, Math.max(0, bet));
-  return (
-    <span className={`bet-chip-scene bet-chip-scene-${side}`} aria-label={`${bet} betting chips`}>
-      <span className="bet-chip-stack" aria-hidden="true">
-        {Array.from({ length: count }, (_, i) => (
-          <span key={i} className="bet-chip" style={{ bottom: `${i * 5}px`, zIndex: i + 1 }} />
-        ))}
-      </span>
-      <span className="bet-gloved-hand" aria-hidden="true">
-        <svg viewBox="0 0 120 76">
-          <path d="M5 48L24 42L35 25Q39 19 44 24L48 34L54 12Q57 5 63 9L65 32L72 14Q76 8 81 13L79 37L89 24Q95 19 99 26L91 48Q84 65 62 68L28 67Z" fill="#08090b" stroke="#34363a" strokeWidth="2"/>
-          <path d="M5 48L28 45L33 69L4 69Z" fill="#111318"/>
-          <path d="M4 47L29 43L33 51L6 56Z" fill="#77777b" opacity=".55"/>
-        </svg>
-      </span>
     </span>
   );
 }
@@ -449,7 +427,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <Hp hp={s.ai.hp} label={opponent} />
             <span className="text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-2"><BetChips bet={s.ai.bet} side="down" />Bet {s.ai.bet}</span> · Trumps {room?.opponentTrumps ?? s.ai.trumps.length} · {reveal ? total(s.ai) : `? + ${aiVisible}`}
+              Bet {s.ai.bet} · Trumps {room?.opponentTrumps ?? s.ai.trumps.length} · {reveal ? total(s.ai) : `? + ${aiVisible}`}
             </span>
           </div>
           <div className="flex items-center justify-between gap-3">
@@ -489,7 +467,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <Hp hp={s.player.hp} label="You" />
             <span className="text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-2"><BetChips bet={s.player.bet} side="up" />Bet {s.player.bet}</span> · Total{" "}
+              Bet {s.player.bet} · Total{" "}
               <span className={totalClasses[totalStatus(total(s.player), s.target)]}>{total(s.player)}</span>
             </span>
           </div>
