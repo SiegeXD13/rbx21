@@ -25,7 +25,7 @@ function TrumpSymbol({ id, className = "" }: { id: TrumpId; className?: string }
     return (
       <span className={`relative inline-flex items-center justify-center leading-none ${className}`} aria-label="Perfect Draw Plus">
         <span className="text-[1em]">★</span>
-        <span className="absolute -right-[0.08em] -top-[0.02em] text-[0.38em] font-black leading-none">+</span>
+        <span className="absolute -right-[0.01em] -top-[0.08em] text-[0.28em] font-black leading-none">+</span>
       </span>
     );
   }
@@ -265,12 +265,12 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
                       setSelectedTrump(i);
                       setTrumpFanOpen(false);
                     }}
-                    className="trump-card-face deal-from-up worn-card relative flex h-[min(52vw,210px)] min-h-[150px] w-[min(31vw,138px)] min-w-[105px] shrink-0 flex-col items-center justify-between rounded-lg p-2.5 text-card-foreground shadow-xl transition-all duration-300 hover:-translate-y-3 hover:scale-105 disabled:cursor-not-allowed disabled:opacity-70"
+                    className="trump-card-face deal-from-up worn-card relative flex h-[min(52vw,210px)] min-h-[150px] w-[min(31vw,138px)] min-w-[105px] shrink-0 flex-col items-center justify-between overflow-hidden rounded-lg p-2.5 text-card-foreground shadow-xl transition-all duration-300 hover:-translate-y-3 hover:scale-105 hover:shadow-[0_0_32px_rgba(225,181,91,0.42)] disabled:cursor-not-allowed disabled:opacity-70"
                     style={{ ["--tilt" as string]: "0deg" }}
                     aria-label={`Select ${TRUMPS[id].name}`}
                   >
                     <span className="self-start text-[9px] uppercase tracking-widest opacity-65">21 · Trump</span>
-                    <TrumpSymbol id={id} className="h-16 w-16 text-6xl leading-none text-primary" />
+                    <TrumpSymbol id={id} className="trump-symbol-glow relative z-10 h-20 w-20 text-7xl leading-none text-primary" />
                     <span className="text-center">
                       <span className="block text-sm font-bold leading-tight">{TRUMPS[id].name}</span>
                       <span className="mt-1 block text-[10px] leading-tight opacity-75">{TRUMPS[id].text}</span>
@@ -298,17 +298,17 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
                 if (room) onAction?.("trump", index);
                 else setS((current) => current ? playTrump(current, index) : current);
               }}
-              className="trump-card-face trump-reveal worn-card relative flex h-[min(72vw,390px)] w-[min(54vw,270px)] flex-col items-center justify-between rounded-xl p-5 text-card-foreground shadow-2xl transition-transform duration-300 hover:scale-[1.03] disabled:cursor-not-allowed"
+              className="trump-card-face trump-reveal worn-card relative flex h-[min(72vw,390px)] w-[min(54vw,270px)] flex-col items-center justify-between overflow-hidden rounded-xl p-5 text-card-foreground shadow-2xl transition-transform duration-300 hover:scale-[1.03] disabled:cursor-not-allowed"
               style={{ ["--tilt" as string]: "0deg" }}
               aria-label={`Use ${TRUMPS[s.player.trumps[selectedTrump]].name}`}
             >
               <span className="self-start text-xs uppercase tracking-[0.2em] opacity-70">21 · Trump</span>
-              <TrumpSymbol id={s.player.trumps[selectedTrump]} className="h-44 w-52 text-[10rem] leading-none text-primary" />
+              <TrumpSymbol id={s.player.trumps[selectedTrump]} className="trump-symbol-glow relative z-10 h-48 w-56 text-[11rem] leading-none text-primary" />
               <span className="text-center">
                 <span className="block text-2xl font-bold">{TRUMPS[s.player.trumps[selectedTrump]].name}</span>
                 <span className="mt-2 block text-sm leading-relaxed opacity-80">{TRUMPS[s.player.trumps[selectedTrump]].text}</span>
               </span>
-              <TrumpSymbol id={s.player.trumps[selectedTrump]} className="h-12 w-14 rotate-180 text-5xl text-primary" />
+              <TrumpSymbol id={s.player.trumps[selectedTrump]} className="trump-symbol-glow relative z-10 h-12 w-14 rotate-180 text-5xl text-primary" />
               <span className="absolute bottom-3 left-3 text-[10px] uppercase tracking-widest opacity-50">Tap again to use</span>
             </button>
           </div>
