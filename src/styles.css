@@ -221,7 +221,6 @@
 
 @utility worn-card {
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.18 0 0 0 0 0.1 0 0 0 9 -6.2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),
     linear-gradient(28deg, transparent 47.8%, color-mix(in oklab, var(--paper-edge) 16%, transparent) 48.4%, color-mix(in oklab, var(--paper-highlight) 45%, transparent) 49%, transparent 49.6%),
     linear-gradient(-62deg, transparent 63.5%, color-mix(in oklab, var(--paper-edge) 13%, transparent) 64%, transparent 64.8%),
     radial-gradient(ellipse at 0% 35%, color-mix(in oklab, var(--dirt) 40%, transparent), transparent 22%),
