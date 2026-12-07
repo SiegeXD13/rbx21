@@ -331,26 +331,26 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
                 setSelectedTrump(null);
                 setTrumpFanOpen(true);
               }}
-              className="absolute right-3 top-1/2 z-20 flex h-[92px] w-[116px] -translate-y-1/2 flex-col items-center justify-center"
+              className="absolute bottom-5 right-12 z-20 flex h-[142px] w-[230px] flex-col items-center justify-end"
               aria-label={`Open ${s.player.trumps.length} trump cards`}
             >
-              <span className="relative block h-[66px] w-[104px]">
+              <span className="relative block h-[112px] w-[220px]">
                 {s.player.trumps.slice(0, Math.min(5, s.player.trumps.length)).map((id, i, shown) => {
                   const tilt = (i - (shown.length - 1) / 2) * 4;
                   return (
                     <span
                       key={`pile-${id}-${i}`}
-                      className="trump-card-back worn-card absolute left-1/2 top-1/2 flex h-[62px] w-[45px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-between rounded-md border border-[#d6c49c] px-0.5 py-1 text-card-foreground shadow-lg transition-all duration-300"
-                      style={{ marginLeft: `${(i - (shown.length - 1) / 2) * 13}px`, transform: `translate(-50%, -50%) rotate(${tilt}deg)`, ["--tilt" as string]: "0deg" }}
+                      className="trump-card-back worn-card absolute bottom-0 left-1/2 flex h-[104px] w-[72px] -translate-x-1/2 flex-col items-center justify-between rounded-lg border border-[#d6c49c] px-1.5 py-2 text-card-foreground shadow-xl transition-all duration-300"
+                      style={{ marginLeft: `${(i - (shown.length - 1) / 2) * 23}px`, transform: `translateX(-50%) rotate(${tilt}deg)`, ["--tilt" as string]: "0deg" }}
                     >
-                      <span className="text-[7px] uppercase opacity-60">21</span>
-                      <TrumpSymbol id={id} className="h-7 w-9 text-lg leading-none text-primary" />
-                      <span className="w-full truncate text-center text-[6px] font-bold">{TRUMPS[id].name}</span>
+                      <span className="text-[9px] uppercase opacity-60">21</span>
+                      <TrumpSymbol id={id} className="h-10 w-12 text-2xl leading-none text-primary" />
+                      <span className="w-full truncate text-center text-[9px] font-bold">{TRUMPS[id].name}</span>
                     </span>
                   );
                 })}
               </span>
-              <span className="mt-1 rounded bg-black/55 px-2 py-0.5 text-[9px] uppercase tracking-wider text-[#ead69b]">Trumps · {s.player.trumps.length}</span>
+              <span className="mt-1 rounded bg-black/65 px-2.5 py-1 text-[10px] uppercase tracking-wider text-[#ead69b]">Trumps · {s.player.trumps.length}</span>
             </button>
           )}
           {(room?.status === "playing" || (!room && ((s.phase === "turn" && s.turn === "player") || localTimeoutIsFresh))) && (
