@@ -1,7 +1,7 @@
 export type TrumpId =
   | "draw2" | "draw3" | "draw4" | "draw5" | "draw6" | "draw7"
   | "remove" | "return" | "exchange" | "perfect" | "perfectplus" | "refresh"
-  | "oneup" | "twoup" | "shield" | "go17" | "allin" | "go24" | "go27";
+  | "oneup" | "twoup" | "shield" | "insurance" | "go17" | "allin" | "go24" | "go27";
 
 export const TRUMPS: Record<TrumpId, { name: string; text: string }> = {
   draw2: { name: "2 Card", text: "Draw the 2 card, if it's still in the deck." },
@@ -19,6 +19,7 @@ export const TRUMPS: Record<TrumpId, { name: string; text: string }> = {
   oneup: { name: "One-Up", text: "Your opponent's bet goes up by 1 this round." },
   twoup: { name: "Two-Up", text: "Your opponent's bet goes up by 2 this round." },
   shield: { name: "Shield", text: "Your bet goes down by 1 this round." },
+  insurance: { name: "Insurance", text: "Reduce your bet by 3 this round, down to a minimum of 0." },
   go17: { name: "Go for 17", text: "The target becomes 17 this round." },
   go24: { name: "Go for 24", text: "The target becomes 24 this round." },
   go27: { name: "Go for 27", text: "The target becomes 27 this round." },
@@ -171,6 +172,10 @@ export function playTrump(prev: State, index: number): State {
     detail = `${sub} went All In! Both bets went up by 5 (${me.bet} vs ${opp.bet}).`;
   } else if (id === "shield") {
     me.bet = Math.max(0, me.bet - 1); detail = `${me_[0]?.toUpperCase()}${me_.slice(1)} bet went down to ${me.bet}.`;
+  } else if (id === "insurance") {
+    const previousBet = me.bet;
+    me.bet = Math.max(0, me.bet - 3);
+    detail = `${me_[0]?.toUpperCase()}${me_.slice(1)} used Insurance: bet reduced from ${previousBet} to ${me.bet}.`;
   } else {
     s.target = id === "go17" ? 17 : id === "go24" ? 24 : 27;
     detail = `The target is now ${s.target}.`;
