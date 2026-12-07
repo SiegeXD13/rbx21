@@ -253,7 +253,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
             onClick={() => setTrumpFanOpen(false)}
             role="presentation"
           >
-            <div className="w-full max-w-[1100px]" onClick={(event) => event.stopPropagation()}>
+            <div className="w-full max-w-[1100px]">
               <div className="mb-3 text-center text-xs uppercase tracking-[0.25em] text-[#ead69b]">Choose a trump card</div>
               <div className="flex max-h-[72vh] items-center gap-2 overflow-x-auto overflow-y-hidden px-2 py-4">
                 {s.player.trumps.map((id, i) => (
@@ -261,7 +261,8 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
                     key={`fan-${id}-${i}`}
                     type="button"
                     disabled={!myTurn}
-                    onClick={() => {
+                    onClick={(event) => {
+                      event.stopPropagation();
                       setSelectedTrump(i);
                       setTrumpFanOpen(false);
                     }}
