@@ -52,6 +52,7 @@ export function roomPlayerView(state: State, seat: Side): State {
   view.turn = state.turn === seat ? "player" : "ai";
   view.deck = state.deck.map(() => 0);
   view.ai.trumps = [];
+  view.lastTrumpUndo = null;
   if (state.phase === "turn" && view.ai.cards.length) view.ai.cards[0] = 0;
   view.log = state.log.slice(0, 5).map((line) => perspectiveText(line, seat));
   view.result = perspectiveText(state.result, seat);
