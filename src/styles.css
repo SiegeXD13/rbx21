@@ -268,7 +268,7 @@
   background-repeat: no-repeat !important;
   background-position: center !important;
   background-size: 100% 100% !important;
-  box-shadow: var(--card-wear-shadow), 1px 2px 0 #8f1428, 2px 3px 0 #d33a4b, 3px 4px 0 #a8172d, 4px 5px 0 #e04452, 5px 6px 0 #941329, 6px 7px 0 #c52a3e, 7px 8px 0 #841126, 8px 9px 0 #b91f35, 9px 10px 0 #8f1428, 11px 13px 4px -2px var(--card-contact-shadow), 19px 20px 15px -3px var(--card-cast-shadow);
+  box-shadow: var(--card-wear-shadow), var(--deck-table-shadow);
 }
 @utility deal-from-up { animation: deal-up 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @utility deal-from-down { animation: deal-down 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
