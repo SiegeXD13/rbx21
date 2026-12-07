@@ -200,3 +200,21 @@ export function aiStep(s: State): State {
   if (s.deck.length && t < s.target && (t <= s.target - 7 || safe > 0.55)) return hit(s);
   return stay(s);
 }
+
+export const MIN_BET = 1;
+export const MAX_BET = 5;
+/** Bet can change only on your turn before you have drawn. Changes both stakes; the loser loses lives equal to their bet. */
+export function canChangeBet(s: State) {
+  return s.phase === "turn" && s.turn === "player" && s.player.cards.length === 2 && s.ai.cards.length === 2;
+}
+export function changeBet(prev: State, delta: number): State {
+  if (!canChangeBet(prev)) return prev;
+  const s = structuredClone(prev);
+  const next = Math.min(MAX_BET, Math.max(MIN_BET, s.player.bet + delta));
+  const d = next - s.player.bet;
+  if (!d) return s;
+  s.player.bet = next;
+  s.ai.bet = Math.max(0, s.ai.bet + d);
+  s.log.unshift(`You ${d > 0 ? "raised" : "lowered"} the bet to ${next}.`);
+  return s;
+}

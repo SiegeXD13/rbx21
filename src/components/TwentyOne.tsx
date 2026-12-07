@@ -1,16 +1,28 @@
 import { useEffect, useState } from "react";
 import {
-  aiStep, hit, newGame, playTrump, startRound, stay, total, TRUMPS, START_HP, type State,
+  aiStep, canChangeBet, changeBet, hit, MAX_BET, MIN_BET, newGame, playTrump, startRound, stay, total, TRUMPS, START_HP, type State,
 } from "../lib/twentyone";
 
-function Card({ value, hidden }: { value: number; hidden?: boolean }) {
+function Card({ value, hidden, from }: { value: number; hidden?: boolean; from: "up" | "down" }) {
+  const tilt = ((value * 37) % 7) - 3;
   return (
     <div
-      className={`flex h-24 w-16 shrink-0 items-center justify-center rounded-md border-2 text-3xl font-bold shadow-lg sm:h-28 sm:w-20 ${
-        hidden ? "border-primary/60 bg-secondary text-primary" : "border-foreground/30 bg-card text-card-foreground"
+      style={{ ["--tilt" as string]: `${tilt}deg` }}
+      className={`${from === "up" ? "deal-from-up" : "deal-from-down"} worn-card relative flex h-24 w-16 shrink-0 items-center justify-center rounded-md text-3xl font-bold sm:h-28 sm:w-20 ${
+        hidden ? "card-back text-primary" : "text-card-foreground"
       }`}
     >
       {hidden ? "?" : value}
+      {!hidden && <span className="absolute top-1 left-1.5 text-xs opacity-70">{value}</span>}
+    </div>
+  );
+}
+
+function BigTotal({ value, bust, label }: { value: string; bust: boolean; label: string }) {
+  return (
+    <div className="flex shrink-0 flex-col items-center leading-none">
+      <span className={`total-glow text-5xl sm:text-6xl ${bust ? "text-primary" : "text-foreground"}`}>{value}</span>
+      <span className="mt-1 text-[10px] uppercase tracking-widest text-muted-foreground">{label}</span>
     </div>
   );
 }
@@ -44,7 +56,7 @@ export default function TwentyOne() {
   const aiVisible = s.ai.cards.slice(1).reduce((a, b) => a + b, 0);
 
   return (
-    <main className="min-h-dvh bg-background font-display text-foreground">
+    <main className="vignette min-h-dvh bg-background font-display text-foreground">
       <div className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-4 px-4 py-5">
         <header className="flex items-end justify-between">
           <h1 className="text-3xl tracking-wider text-primary">21</h1>
@@ -53,18 +65,25 @@ export default function TwentyOne() {
           </div>
         </header>
 
-        <section className="felt rounded-xl border border-border p-4">
+        <section className="felt relative overflow-hidden rounded-xl border border-border p-4">
+          <div className="spotlight pointer-events-none absolute inset-0" />
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <Hp hp={s.ai.hp} label="Hoffman" />
             <span className="text-xs text-muted-foreground">
               Bet {s.ai.bet} · Trumps {s.ai.trumps.length} · {reveal ? total(s.ai) : `? + ${aiVisible}`}
             </span>
           </div>
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {s.ai.cards.map((c, i) => <Card key={i} value={c} hidden={i === 0 && !reveal} />)}
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 gap-2 overflow-x-auto p-2">
+              {s.ai.cards.map((c, i) => <Card key={`${s.round}-${i}-${c}`} value={c} hidden={i === 0 && !reveal} from="down" />)}
+            </div>
+            <BigTotal value={reveal ? String(total(s.ai)) : `?+${aiVisible}`} bust={reveal && total(s.ai) > s.target} label="Hoffman" />
           </div>
 
-          <div className="my-4 min-h-12 text-center text-sm">
+          <div className="my-4 flex min-h-12 items-center justify-center gap-4 text-center text-sm">
+            <div className="deck-stack shrink-0" aria-label={`Deck: ${s.deck.length} cards`}>
+              <span className="relative z-10 text-xs text-primary">{s.deck.length}</span>
+            </div>
             {s.phase === "turn" ? (
               <span className={myTurn ? "text-primary" : "text-muted-foreground"}>
                 {myTurn ? "Your move." : "Hoffman is thinking…"}
@@ -86,8 +105,11 @@ export default function TwentyOne() {
             )}
           </div>
 
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {s.player.cards.map((c, i) => <Card key={i} value={c} />)}
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 gap-2 overflow-x-auto p-2">
+              {s.player.cards.map((c, i) => <Card key={`${s.round}-${i}-${c}`} value={c} from="up" />)}
+            </div>
+            <BigTotal value={String(total(s.player))} bust={total(s.player) > s.target} label={`You / ${s.target}`} />
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <Hp hp={s.player.hp} label="You" />
@@ -99,6 +121,14 @@ export default function TwentyOne() {
             </span>
           </div>
         </section>
+
+        <div className="flex items-center justify-center gap-3 text-sm">
+          <span className="uppercase tracking-widest text-muted-foreground">Your bet</span>
+          <button className="btn !px-4 !py-1" aria-label="Lower bet" disabled={!canChangeBet(s) || s.player.bet <= MIN_BET} onClick={() => setS(changeBet(s, -1))}>−</button>
+          <span className="w-8 text-center text-3xl text-primary">{s.player.bet}</span>
+          <button className="btn !px-4 !py-1" aria-label="Raise bet" disabled={!canChangeBet(s) || s.player.bet >= MAX_BET} onClick={() => setS(changeBet(s, 1))}>+</button>
+          <span className="text-xs text-muted-foreground">lives lost if you lose</span>
+        </div>
 
         <div className="grid grid-cols-2 gap-3">
           <button className="btn" disabled={!myTurn || !s.deck.length} onClick={() => setS(hit(s))}>Draw</button>

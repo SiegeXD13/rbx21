@@ -95,6 +95,9 @@
   --input: oklch(0.3 0.02 40);
   --ring: oklch(0.55 0.2 25);
   --felt: oklch(0.28 0.06 150);
+  --paper: oklch(0.86 0.04 82);
+  --paper-stain: oklch(0.7 0.07 65);
+  --lamp: oklch(0.85 0.1 75);
 }
 
 .dark {
@@ -157,4 +160,54 @@
   text-transform: uppercase;
   &:hover:not(:disabled) { background: var(--primary); }
   &:disabled { opacity: 0.4; }
+}
+
+@utility worn-card {
+  background:
+    radial-gradient(circle at 80% 85%, color-mix(in oklab, var(--paper-stain) 55%, transparent) 0, transparent 35%),
+    radial-gradient(circle at 15% 20%, color-mix(in oklab, var(--paper-stain) 35%, transparent) 0, transparent 25%),
+    repeating-linear-gradient(115deg, transparent 0 3px, color-mix(in oklab, var(--card-foreground) 4%, transparent) 3px 4px),
+    linear-gradient(160deg, var(--paper), color-mix(in oklab, var(--paper) 75%, var(--paper-stain)));
+  border: 1px solid color-mix(in oklab, var(--card-foreground) 35%, transparent);
+  box-shadow: inset 0 0 12px color-mix(in oklab, var(--paper-stain) 70%, transparent), 0 8px 14px -4px oklch(0 0 0 / 0.7);
+  transform: rotate(var(--tilt, 0deg));
+  font-family: var(--font-display);
+}
+@utility card-back {
+  background: repeating-linear-gradient(45deg, var(--secondary) 0 6px, color-mix(in oklab, var(--primary) 25%, var(--secondary)) 6px 8px) !important;
+}
+@utility deck-stack {
+  position: relative; width: 2.5rem; height: 3.5rem; border-radius: 0.3rem;
+  display: flex; align-items: center; justify-content: center;
+  background: repeating-linear-gradient(45deg, var(--secondary) 0 4px, color-mix(in oklab, var(--primary) 25%, var(--secondary)) 4px 6px);
+  box-shadow: 2px 2px 0 var(--muted), 4px 4px 0 var(--secondary), 0 10px 16px oklch(0 0 0 / 0.7);
+}
+@utility deal-from-up { animation: deal-up 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@utility deal-from-down { animation: deal-down 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes deal-up {
+  0% { opacity: 0; transform: translate(40px, -140px) rotate(25deg) scale(0.6); }
+  60% { opacity: 1; transform: translate(0, -18px) rotate(calc(var(--tilt) - 4deg)) scale(1.08); }
+  100% { transform: translate(0, 0) rotate(var(--tilt)) scale(1); }
+}
+@keyframes deal-down {
+  0% { opacity: 0; transform: translate(40px, 140px) rotate(-25deg) scale(0.6); }
+  60% { opacity: 1; transform: translate(0, 18px) rotate(calc(var(--tilt) + 4deg)) scale(1.08); }
+  100% { transform: translate(0, 0) rotate(var(--tilt)) scale(1); }
+}
+@utility spotlight {
+  background: radial-gradient(ellipse 70% 55% at 50% 0%, color-mix(in oklab, var(--lamp) 28%, transparent), transparent 70%);
+  mix-blend-mode: screen;
+  animation: flicker 6s infinite;
+}
+@keyframes flicker {
+  0%, 100% { opacity: 1; } 47% { opacity: 1; } 48% { opacity: 0.7; } 50% { opacity: 0.95; } 52% { opacity: 0.75; } 54% { opacity: 1; }
+}
+@utility vignette {
+  background-image: radial-gradient(ellipse at 50% 30%, transparent 40%, oklch(0 0 0 / 0.85) 100%);
+}
+@utility total-glow {
+  text-shadow: 0 0 18px color-mix(in oklab, var(--lamp) 45%, transparent), 0 2px 0 oklch(0 0 0 / 0.8);
+}
+@media (prefers-reduced-motion: reduce) {
+  .deal-from-up, .deal-from-down, .spotlight { animation: none; }
 }
