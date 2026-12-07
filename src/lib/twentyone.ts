@@ -1,7 +1,7 @@
 export type TrumpId =
   | "draw2" | "draw3" | "draw4" | "draw5" | "draw6" | "draw7"
   | "remove" | "return" | "exchange" | "perfect" | "perfectplus" | "refresh"
-  | "oneup" | "twoup" | "shield" | "go17" | "go24" | "go27";
+  | "oneup" | "twoup" | "shield" | "go17" | "allin" | "go24" | "go27";
 
 export const TRUMPS: Record<TrumpId, { name: string; text: string }> = {
   draw2: { name: "2 Card", text: "Draw the 2 card, if it's still in the deck." },
@@ -22,7 +22,9 @@ export const TRUMPS: Record<TrumpId, { name: string; text: string }> = {
   go17: { name: "Go for 17", text: "The target becomes 17 this round." },
   go24: { name: "Go for 24", text: "The target becomes 24 this round." },
   go27: { name: "Go for 27", text: "The target becomes 27 this round." },
+  allin: { name: "All In", text: "Both players' bets go up by 5 this round." },
 };
+
 
 const ALL_TRUMPS = Object.keys(TRUMPS) as TrumpId[];
 
@@ -162,8 +164,11 @@ export function playTrump(prev: State, index: number): State {
     drawRandom(s, side); drawRandom(s, side);
     detail = `${sub} shuffled ${me_} hand back and drew two new cards.`;
   } else if (id === "oneup" || id === "twoup") {
-    const up = id === "oneup" ? 1 : 2;
-    opp.bet += up; detail = `${opp_[0]?.toUpperCase()}${opp_.slice(1)} bet went up by ${up} to ${opp.bet}.`;
+    const up = id === "oneup" ? 1 : 2;    opp.bet += up; detail = `${opp_[0]?.toUpperCase()}${opp_.slice(1)} bet went up by ${up} to ${opp.bet}.`;
+  } else if (id === "allin") {
+    me.bet += 5;
+    opp.bet += 5;
+    detail = `${sub} went All In! Both bets went up by 5 (${me.bet} vs ${opp.bet}).`;
   } else if (id === "shield") {
     me.bet = Math.max(0, me.bet - 1); detail = `${me_[0]?.toUpperCase()}${me_.slice(1)} bet went down to ${me.bet}.`;
   } else {
@@ -256,6 +261,8 @@ export function aiStep(s: State, difficulty: Difficulty = "medium"): State {
       const i = find(id); if (i >= 0) return playTrump(s, i);
     }
   }
+    const allin = find("allin");
+  if (allin >= 0 && t >= s.target - 2 && t <= s.target && me.hp >= s.player.hp) return playTrump(s, allin);
   const sh = find("shield");
   if (sh >= 0 && me.bet > 1) return playTrump(s, sh);
   const safe = knowledge.unknown.length
