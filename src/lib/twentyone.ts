@@ -1,6 +1,6 @@
 export type TrumpId =
   | "draw2" | "draw3" | "draw4" | "draw5" | "draw6" | "draw7"
-  | "remove" | "return" | "exchange" | "perfect" | "refresh"
+  | "remove" | "return" | "exchange" | "perfect" | "perfectplus" | "refresh"
   | "oneup" | "twoup" | "shield" | "go17" | "go24" | "go27";
 
 export const TRUMPS: Record<TrumpId, { name: string; text: string }> = {
@@ -13,7 +13,8 @@ export const TRUMPS: Record<TrumpId, { name: string; text: string }> = {
   remove: { name: "Remove", text: "Return your opponent's last face-up card to the deck." },
   return: { name: "Return", text: "Return your last face-up card to the deck." },
   exchange: { name: "Exchange", text: "Swap your last face-up card with your opponent's." },
-  perfect: { name: "Perfect Draw", text: "Draw the best possible card from the deck." },
+  perfect: { name: "Perfect Draw", text: "Draw the best possible card from the deck." },  
+  perfectplus: { name: "Perfect Draw +", text: "Draw the best possible card left and raise opponent's bet by 3." },
   refresh: { name: "Refresh", text: "Return your cards to the deck and draw two new ones." },
   oneup: { name: "One-Up", text: "Your opponent's bet goes up by 1 this round." },
   twoup: { name: "Two-Up", text: "Your opponent's bet goes up by 2 this round." },
@@ -146,6 +147,16 @@ export function playTrump(prev: State, index: number): State {
       s.deck.splice(s.deck.indexOf(pick), 1); me.cards.push(pick);
       detail = `${sub} drew the best card left: ${pick}.`;
     } else detail = "The deck is empty.";
+      } else if (id === "perfectplus") {
+    opp.bet += 3;
+    if (s.deck.length) {
+      const room = s.target - total(me);
+      const fits = s.deck.filter((c) => c <= room);
+      const pick = fits.length ? Math.max(...fits) : Math.min(...s.deck);
+      s.deck.splice(s.deck.indexOf(pick), 1); me.cards.push(pick);
+      detail = `${sub} drew the best card left (${pick}) and raised ${opp_} bet by 3!`;
+    } else detail = `The deck is empty, but ${opp_} bet went up by 3!`;
+
   } else if (id === "refresh") {
     s.deck.push(...me.cards); me.cards = [];
     drawRandom(s, side); drawRandom(s, side);
