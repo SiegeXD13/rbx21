@@ -21,6 +21,14 @@ function Card({ value, hidden, from }: { value: number; hidden?: boolean; from: 
 }
 
 function TrumpSymbol({ id, className = "" }: { id: TrumpId; className?: string }) {
+  if (id === "perfectplus") {
+    return (
+      <span className={`relative inline-flex items-center justify-center leading-none ${className}`} aria-label="Perfect Draw Plus">
+        <span className="text-[1em]">★</span>
+        <span className="absolute -right-[0.08em] -top-[0.02em] text-[0.38em] font-black leading-none">+</span>
+      </span>
+    );
+  }
   if (id === "allin") {
     return (
       <svg viewBox="0 0 120 90" className={className} role="img" aria-label="A huge pile of poker chips" fill="none" stroke="#c62835" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
@@ -262,7 +270,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
                     aria-label={`Select ${TRUMPS[id].name}`}
                   >
                     <span className="self-start text-[9px] uppercase tracking-widest opacity-65">21 · Trump</span>
-                    <TrumpSymbol id={id} className="h-10 w-12 text-4xl leading-none text-primary" />
+                    <TrumpSymbol id={id} className="h-16 w-16 text-6xl leading-none text-primary" />
                     <span className="text-center">
                       <span className="block text-sm font-bold leading-tight">{TRUMPS[id].name}</span>
                       <span className="mt-1 block text-[10px] leading-tight opacity-75">{TRUMPS[id].text}</span>
@@ -295,12 +303,12 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
               aria-label={`Use ${TRUMPS[s.player.trumps[selectedTrump]].name}`}
             >
               <span className="self-start text-xs uppercase tracking-[0.2em] opacity-70">21 · Trump</span>
-              <TrumpSymbol id={s.player.trumps[selectedTrump]} className="h-28 w-36 text-7xl leading-none text-primary" />
+              <TrumpSymbol id={s.player.trumps[selectedTrump]} className="h-44 w-52 text-[10rem] leading-none text-primary" />
               <span className="text-center">
                 <span className="block text-2xl font-bold">{TRUMPS[s.player.trumps[selectedTrump]].name}</span>
                 <span className="mt-2 block text-sm leading-relaxed opacity-80">{TRUMPS[s.player.trumps[selectedTrump]].text}</span>
               </span>
-              <TrumpSymbol id={s.player.trumps[selectedTrump]} className="h-7 w-9 rotate-180 text-xl text-primary" />
+              <TrumpSymbol id={s.player.trumps[selectedTrump]} className="h-12 w-14 rotate-180 text-5xl text-primary" />
               <span className="absolute bottom-3 left-3 text-[10px] uppercase tracking-widest opacity-50">Tap again to use</span>
             </button>
           </div>
@@ -344,7 +352,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
                       style={{ marginLeft: `${(i - (shown.length - 1) / 2) * 23}px`, transform: `translateX(-50%) rotate(${tilt}deg)`, ["--tilt" as string]: "0deg" }}
                     >
                       <span className="text-[9px] uppercase opacity-60">21</span>
-                      <TrumpSymbol id={id} className="h-10 w-12 text-2xl leading-none text-primary" />
+                      <TrumpSymbol id={id} className="h-14 w-14 text-5xl leading-none text-primary" />
                       <span className="w-full truncate text-center text-[9px] font-bold">{TRUMPS[id].name}</span>
                     </span>
                   );
