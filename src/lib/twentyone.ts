@@ -186,12 +186,24 @@ export function resolve(s: State): State {
   return s;
 }
 
+/** Hoffman knows face-up cards, not your first card or your exact total. */
+export function aiKnowledge(s: State) {
+  const faceUp = s.player.cards.slice(1);
+  const known = new Set([...s.ai.cards, ...faceUp]);
+  return {
+    playerVisible: faceUp.reduce((a, b) => a + b, 0),
+    unknown: Array.from({ length: 11 }, (_, i) => i + 1).filter((c) => !known.has(c)),
+    deckCount: s.deck.length,
+  };
+}
+
 /** One AI action: plays at most one trump, otherwise hits or stays. */
 export function aiStep(s: State): State {
   const me = s.ai;
   const t = total(me);
   const find = (id: TrumpId) => me.trumps.indexOf(id);
-  const pVisible = s.player.cards.slice(1).reduce((a, b) => a + b, 0);
+  const knowledge = aiKnowledge(s);
+  const pVisible = knowledge.playerVisible;
   if (t > s.target) {
     for (const id of ["return", "go24", "go27", "exchange"] as TrumpId[]) {
       const i = find(id);
@@ -200,10 +212,10 @@ export function aiStep(s: State): State {
   }
   for (let n = 2; n <= 7; n++) {
     const i = find(`draw${n}` as TrumpId);
-    if (i >= 0 && s.deck.includes(n) && t + n <= s.target) return playTrump(s, i);
+    if (i >= 0 && knowledge.unknown.includes(n) && t + n <= s.target) return playTrump(s, i);
   }
   const pf = find("perfect");
-  if (pf >= 0 && s.target - t >= 2 && s.deck.length) return playTrump(s, pf);
+  if (pf >= 0 && s.target - t >= 2 && knowledge.deckCount) return playTrump(s, pf);
   if (pVisible >= s.target - 6) {
     const r = find("remove");
     if (r >= 0 && s.player.cards.length > 1) return playTrump(s, r);
@@ -215,9 +227,10 @@ export function aiStep(s: State): State {
   }
   const sh = find("shield");
   if (sh >= 0 && me.bet > 1) return playTrump(s, sh);
-  const unknown = [...s.deck, s.player.cards[0] ?? 0];
-  const safe = unknown.filter((c) => t + c <= s.target).length / unknown.length;
-  if (s.deck.length && t < s.target && (t <= s.target - 7 || safe > 0.55)) return hit(s);
+  const safe = knowledge.unknown.length
+    ? knowledge.unknown.filter((c) => t + c <= s.target).length / knowledge.unknown.length
+    : 0;
+  if (knowledge.deckCount && t < s.target && (t <= s.target - 7 || safe > 0.55)) return hit(s);
   return stay(s);
 }
 
