@@ -26,7 +26,7 @@ export const TRUMPS: Record<TrumpId, { name: string; text: string }> = {
   go17: { name: "Go for 17", text: "The target becomes 17 this round." },
   go24: { name: "Go for 24", text: "The target becomes 24 this round." },
   go27: { name: "Go for 27", text: "The target becomes 27 this round." },
-  allin: { name: "All In", text: "Both players' bets go up by 5 this round." },
+  allin: { name: "All In", text: "Increase your opponent's bet by 3. Each player can use All In only once per game." },
 };
 
 
@@ -52,6 +52,8 @@ export type State = {
   result: string;
   lastTrump: TrumpEvent | null;
   lastTrumpUndo?: TrumpUndoSnapshot | null;
+  /** All In is a once-per-player, whole-game trump. */
+  allInUsed?: { player: boolean; ai: boolean };
 };
 
 export const START_HP = 10;
@@ -70,15 +72,19 @@ function drawRandom(s: State, side: Side) {
   if (c !== undefined) s[side].cards.push(c);
 }
 
-function giveTrump(h: Hand) {
-  if (h.trumps.length < 6) h.trumps.push(randomTrump());
+function giveTrump(s: State, side: Side) {
+  const h = s[side];
+  if (h.trumps.length >= 6) return;
+  const used = s.allInUsed?.[side] ?? false;
+  const pool = used ? ALL_TRUMPS.filter((id) => id !== "allin") : ALL_TRUMPS;
+  h.trumps.push(pool[Math.floor(Math.random() * pool.length)] ?? "perfect");
 }
 
 export function newGame(): State {
   return startRound({
     deck: [], player: { cards: [], trumps: ["allin"], hp: START_HP, bet: 1 },
     ai: { cards: [], trumps: [], hp: START_HP, bet: 1 },
-    target: 21, turn: "player", passes: 0, phase: "turn", round: 0, log: [], result: "", lastTrump: null, lastTrumpUndo: null,
+    target: 21, turn: "player", passes: 0, phase: "turn", round: 0, log: [], result: "", lastTrump: null, lastTrumpUndo: null, allInUsed: { player: false, ai: false },
   });
 }
 
@@ -93,7 +99,7 @@ export function startRound(prev: State): State {
   s.lastTrumpUndo = null;
   s.turn = s.round % 2 === 1 ? "player" : "ai";
   for (const side of ["player", "ai"] as Side[]) {
-    drawRandom(s, side); drawRandom(s, side); giveTrump(s[side]);
+    drawRandom(s, side); drawRandom(s, side); giveTrump(s, side);
   }
   s.log = [`Round ${s.round}. Bet is ${s.player.bet}.`];
   return s;
@@ -104,7 +110,7 @@ export function hit(prev: State): State {
   const side = s.turn;
   if (!s.deck.length) return s;
   drawRandom(s, side);
-  if (Math.random() < 0.35) giveTrump(s[side]);
+  if (Math.random() < 0.35) giveTrump(s, side);
   s.log.unshift(`${who(side)} drew a card.`);
   s.passes = 0;
   s.turn = other(side);
@@ -126,6 +132,12 @@ export function playTrump(prev: State, index: number): State {
   const opp = s[other(side)];
   const id = me.trumps[index];
   if (!id) return s;
+  s.allInUsed ??= { player: false, ai: false };
+  if (id === "allin" && s.allInUsed[side]) {
+    me.trumps.splice(index, 1);
+    s.log.unshift(`${who(side)} has already used All In this game.`);
+    return s;
+  }
   me.trumps.splice(index, 1);
   const undoBefore: TrumpUndoFrame = { deck: [...s.deck], playerCards: [...s.player.cards], aiCards: [...s.ai.cards], playerBet: s.player.bet, aiBet: s.ai.bet, target: s.target };
   const n = id.startsWith("draw") ? Number(id.slice(4)) : 0;
@@ -175,9 +187,9 @@ export function playTrump(prev: State, index: number): State {
   } else if (id === "oneup" || id === "twoup") {
     const up = id === "oneup" ? 1 : 2;    opp.bet += up; detail = `${opp_[0]?.toUpperCase()}${opp_.slice(1)} bet went up by ${up} to ${opp.bet}.`;
   } else if (id === "allin") {
-    me.bet += 5;
-    opp.bet += 5;
-    detail = `${sub} went All In! Both bets went up by 5 (${me.bet} vs ${opp.bet}).`;
+    opp.bet += 3;
+    s.allInUsed[side] = true;
+    detail = `${sub} played All In! ${opp_} bet increased by 3 to ${opp.bet}. This player has used their All In for the game.`;
   } else if (id === "shield") {
     me.bet = Math.max(0, me.bet - 1); detail = `${me_[0]?.toUpperCase()}${me_.slice(1)} bet went down to ${me.bet}.`;
   } else if (id === "insurance") {
@@ -205,19 +217,19 @@ export function playTrump(prev: State, index: number): State {
       detail = `${sub} cancelled the effect of the opponent’s last trump card!`;
     } else detail = "There was no opponent trump effect to cancel."; 
     let received = 0;
-    for (let i = 0; i < 2; i++) { const count = me.trumps.length; giveTrump(me); if (me.trumps.length > count) received++; }
+    for (let i = 0; i < 2; i++) { const count = me.trumps.length; giveTrump(s, side); if (me.trumps.length > count) received++; }
     detail += ` Drew ${received} new trump card${received === 1 ? "" : "s"}.`;
     s.lastTrumpUndo = null;
   } else if (id === "trumpshuffle") {
     const discarded = me.trumps.length;
     me.trumps = [];
-    for (let i = 0; i < 3; i++) giveTrump(me);
+    for (let i = 0; i < 3; i++) giveTrump(s, side);
     detail = `${sub} discarded ${discarded} trump card${discarded === 1 ? "" : "s"} and drew ${me.trumps.length} new ones.`;
   } else if (id === "friendship") {
     const yourCount = me.trumps.length;
     const opponentCount = opp.trumps.length;
-    giveTrump(me);
-    giveTrump(opp);
+    giveTrump(s, side);
+    giveTrump(s, other(side));
     const yourReceived = me.trumps.length - yourCount;
     const opponentReceived = opp.trumps.length - opponentCount;
     detail = `Friendship: You received ${yourReceived} trump card${yourReceived === 1 ? "" : "s"} and your opponent received ${opponentReceived}.`;
