@@ -81,37 +81,40 @@ export default function GameMenu() {
         <div className="menu-fan mb-5 flex justify-center gap-2 sm:gap-3" aria-hidden="true">
           {[1, 5, 9, 3, 11, 7].map((n, i) => <div key={n} className={`menu-card flex items-center justify-center rounded-sm bg-card text-2xl font-bold sm:text-3xl ${i >= 2 ? "text-primary" : "text-card-foreground"}`}>{n}</div>)}
         </div>
-        <h1 className="menu-title mt-3 text-center">21</h1>
-        <p className="mt-1 text-sm uppercase tracking-[0.4em] text-menu-muted sm:text-lg">Card Game</p>
+        <div className="menu-logo" aria-label="Twenty One">
+          <span className="menu-logo-spade" aria-hidden="true">♠</span>
+          <span className="menu-logo-wordmark">TWENTY ONE</span>
+        </div>
+        <p className="-mt-2 text-sm uppercase tracking-[0.4em] text-menu-muted sm:text-lg">A Deadly Card Game</p>
         <div className="menu-divider my-7 flex w-full items-center gap-5 text-accent" aria-hidden="true"><span className="h-px flex-1 bg-accent/25" />✦<span className="h-px flex-1 bg-accent/25" /></div>
 
-        <div className="w-full max-w-md space-y-4">
+        <div className="menu-panel w-full max-w-md space-y-4">
           {room?.status === "waiting" ? <>
-            <h2 className="text-center text-xl">Your room code</h2>
+            <h2 className="menu-heading text-center text-xl">Your room code</h2>
             <div className="flex items-center justify-center gap-3">
-              <output aria-label="Room code" className="text-3xl text-total-gold sm:text-4xl">{room.code}</output>
+              <output aria-label="Room code" className="menu-room-code rounded-md px-5 py-2 text-3xl sm:text-4xl">{room.code}</output>
               <Button variant="ghost" size="icon" title={copied ? "Copied" : "Copy room code"} aria-label="Copy room code" onClick={() => { void navigator.clipboard.writeText(room.code).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }).catch(() => setError("Select the code to copy it.")); }}>{copied ? <Check /> : <Copy />}</Button>
             </div>
             <p role="status" className="flex items-center justify-center gap-2 text-sm text-menu-muted"><LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />Waiting for another player…</p>
             <Button variant="menu" className="w-full" disabled={busy} onClick={() => void sendMove("leave")}>Cancel room</Button>
           </> : room?.status === "closed" ? <>
-            <h2 className="text-center text-xl">Room closed</h2>
+            <h2 className="menu-heading text-center text-xl">Room closed</h2>
             <p className="text-center text-menu-muted">The other player left the room.</p>
             <Button variant="menu" className="w-full" onClick={() => { sessionStorage.removeItem("21-room-code"); setRoom(null); setScreen("menu"); }}>Back to menu</Button>
           </> : screen === "menu" ? <>
             <Button variant="menuGold" className="w-full" onClick={() => { setError(""); setScreen("multi"); }}>Multiplayer</Button>
             <div className="h-px bg-accent/20" />
-            <Button variant="menu" className="w-full" onClick={() => setScreen("difficulty")}>Play vs AI</Button>
+            <Button variant="menu" className="w-full" onClick={() => setScreen("difficulty")}>AI</Button>
           </> : screen === "difficulty" ? <>
-            <h2 className="mb-5 text-center text-xl">Choose difficulty</h2>
+            <h2 className="menu-heading mb-5 text-center text-xl">Choose difficulty</h2>
             {(["easy", "medium", "hard"] as const).map((level) => <Button key={level} variant={level === "medium" ? "menuGold" : "menu"} className="w-full" onClick={() => { setDifficulty(level); setScreen("ai"); }}>{level}</Button>)}
           </> : <>
-            <h2 className="mb-5 text-center text-xl">Multiplayer</h2>
+            <h2 className="menu-heading mb-5 text-center text-xl">Multiplayer</h2>
             <Button variant="menuGold" className="w-full" disabled={busy} onClick={() => void enterRoom(true)}>{busy ? "Connecting…" : "Create room"}</Button>
             <div className="flex items-center gap-3 text-menu-muted"><span className="h-px flex-1 bg-accent/20" />or<span className="h-px flex-1 bg-accent/20" /></div>
             <form onSubmit={(e) => { e.preventDefault(); void enterRoom(false); }} className="space-y-3">
               <label htmlFor="room-code" className="block text-center text-sm text-menu-muted">Room code</label>
-              <input id="room-code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z2-9]/g, "").slice(0, 8))} maxLength={8} autoComplete="off" spellCheck={false} placeholder="XXXXXXXX" className="h-14 w-full rounded-md border border-accent/40 bg-menu-surface text-center text-2xl text-menu-ink outline-none focus:border-total-gold" />
+              <input id="room-code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z2-9]/g, "").slice(0, 8))} maxLength={8} autoComplete="off" spellCheck={false} placeholder="XXXXXXXX" className="menu-room-code h-14 w-full rounded-md text-center text-2xl outline-none focus:border-total-gold" />
               <Button type="submit" variant="menu" className="w-full" disabled={busy || code.length !== 8}>Join room</Button>
             </form>
           </>}
