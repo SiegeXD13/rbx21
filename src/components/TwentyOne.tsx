@@ -94,17 +94,50 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
   const [shown, setShown] = useState<TrumpEvent | null>(null);
   const [timerNow, setTimerNow] = useState(Date.now());
   const [serverOffset, setServerOffset] = useState(0);
+  const [localTurnDeadline, setLocalTurnDeadline] = useState<number | null>(null);
+  const [localTimeoutUntil, setLocalTimeoutUntil] = useState<number | null>(null);
 
   useEffect(() => {
     if (!room) return;
     setServerOffset(room.serverNow - Date.now());
   }, [room?.serverNow]);
 
+  // In solo games, give the human player a fresh 30-second turn.
+  // Hoffman continues to use the existing automatic AI delay.
   useEffect(() => {
-    if (!room?.turnDeadline) return;
+    if (room || !s || s.phase !== "turn" || s.turn !== "player") {
+      setLocalTurnDeadline(null);
+      return;
+    }
+    setLocalTurnDeadline(Date.now() + 30_000);
+    setLocalTimeoutUntil(null);
+  }, [room, s?.phase, s?.turn, s?.round]);
+
+  useEffect(() => {
+    if (!room && !localTurnDeadline) return;
     const id = window.setInterval(() => setTimerNow(Date.now()), 100);
     return () => window.clearInterval(id);
-  }, [room?.turnDeadline]);
+  }, [room?.turnDeadline, localTurnDeadline, localTimeoutUntil]);
+
+  useEffect(() => {
+    if (room || !localTurnDeadline || !s || s.phase !== "turn" || s.turn !== "player") return;
+    const remaining = localTurnDeadline - Date.now();
+    const id = window.setTimeout(() => {
+      setS((current) => {
+        if (!current || current.phase !== "turn" || current.turn !== "player") return current;
+        return stay(current);
+      });
+      setLocalTurnDeadline(null);
+      setLocalTimeoutUntil(Date.now() + 3500);
+    }, Math.max(0, remaining));
+    return () => window.clearTimeout(id);
+  }, [room, localTurnDeadline, s?.phase, s?.turn, s?.round]);
+
+  useEffect(() => {
+    if (!localTimeoutUntil) return;
+    const id = window.setTimeout(() => setLocalTimeoutUntil(null), Math.max(0, localTimeoutUntil - Date.now()));
+    return () => window.clearTimeout(id);
+  }, [localTimeoutUntil]);
 
   useEffect(() => {
     if (!s?.lastTrump) return;
@@ -125,15 +158,19 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
   const myTurn = s.phase === "turn" && s.turn === "player" && !busy;
   const aiVisible = s.ai.cards.slice(1).reduce((a, b) => a + b, 0);
   const dangerPulse = lowLifePulseDuration(s.player.hp);
-  const secondsLeft = room?.turnDeadline
-    ? Math.max(0, Math.ceil((room.turnDeadline - (timerNow + serverOffset)) / 1000))
+  const activeDeadline = room?.turnDeadline ?? localTurnDeadline;
+  const secondsLeft = activeDeadline
+    ? Math.max(0, Math.ceil((activeDeadline - (timerNow + (room ? serverOffset : 0))) / 1000))
     : null;
   const timeoutIsFresh = !!room?.timeout && timerNow + serverOffset - room.timeout.at <= 3500;
+  const localTimeoutIsFresh = !room && !!localTimeoutUntil && timerNow <= localTimeoutUntil;
   const timeoutMessage = timeoutIsFresh
     ? room?.timeout?.message
-    : secondsLeft === 0 && room?.status === "playing"
-      ? (s.turn === "player" ? "TIMES UP!" : "OPPONENT DIDN'T MOVE...")
-      : null;
+    : localTimeoutIsFresh
+      ? "TIMES UP!"
+      : secondsLeft === 0 && room?.status === "playing"
+        ? (s.turn === "player" ? "TIMES UP!" : "OPPONENT DIDN'T MOVE...")
+        : null;
 
   return (
     <main className="vignette min-h-dvh bg-background font-display text-foreground">
@@ -141,7 +178,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
         <div aria-hidden="true" className="low-life-edges pointer-events-none fixed inset-0 z-[60]" style={{ ["--danger-pulse-duration" as string]: `${dangerPulse}s` }} />
       )}
       <div className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-4 px-4 py-5">
-        {room?.status === "playing" && (
+        {(room?.status === "playing" || (!room && s.phase === "turn" && s.turn === "player")) && (
           <div className="mx-auto flex h-[120px] w-full max-w-[360px] shrink-0 items-center justify-center text-center" aria-live="polite">
             {timeoutMessage ? (
               <span className="animate-pulse text-[clamp(1.15rem,4vw,1.8rem)] font-bold leading-tight text-[#ff2424]" style={{ fontFamily: '"Rye", Georgia, serif' }}>
