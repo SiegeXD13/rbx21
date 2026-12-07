@@ -87,7 +87,7 @@ function trumpSymbol(id: TrumpId): string {
   const symbols: Record<string, string> = {
     draw2: "②", draw3: "③", draw4: "④", draw5: "⑤", draw6: "⑥", draw7: "⑦",
     remove: "⊖", return: "↶", exchange: "⇄", perfect: "★", perfectplus: "★+", insurance: "⬡",
-    refresh: "⟳", oneup: "↑1", twoup: "⇈", shield: "⛨", go17: "17",
+    refresh: "⟳", handover: "⇥", trumpshuffle: "♻", oneup: "↑1", twoup: "⇈", shield: "⛨", go17: "17",
     allin: "♦", go24: "24", go27: "27",
   };
   return symbols[id] ?? "★";
