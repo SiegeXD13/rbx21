@@ -12,6 +12,7 @@ const seatCookie = "twentyone-seat";
 type TimedState = State & {
   turnDeadline: number | null;
   timeoutEvent: { expiredSeat: Side; at: number } | null;
+  rematchVotes?: Side[];
 };
 
 async function hash(value: string) {
@@ -56,6 +57,8 @@ function viewOf(room: Room, seat: Side): RoomView {
     turnDeadline: state.turnDeadline,
     timeout,
     serverNow: Date.now(),
+    rematchRequestedByMe: (state.rematchVotes ?? []).includes(seat),
+    rematchRequestedByOpponent: (state.rematchVotes ?? []).includes(seat === "player" ? "ai" : "player"),
   };
 }
 function ensureActive(room: Room | null) {
@@ -119,7 +122,7 @@ export const readRoom = createServerFn({ method: "POST" }).inputValidator((input
   return viewOf(room, seatOf(room, token));
 });
 
-export const actInRoom = createServerFn({ method: "POST" }).inputValidator((input) => z.object({ code: codeSchema, version: z.number().int().nonnegative(), action: z.enum(["draw", "stay", "trump", "next", "restart", "leave"]), index: z.number().int().min(0).max(5).default(0) }).parse(input)).handler(async ({ data }) => {
+export const actInRoom = createServerFn({ method: "POST" }).inputValidator((input) => z.object({ code: codeSchema, version: z.number().int().nonnegative(), action: z.enum(["draw", "stay", "trump", "next", "restart", "rematch", "leave"]), index: z.number().int().min(0).max(5).default(0) }).parse(input)).handler(async ({ data }) => {
   const token = await seatHash();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: found } = await supabaseAdmin.from("card_rooms").select("code, host_hash, guest_hash, state, version, status, expires_at").eq("code", data.code).or(`host_hash.eq.${token},guest_hash.eq.${token}`).maybeSingle();
@@ -128,6 +131,23 @@ export const actInRoom = createServerFn({ method: "POST" }).inputValidator((inpu
   if (room.status === "closed") throw new Error("This room has closed.");
 
   const stored = room.state as TimedState;
+  if (data.action === "rematch") {
+    if (room.status !== "playing" || stored.phase !== "gameOver") throw new Error("The game is not over yet.");
+    const votes = stored.rematchVotes ?? [];
+    const nextVotes = votes.includes(seat) ? votes : [...votes, seat];
+    const bothAgreed = nextVotes.includes("player") && nextVotes.includes("ai");
+    const now = Date.now();
+    const rematchState: TimedState = bothAgreed
+      ? { ...newGame(), turnDeadline: now + TURN_DURATION_MS, timeoutEvent: null, rematchVotes: [] }
+      : { ...stored, rematchVotes: nextVotes, turnDeadline: null };
+    const { data: updated } = await supabaseAdmin.from("card_rooms").update({
+      state: JSON.parse(JSON.stringify(rematchState)),
+      version: room.version + 1,
+      status: "playing",
+    }).eq("code", room.code).eq("version", room.version).select("code, host_hash, guest_hash, state, version, status, expires_at").maybeSingle();
+    if (!updated) throw new Error("The game changed. Please try pressing Rematch again.");
+    return viewOf(updated, seat);
+  }
   if (room.status === "playing" && stored.turnDeadline !== null && stored.turnDeadline !== undefined && Date.now() >= stored.turnDeadline && stored.phase === "turn") {
     const expiredAt = Date.now();
     const expiredSeat = stored.turn;
