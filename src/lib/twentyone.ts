@@ -1,7 +1,7 @@
 export type TrumpId =
   | "draw2" | "draw3" | "draw4" | "draw5" | "draw6" | "draw7"
   | "remove" | "return" | "exchange" | "perfect" | "perfectplus" | "refresh"
-  | "oneup" | "twoup" | "shield" | "insurance" | "go17" | "allin" | "go24" | "go27";
+  | "oneup" | "twoup" | "shield" | "insurance" | "handover" | "trumpshuffle" | "go17" | "allin" | "go24" | "go27";
 
 export const TRUMPS: Record<TrumpId, { name: string; text: string }> = {
   draw2: { name: "2 Card", text: "Draw the 2 card, if it's still in the deck." },
@@ -20,6 +20,8 @@ export const TRUMPS: Record<TrumpId, { name: string; text: string }> = {
   twoup: { name: "Two-Up", text: "Your opponent's bet goes up by 2 this round." },
   shield: { name: "Shield", text: "Your bet goes down by 1 this round." },
   insurance: { name: "Insurance", text: "Reduce your bet by 3 this round, down to a minimum of 0." },
+  handover: { name: "Hand It Over", text: "Cancel the effect of your opponent’s most recently played trump card and draw two new trump cards." },
+  trumpshuffle: { name: "Trump Refresh", text: "Discard all your trump cards and draw three new random ones." },
   go17: { name: "Go for 17", text: "The target becomes 17 this round." },
   go24: { name: "Go for 24", text: "The target becomes 24 this round." },
   go27: { name: "Go for 27", text: "The target becomes 27 this round." },
@@ -34,6 +36,8 @@ export type Difficulty = "easy" | "medium" | "hard";
 export type Hand = { cards: number[]; trumps: TrumpId[]; hp: number; bet: number };
 export type TrumpEvent = { side: Side; id: TrumpId; detail: string; seq: number };
 export type Phase = "turn" | "roundOver" | "gameOver";
+export type TrumpUndoFrame = { deck: number[]; playerCards: number[]; aiCards: number[]; playerBet: number; aiBet: number; target: number };
+export type TrumpUndoSnapshot = { side: Side; before: TrumpUndoFrame; after: TrumpUndoFrame };
 export type State = {
   deck: number[];
   player: Hand;
@@ -46,6 +50,7 @@ export type State = {
   log: string[];
   result: string;
   lastTrump: TrumpEvent | null;
+  lastTrumpUndo?: TrumpUndoSnapshot | null;
 };
 
 export const START_HP = 10;
@@ -72,7 +77,7 @@ export function newGame(): State {
   return startRound({
     deck: [], player: { cards: [], trumps: ["allin"], hp: START_HP, bet: 1 },
     ai: { cards: [], trumps: [], hp: START_HP, bet: 1 },
-    target: 21, turn: "player", passes: 0, phase: "turn", round: 0, log: [], result: "", lastTrump: null,
+    target: 21, turn: "player", passes: 0, phase: "turn", round: 0, log: [], result: "", lastTrump: null, lastTrumpUndo: null,
   });
 }
 
@@ -84,6 +89,7 @@ export function startRound(prev: State): State {
   s.target = 21; s.passes = 0; s.phase = "turn"; s.result = "";
   s.round += 1;
   s.lastTrump = null;
+  s.lastTrumpUndo = null;
   s.turn = s.round % 2 === 1 ? "player" : "ai";
   for (const side of ["player", "ai"] as Side[]) {
     drawRandom(s, side); drawRandom(s, side); giveTrump(s[side]);
@@ -120,6 +126,7 @@ export function playTrump(prev: State, index: number): State {
   const id = me.trumps[index];
   if (!id) return s;
   me.trumps.splice(index, 1);
+  const undoBefore: TrumpUndoFrame = { deck: [...s.deck], playerCards: [...s.player.cards], aiCards: [...s.ai.cards], playerBet: s.player.bet, aiBet: s.ai.bet, target: s.target };
   const n = id.startsWith("draw") ? Number(id.slice(4)) : 0;
   const me_ = side === "player" ? "your" : "Hoffman's";
   const opp_ = side === "player" ? "Hoffman's" : "your";
@@ -176,10 +183,40 @@ export function playTrump(prev: State, index: number): State {
     const previousBet = me.bet;
     me.bet = Math.max(0, me.bet - 3);
     detail = `${me_[0]?.toUpperCase()}${me_.slice(1)} used Insurance: bet reduced from ${previousBet} to ${me.bet}.`;
+  } else if (id === "handover") {
+    const undo = s.lastTrumpUndo;
+    if (undo && undo.side !== side) {
+      const zone = (card: number, frame: TrumpUndoFrame) => frame.deck.includes(card) ? "deck" : frame.playerCards.includes(card) ? "player" : frame.aiCards.includes(card) ? "ai" : "none";
+      for (let card = 1; card <= 11; card++) {
+        const from = zone(card, undo.before), to = zone(card, undo.after);
+        const current = zone(card, { deck: s.deck, playerCards: s.player.cards, aiCards: s.ai.cards, playerBet: 0, aiBet: 0, target: 0 });
+        if (from === to || current !== to) continue;
+        s.deck = s.deck.filter((value) => value !== card);
+        s.player.cards = s.player.cards.filter((value) => value !== card);
+        s.ai.cards = s.ai.cards.filter((value) => value !== card);
+        if (from === "deck") s.deck.push(card);
+        if (from === "player") s.player.cards.push(card);
+        if (from === "ai") s.ai.cards.push(card);
+      }
+      s.player.bet -= undo.after.playerBet - undo.before.playerBet;
+      s.ai.bet -= undo.after.aiBet - undo.before.aiBet;
+      if (s.target === undo.after.target) s.target = undo.before.target;
+      detail = `${sub} cancelled the effect of the opponent’s last trump card!`;
+    } else detail = "There was no opponent trump effect to cancel."; 
+    let received = 0;
+    for (let i = 0; i < 2; i++) { const count = me.trumps.length; giveTrump(me); if (me.trumps.length > count) received++; }
+    detail += ` Drew ${received} new trump card${received === 1 ? "" : "s"}.`;
+    s.lastTrumpUndo = null;
+  } else if (id === "trumpshuffle") {
+    const discarded = me.trumps.length;
+    me.trumps = [];
+    for (let i = 0; i < 3; i++) giveTrump(me);
+    detail = `${sub} discarded ${discarded} trump card${discarded === 1 ? "" : "s"} and drew ${me.trumps.length} new ones.`;
   } else {
     s.target = id === "go17" ? 17 : id === "go24" ? 24 : 27;
     detail = `The target is now ${s.target}.`;
   }
+  if (id !== "handover") s.lastTrumpUndo = { side, before: undoBefore, after: { deck: [...s.deck], playerCards: [...s.player.cards], aiCards: [...s.ai.cards], playerBet: s.player.bet, aiBet: s.ai.bet, target: s.target } };
   s.lastTrump = { side, id, detail, seq: (prev.lastTrump?.seq ?? 0) + 1 };
   s.log.unshift(`${who(side)} played ${TRUMPS[id].name}.`);
   return s;
