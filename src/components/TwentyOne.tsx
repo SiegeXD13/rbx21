@@ -23,13 +23,22 @@ function Card({ value, hidden, from }: { value: number; hidden?: boolean; from: 
 function TrumpSymbol({ id, className = "" }: { id: TrumpId; className?: string }) {
   if (id === "insurance") {
     return (
-      <svg viewBox="0 0 120 110" className={className} role="img" aria-label="Hexagonal dome shield" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 48Q15 12 60 7Q105 12 108 48L103 69Q91 91 60 103Q29 91 17 69Z" fill="currentColor" fillOpacity=".08" />
-        <path d="M12 48Q15 12 60 7Q105 12 108 48L103 69Q91 91 60 103Q29 91 17 69Z" />
-        <g strokeWidth="2.2">
-          <path d="M25 42L39 29L54 37L52 55L36 62L23 53Z M54 37L69 28L85 38L83 56L67 64L52 55Z M85 38L99 48L94 65L83 72L67 64L83 56Z" />
-          <path d="M36 62L52 55L67 64L65 82L49 89L34 78Z M67 64L83 72L80 88L65 96L65 82Z" />
-          <path d="M39 29L42 15M69 28L72 13M23 53L16 57M99 48L105 55" opacity=".8"/>
+      <svg viewBox="0 0 120 120" className={className} role="img" aria-label="Honeycomb shield" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+        <path
+          d="M60 7C44 17 28 21 12 23V54C12 81 31 101 60 113C89 101 108 81 108 54V23C92 21 76 17 60 7Z"
+          fill="currentColor"
+          fillOpacity=".08"
+        />
+        <path d="M60 7C44 17 28 21 12 23V54C12 81 31 101 60 113C89 101 108 81 108 54V23C92 21 76 17 60 7Z" />
+        <g strokeWidth="2.1">
+          <path d="M38 31L48 25L58 31V43L48 49L38 43Z" />
+          <path d="M62 31L72 25L82 31V43L72 49L62 43Z" />
+          <path d="M26 49L36 43L46 49V61L36 67L26 61Z" />
+          <path d="M50 49L60 43L70 49V61L60 67L50 61Z" />
+          <path d="M74 49L84 43L94 49V61L84 67L74 61Z" />
+          <path d="M38 67L48 61L58 67V79L48 85L38 79Z" />
+          <path d="M62 67L72 61L82 67V79L72 85L62 79Z" />
+          <path d="M50 85L60 79L70 85V97L60 103L50 97Z" />
         </g>
       </svg>
     );
