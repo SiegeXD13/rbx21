@@ -234,7 +234,7 @@ export function aiStep(s: State, difficulty: Difficulty = "medium"): State {
     const i = find(`draw${n}` as TrumpId);
     if (i >= 0 && knowledge.unknown.includes(n) && t + n <= s.target) return playTrump(s, i);
   }
-  const pf = find("perfect");
+  const pf = find("perfectplus") >= 0 ? find("perfectplus") : find("perfect");
   if (pf >= 0 && s.target - t >= 2 && knowledge.deckCount) return playTrump(s, pf);
   if (pVisible >= s.target - 6) {
     const r = find("remove");
