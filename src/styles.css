@@ -381,3 +381,58 @@
   20%, 85% { transform: scale(1); opacity: 1; }
   100% { opacity: 0; }
 }
+
+
+/* Ornate, foil-stamped trump cards */
+.trump-card-face {
+  isolation: isolate;
+  border: 1px solid rgba(226, 190, 112, 0.95);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.58),
+    0 0 0 2px rgba(66, 39, 20, 0.9),
+    inset 0 0 0 2px rgba(255, 239, 190, 0.52),
+    inset 0 0 22px rgba(112, 65, 24, 0.2);
+}
+.trump-card-face::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  z-index: 0;
+  pointer-events: none;
+  border: 1px solid rgba(139, 91, 39, 0.5);
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 2px rgba(255, 247, 215, 0.16);
+}
+.trump-card-face::after {
+  content: "";
+  position: absolute;
+  inset: -45% -80%;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 38%, rgba(255, 247, 214, 0.08) 46%, rgba(255, 255, 255, 0.3) 50%, rgba(255, 224, 153, 0.1) 54%, transparent 62%);
+  transform: translateX(-65%) rotate(8deg);
+  animation: trump-foil-sweep 7s ease-in-out infinite;
+}
+.trump-card-face > * {
+  position: relative;
+  z-index: 1;
+}
+.trump-symbol-glow {
+  filter:
+    drop-shadow(0 2px 0 rgba(64, 34, 15, 0.75))
+    drop-shadow(0 0 8px rgba(196, 137, 48, 0.58))
+    drop-shadow(0 0 19px rgba(196, 137, 48, 0.3));
+  animation: trump-symbol-pulse 3.2s ease-in-out infinite;
+}
+@keyframes trump-foil-sweep {
+  0%, 62% { transform: translateX(-65%) rotate(8deg); opacity: 0; }
+  70% { opacity: 1; }
+  88%, 100% { transform: translateX(65%) rotate(8deg); opacity: 0; }
+}
+@keyframes trump-symbol-pulse {
+  0%, 100% { filter: drop-shadow(0 2px 0 rgba(64,34,15,.75)) drop-shadow(0 0 7px rgba(196,137,48,.48)); }
+  50% { filter: drop-shadow(0 2px 0 rgba(64,34,15,.75)) drop-shadow(0 0 17px rgba(230,177,78,.82)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trump-card-face::after, .trump-symbol-glow { animation: none; }
+}
