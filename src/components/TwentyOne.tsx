@@ -473,7 +473,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
                 // Once the hand grows, fan new cards underneath the earlier cards
                 // so the hand stays compact and does not run into the trump pile.
                 const count = s.player.cards.length;
-                const overlap = count > 3 ? Math.min(60, Math.max(0, (count * 80 - 230) / (count - 1))) : 0;
+                const overlap = count > 5 ? Math.min(60, Math.max(0, (count * 80 - 230) / (count - 1))) : 0;
                 return (
                   <div key={`${s.round}-${i}-${c}`} className="relative shrink-0" style={{ marginLeft: i === 0 ? 0 : -overlap, zIndex: count - i }}>
                     <Card value={c} from="up" />
