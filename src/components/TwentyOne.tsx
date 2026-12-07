@@ -20,6 +20,16 @@ function Card({ value, hidden, from }: { value: number; hidden?: boolean; from: 
   );
 }
 
+function trumpSymbol(id: (typeof TRUMPS extends Record<infer K, unknown> ? K : never)): string {
+  const symbols: Record<string, string> = {
+    draw2: "②", draw3: "③", draw4: "④", draw5: "⑤", draw6: "⑥", draw7: "⑦",
+    remove: "⊖", return: "↶", exchange: "⇄", perfect: "★", perfectplus: "★+",
+    refresh: "⟳", oneup: "↑1", twoup: "⇈", shield: "⛨", go17: "17",
+    allin: "♦", go24: "24", go27: "27",
+  };
+  return symbols[id] ?? "★";
+}
+
 const totalClasses = {
   exact: "text-total-gold total-golden-glow",
   near: "text-total-gold",
@@ -92,6 +102,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
   useEffect(() => setS(newGame()), []);
 
   const [shown, setShown] = useState<TrumpEvent | null>(null);
+  const [selectedTrump, setSelectedTrump] = useState<number | null>(null);
   const [timerNow, setTimerNow] = useState(Date.now());
   const [serverOffset, setServerOffset] = useState(0);
   const [localTurnDeadline, setLocalTurnDeadline] = useState<number | null>(null);
@@ -138,6 +149,10 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
     const id = window.setTimeout(() => setLocalTimeoutUntil(null), Math.max(0, localTimeoutUntil - Date.now()));
     return () => window.clearTimeout(id);
   }, [localTimeoutUntil]);
+
+  useEffect(() => {
+    setSelectedTrump(null);
+  }, [s?.turn, s?.phase, s?.round, room?.status]);
 
   useEffect(() => {
     if (!s?.lastTrump) return;
@@ -189,6 +204,38 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
           </div>
         )}
 
+        {selectedTrump !== null && s.player.trumps[selectedTrump] && (
+          <div
+            className="fixed inset-0 z-[70] flex items-center justify-center bg-black/65 p-6 backdrop-blur-[2px]"
+            onClick={() => setSelectedTrump(null)}
+            role="presentation"
+          >
+            <button
+              type="button"
+              disabled={!myTurn}
+              onClick={(event) => {
+                event.stopPropagation();
+                const index = selectedTrump;
+                setSelectedTrump(null);
+                if (room) onAction?.("trump", index);
+                else setS((current) => current ? playTrump(current, index) : current);
+              }}
+              className="trump-card-face worn-card relative flex h-[min(72vw,390px)] w-[min(54vw,270px)] flex-col items-center justify-between rounded-xl p-5 text-card-foreground shadow-2xl transition-transform duration-300 hover:scale-[1.03] disabled:cursor-not-allowed"
+              style={{ ["--tilt" as string]: "0deg" }}
+              aria-label={`Use ${TRUMPS[s.player.trumps[selectedTrump]].name}`}
+            >
+              <span className="self-start text-xs uppercase tracking-[0.2em] opacity-70">21 · Trump</span>
+              <span className="text-7xl leading-none text-primary" aria-hidden="true">{trumpSymbol(s.player.trumps[selectedTrump])}</span>
+              <span className="text-center">
+                <span className="block text-2xl font-bold">{TRUMPS[s.player.trumps[selectedTrump]].name}</span>
+                <span className="mt-2 block text-sm leading-relaxed opacity-80">{TRUMPS[s.player.trumps[selectedTrump]].text}</span>
+              </span>
+              <span className="self-end rotate-180 text-xl text-primary" aria-hidden="true">{trumpSymbol(s.player.trumps[selectedTrump])}</span>
+              <span className="absolute bottom-3 left-3 text-[10px] uppercase tracking-widest opacity-50">Tap again to use</span>
+            </button>
+          </div>
+        )}
+
         <header className="flex items-end justify-between">
           <div className="flex items-center gap-3">
             {onMenu && <Button variant="ghost" size="sm" onClick={onMenu}>Menu</Button>}
@@ -200,9 +247,41 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
           </div>
         </header>
 
-        <section className="felt relative overflow-hidden rounded-xl border border-border p-4">
+        <section
+          className="felt relative overflow-hidden rounded-xl border border-border p-4"
+          onClick={() => { if (selectedTrump !== null) setSelectedTrump(null); }}
+        >
           <div className="lamp-dim pointer-events-none absolute inset-0" />
           <div className="spotlight pointer-events-none absolute inset-0" />
+          {s.player.trumps.length > 0 && (
+            <div className="absolute right-2 top-1/2 z-20 flex w-[76px] -translate-y-1/2 flex-col items-center sm:right-3" aria-label="Your trump card pile">
+              <span className="mb-2 rounded bg-black/45 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-[#ead69b]">Trumps · {s.player.trumps.length}</span>
+              <div className="relative w-[70px]" style={{ height: `${88 + Math.max(0, s.player.trumps.length - 1) * 29}px` }}>
+                {s.player.trumps.map((id, i) => {
+                  const middle = (s.player.trumps.length - 1) / 2;
+                  const tilt = (i - middle) * 3;
+                  return (
+                    <button
+                      key={`${id}-${i}`}
+                      type="button"
+                      disabled={!myTurn}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setSelectedTrump(i);
+                      }}
+                      className="trump-card-back worn-card absolute left-0 flex h-[88px] w-[66px] flex-col items-center justify-between rounded-md border border-[#d6c49c] px-1 py-2 text-card-foreground shadow-lg transition-all duration-300 hover:z-30 hover:scale-105 disabled:cursor-not-allowed disabled:opacity-70"
+                      style={{ top: `${i * 29}px`, transform: `rotate(${tilt}deg)`, ["--tilt" as string]: "0deg" }}
+                      aria-label={`Select ${TRUMPS[id].name}`}
+                    >
+                      <span className="text-[8px] uppercase tracking-widest opacity-60">21</span>
+                      <span className="text-2xl leading-none text-primary">{trumpSymbol(id)}</span>
+                      <span className="w-full truncate text-center text-[8px] font-semibold">{TRUMPS[id].name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
           {(room?.status === "playing" || (!room && ((s.phase === "turn" && s.turn === "player") || localTimeoutIsFresh))) && (
             <div className="pointer-events-none absolute left-1/2 top-0 z-10 flex h-[100px] w-[220px] -translate-x-1/2 items-center justify-center px-2 text-center" aria-live="polite">
               {timeoutMessage ? (
@@ -271,23 +350,6 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
           <Button variant="ghost" className="btn h-auto" disabled={!myTurn || !s.deck.length} onClick={() => room ? onAction?.("draw") : setS(hit(s))}>Hit</Button>
           <Button variant="ghost" className="btn h-auto" disabled={!myTurn} onClick={() => room ? onAction?.("stay") : setS(stay(s))}>Stand</Button>
         </div>
-
-        <section>
-          <h2 className="mb-2 text-xs uppercase tracking-widest text-muted-foreground">Your trump cards</h2>
-          {s.player.trumps.length === 0 ? (
-            <p className="text-sm text-muted-foreground">None yet. You sometimes get one when you draw.</p>
-          ) : (
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {s.player.trumps.map((t, i) => (
-                <Button variant="ghost" key={i} disabled={!myTurn} onClick={() => room ? onAction?.("trump", i) : setS(playTrump(s, i))}
-                  className="h-auto flex-col items-start whitespace-normal rounded-md border border-accent bg-card p-2 text-left text-card-foreground transition hover:bg-secondary disabled:opacity-50">
-                  <div className="text-sm text-accent">{TRUMPS[t].name}</div>
-                  <div className="text-xs text-muted-foreground">{TRUMPS[t].text}</div>
-                </Button>
-              ))}
-            </div>
-          )}
-        </section>
 
         <section className="text-xs text-muted-foreground">
           {s.log.slice(0, 5).map((l, i) => <div key={i} className={i ? "opacity-60" : ""}>{l}</div>)}
