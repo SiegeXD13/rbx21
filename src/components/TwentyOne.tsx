@@ -468,8 +468,18 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
           </div>
 
           <div className="flex items-center justify-between gap-3">
-            <div className="flex min-w-0 gap-2 overflow-x-auto p-3">
-              {s.player.cards.map((c, i) => <Card key={`${s.round}-${i}-${c}`} value={c} from="up" />)}
+            <div className="flex min-w-0 items-center overflow-x-auto p-3">
+              {s.player.cards.map((c, i) => {
+                // Once the hand grows, fan new cards underneath the earlier cards
+                // so the hand stays compact and does not run into the trump pile.
+                const count = s.player.cards.length;
+                const overlap = count > 3 ? Math.min(60, Math.max(0, (count * 80 - 230) / (count - 1))) : 0;
+                return (
+                  <div key={`${s.round}-${i}-${c}`} className="relative shrink-0" style={{ marginLeft: i === 0 ? 0 : -overlap, zIndex: count - i }}>
+                    <Card value={c} from="up" />
+                  </div>
+                );
+              })}
             </div>
             <BigTotal value={String(total(s.player))} score={total(s.player)} target={s.target} label={`You / ${s.target}`} />
           </div>
