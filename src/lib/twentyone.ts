@@ -27,6 +27,7 @@ const ALL_TRUMPS = Object.keys(TRUMPS) as TrumpId[];
 
 export type Side = "player" | "ai";
 export type Hand = { cards: number[]; trumps: TrumpId[]; hp: number; bet: number };
+export type TrumpEvent = { side: Side; id: TrumpId; detail: string; seq: number };
 export type Phase = "turn" | "roundOver" | "gameOver";
 export type State = {
   deck: number[];
@@ -39,6 +40,7 @@ export type State = {
   round: number;
   log: string[];
   result: string;
+  lastTrump: TrumpEvent | null;
 };
 
 export const START_HP = 10;
@@ -65,7 +67,7 @@ export function newGame(): State {
   return startRound({
     deck: [], player: { cards: [], trumps: [], hp: START_HP, bet: 1 },
     ai: { cards: [], trumps: [], hp: START_HP, bet: 1 },
-    target: 21, turn: "player", passes: 0, phase: "turn", round: 0, log: [], result: "",
+    target: 21, turn: "player", passes: 0, phase: "turn", round: 0, log: [], result: "", lastTrump: null,
   });
 }
 
@@ -76,6 +78,7 @@ export function startRound(prev: State): State {
   s.player.bet = 1 + Math.floor(s.round / 3); s.ai.bet = s.player.bet;
   s.target = 21; s.passes = 0; s.phase = "turn"; s.result = "";
   s.round += 1;
+  s.lastTrump = null;
   s.turn = s.round % 2 === 1 ? "player" : "ai";
   for (const side of ["player", "ai"] as Side[]) {
     drawRandom(s, side); drawRandom(s, side); giveTrump(s[side]);
@@ -113,32 +116,49 @@ export function playTrump(prev: State, index: number): State {
   if (!id) return s;
   me.trumps.splice(index, 1);
   const n = id.startsWith("draw") ? Number(id.slice(4)) : 0;
+  const me_ = side === "player" ? "your" : "Hoffman's";
+  const opp_ = side === "player" ? "Hoffman's" : "your";
+  const sub = side === "player" ? "You" : "Hoffman";
+  let detail = "";
   if (n) {
     const i = s.deck.indexOf(n);
-    if (i >= 0) { s.deck.splice(i, 1); me.cards.push(n); }
+    if (i >= 0) { s.deck.splice(i, 1); me.cards.push(n); detail = `${sub} drew the ${n}.`; }
+    else detail = `The ${n} wasn't in the deck. Nothing happened.`;
   } else if (id === "remove") {
-    if (opp.cards.length > 1) { const c = opp.cards.pop(); if (c !== undefined) s.deck.push(c); }
+    const c = opp.cards.length > 1 ? opp.cards.pop() : undefined;
+    if (c !== undefined) { s.deck.push(c); detail = `${opp_[0]?.toUpperCase()}${opp_.slice(1)} ${c} went back into the deck.`; }
+    else detail = "There was no face-up card to remove.";
   } else if (id === "return") {
-    if (me.cards.length > 1) { const c = me.cards.pop(); if (c !== undefined) s.deck.push(c); }
+    const c = me.cards.length > 1 ? me.cards.pop() : undefined;
+    if (c !== undefined) { s.deck.push(c); detail = `${sub} put the ${c} back into the deck.`; }
+    else detail = "There was no face-up card to return.";
   } else if (id === "exchange") {
-    if (me.cards.length > 1 && opp.cards.length > 1) {
-      const a = me.cards.pop(), b = opp.cards.pop();
-      if (a !== undefined && b !== undefined) { me.cards.push(b); opp.cards.push(a); }
-    }
+    const a = me.cards.length > 1 ? me.cards.pop() : undefined;
+    const b = a !== undefined && opp.cards.length > 1 ? opp.cards.pop() : undefined;
+    if (a !== undefined && b !== undefined) { me.cards.push(b); opp.cards.push(a); detail = `${sub} swapped a ${a} for ${opp_} ${b}.`; }
+    else { if (a !== undefined) me.cards.push(a); detail = "There was nothing to swap."; }
   } else if (id === "perfect") {
-    const room = s.target - total(me);
-    const fits = s.deck.filter((c) => c <= room);
-    const pick = fits.length ? Math.max(...fits) : Math.min(...s.deck);
-    if (s.deck.length) { s.deck.splice(s.deck.indexOf(pick), 1); me.cards.push(pick); }
+    if (s.deck.length) {
+      const room = s.target - total(me);
+      const fits = s.deck.filter((c) => c <= room);
+      const pick = fits.length ? Math.max(...fits) : Math.min(...s.deck);
+      s.deck.splice(s.deck.indexOf(pick), 1); me.cards.push(pick);
+      detail = `${sub} drew the best card left: ${pick}.`;
+    } else detail = "The deck is empty.";
   } else if (id === "refresh") {
     s.deck.push(...me.cards); me.cards = [];
     drawRandom(s, side); drawRandom(s, side);
-  } else if (id === "oneup") opp.bet += 1;
-  else if (id === "twoup") opp.bet += 2;
-  else if (id === "shield") me.bet = Math.max(0, me.bet - 1);
-  else if (id === "go17") s.target = 17;
-  else if (id === "go24") s.target = 24;
-  else if (id === "go27") s.target = 27;
+    detail = `${sub} shuffled ${me_} hand back and drew two new cards.`;
+  } else if (id === "oneup" || id === "twoup") {
+    const up = id === "oneup" ? 1 : 2;
+    opp.bet += up; detail = `${opp_[0]?.toUpperCase()}${opp_.slice(1)} bet went up by ${up} to ${opp.bet}.`;
+  } else if (id === "shield") {
+    me.bet = Math.max(0, me.bet - 1); detail = `${me_[0]?.toUpperCase()}${me_.slice(1)} bet went down to ${me.bet}.`;
+  } else {
+    s.target = id === "go17" ? 17 : id === "go24" ? 24 : 27;
+    detail = `The target is now ${s.target}.`;
+  }
+  s.lastTrump = { side, id, detail, seq: (prev.lastTrump?.seq ?? 0) + 1 };
   s.log.unshift(`${who(side)} played ${TRUMPS[id].name}.`);
   return s;
 }

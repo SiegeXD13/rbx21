@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import {
-  aiStep, canChangeBet, changeBet, hit, MAX_BET, MIN_BET, newGame, playTrump, startRound, stay, total, TRUMPS, START_HP, type State,
+  aiStep, canChangeBet, changeBet, hit, MAX_BET, MIN_BET, newGame, playTrump, startRound, stay, total, TRUMPS, START_HP, type State, type TrumpEvent,
 } from "../lib/twentyone";
 
 function Card({ value, hidden, from }: { value: number; hidden?: boolean; from: "up" | "down" }) {
@@ -12,7 +12,7 @@ function Card({ value, hidden, from }: { value: number; hidden?: boolean; from: 
         hidden ? "card-back text-primary" : "text-card-foreground"
       }`}
     >
-      {hidden ? "?" : value}
+      {hidden ? "" : value}
       {!hidden && <span className="absolute top-1 left-1.5 text-xs opacity-70">{value}</span>}
     </div>
   );
@@ -44,9 +44,18 @@ export default function TwentyOne() {
   const [s, setS] = useState<State | null>(null);
   useEffect(() => setS(newGame()), []);
 
+  const [shown, setShown] = useState<TrumpEvent | null>(null);
+  useEffect(() => {
+    if (!s?.lastTrump) return;
+    setShown(s.lastTrump);
+    const id = setTimeout(() => setShown(null), 2500);
+    return () => clearTimeout(id);
+  }, [s?.lastTrump?.seq]);
+
   useEffect(() => {
     if (!s || s.phase !== "turn" || s.turn !== "ai") return;
-    const id = setTimeout(() => setS((cur) => (cur ? aiStep(cur) : cur)), 900);
+    const wait = s.log[0]?.startsWith("Hoffman played") ? 2600 : 900;
+    const id = setTimeout(() => setS((cur) => (cur ? aiStep(cur) : cur)), wait);
     return () => clearTimeout(id);
   }, [s]);
 
@@ -58,6 +67,17 @@ export default function TwentyOne() {
   return (
     <main className="vignette min-h-dvh bg-background font-display text-foreground">
       <div className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-4 px-4 py-5">
+        {shown && (
+          <div key={shown.seq} role="status" onClick={() => setShown(null)} className="trump-reveal fixed inset-0 z-50 flex items-center justify-center bg-background/70 p-6">
+            <div className="worn-card max-w-xs rounded-lg p-6 text-center" style={{ ["--tilt" as string]: "0deg" }}>
+              <div className="text-xs uppercase tracking-widest opacity-70">{shown.side === "player" ? "You played" : "Hoffman played"}</div>
+              <div className="my-2 text-3xl text-primary">{TRUMPS[shown.id].name}</div>
+              <div className="text-sm opacity-80">{TRUMPS[shown.id].text}</div>
+              <div className="mt-4 border-t border-card-foreground/30 pt-3 text-base">{shown.detail}</div>
+            </div>
+          </div>
+        )}
+
         <header className="flex items-end justify-between">
           <h1 className="text-3xl tracking-wider text-primary">21</h1>
           <div className="text-right text-xs text-muted-foreground">
@@ -82,7 +102,7 @@ export default function TwentyOne() {
 
           <div className="my-4 flex min-h-12 items-center justify-center gap-4 text-center text-sm">
             <div className="deck-stack shrink-0" aria-label={`Deck: ${s.deck.length} cards`}>
-              <span className="relative z-10 text-lg text-primary">{s.deck.length}</span>
+              <span className="relative z-10 rounded-full bg-card px-2 text-sm text-card-foreground">{s.deck.length}</span>
             </div>
             {s.phase === "turn" ? (
               <span className={myTurn ? "text-primary" : "text-muted-foreground"}>

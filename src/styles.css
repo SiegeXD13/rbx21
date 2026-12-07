@@ -100,6 +100,8 @@
   --wood: oklch(0.36 0.06 50);
   --wood-dark: oklch(0.2 0.04 45);
   --dirt: oklch(0.35 0.04 50);
+  --card-back: oklch(0.45 0.16 25);
+  --card-back-line: oklch(0.88 0.03 85);
   --lamp: oklch(0.85 0.1 75);
 }
 
@@ -176,6 +178,7 @@
 
 @utility worn-card {
   background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.18 0 0 0 0 0.1 0 0 0 9 -6.2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),
     linear-gradient(28deg, transparent 47%, color-mix(in oklab, var(--card-foreground) 18%, transparent) 48%, color-mix(in oklab, var(--paper) 90%, white) 49%, transparent 50.5%),
     linear-gradient(-62deg, transparent 63%, color-mix(in oklab, var(--card-foreground) 14%, transparent) 64%, transparent 65.5%),
     linear-gradient(90deg, transparent 49%, color-mix(in oklab, var(--card-foreground) 10%, transparent) 50%, transparent 51%),
@@ -191,14 +194,28 @@
   font-family: var(--font-display);
 }
 @utility card-back {
-  background: repeating-linear-gradient(45deg, var(--secondary) 0 6px, color-mix(in oklab, var(--primary) 25%, var(--secondary)) 6px 8px) !important;
+  background:
+    radial-gradient(ellipse 30% 22% at 50% 50%, var(--card-back) 0 60%, var(--card-back-line) 62% 68%, transparent 70%),
+    repeating-linear-gradient(45deg, transparent 0 5px, var(--card-back-line) 5px 6px),
+    repeating-linear-gradient(-45deg, transparent 0 5px, var(--card-back-line) 5px 6px),
+    var(--card-back) !important;
+  background-clip: content-box !important;
+  border: 5px solid var(--card-back-line) !important;
+  outline: 1px solid var(--card-back) ; outline-offset: -8px;
 }
 @utility deck-stack {
   position: relative; width: 4rem; height: 6rem; border-radius: 0.375rem;
   @media (width >= 40rem) { width: 5rem; height: 7rem; }
   display: flex; align-items: center; justify-content: center;
-  background: repeating-linear-gradient(45deg, var(--secondary) 0 4px, color-mix(in oklab, var(--primary) 25%, var(--secondary)) 4px 6px);
-  box-shadow: 2px 2px 0 var(--muted), 4px 4px 0 var(--secondary), 0 10px 16px oklch(0 0 0 / 0.7);
+  background:
+    radial-gradient(ellipse 30% 22% at 50% 50%, var(--card-back) 0 60%, var(--card-back-line) 62% 68%, transparent 70%),
+    repeating-linear-gradient(45deg, transparent 0 5px, var(--card-back-line) 5px 6px),
+    repeating-linear-gradient(-45deg, transparent 0 5px, var(--card-back-line) 5px 6px),
+    var(--card-back) !important;
+  background-clip: content-box !important;
+  border: 5px solid var(--card-back-line) !important;
+  outline: 1px solid var(--card-back) ; outline-offset: -8px;
+  box-shadow: 2px 2px 0 var(--card-back-line), 3px 3px 0 var(--muted), 5px 5px 0 var(--card-back-line), 6px 6px 0 var(--muted), 0 10px 16px oklch(0 0 0 / 0.7);
 }
 @utility deal-from-up { animation: deal-up 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @utility deal-from-down { animation: deal-down 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
@@ -228,4 +245,12 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .deal-from-up, .deal-from-down, .spotlight { animation: none; }
+}
+
+@utility trump-reveal { animation: reveal 2.5s ease both; }
+@keyframes reveal {
+  0% { opacity: 0; transform: scale(0.8) rotate(-4deg); }
+  12% { opacity: 1; transform: scale(1.04) rotate(0); }
+  20%, 85% { transform: scale(1); opacity: 1; }
+  100% { opacity: 0; }
 }
