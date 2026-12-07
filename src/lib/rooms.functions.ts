@@ -23,7 +23,7 @@ async function seatHash(create = false) {
   setResponseHeader("Cache-Control", "no-store");
   let token = getCookie(seatCookie);
   if (!token && create) {
-    token = \`\${crypto.randomUUID()}\${crypto.randomUUID()}\`;
+    token = `${crypto.randomUUID()}${crypto.randomUUID()}`;
     setCookie(seatCookie, token, { httpOnly: true, secure: new URL(getRequest().url).protocol === "https:", sameSite: "lax", path: "/", maxAge: 21600 });
   }
   if (!token || token.length !== 72) throw new Error("Your room session expired. Create or join a room again.");
@@ -97,7 +97,7 @@ export const joinRoom = createServerFn({ method: "POST" }).inputValidator((input
 export const readRoom = createServerFn({ method: "POST" }).inputValidator((input) => z.object({ code: codeSchema }).parse(input)).handler(async ({ data }) => {
   const token = await seatHash();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: found } = await supabaseAdmin.from("card_rooms").select("code, host_hash, guest_hash, state, version, status, expires_at").eq("code", data.code).or(\`host_hash.eq.\${token},guest_hash.eq.\${token}\`).maybeSingle();
+  const { data: found } = await supabaseAdmin.from("card_rooms").select("code, host_hash, guest_hash, state, version, status, expires_at").eq("code", data.code).or(`host_hash.eq.${token},guest_hash.eq.${token}`).maybeSingle();
   let room = ensureActive(found);
   const stored = room.state as TimedState;
   if (room.status === "playing" && stored.turnDeadline !== null && stored.turnDeadline !== undefined && Date.now() >= stored.turnDeadline && stored.phase === "turn") {
@@ -122,7 +122,7 @@ export const readRoom = createServerFn({ method: "POST" }).inputValidator((input
 export const actInRoom = createServerFn({ method: "POST" }).inputValidator((input) => z.object({ code: codeSchema, version: z.number().int().nonnegative(), action: z.enum(["draw", "stay", "trump", "next", "restart", "leave"]), index: z.number().int().min(0).max(5).default(0) }).parse(input)).handler(async ({ data }) => {
   const token = await seatHash();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: found } = await supabaseAdmin.from("card_rooms").select("code, host_hash, guest_hash, state, version, status, expires_at").eq("code", data.code).or(\`host_hash.eq.\${token},guest_hash.eq.\${token}\`).maybeSingle();
+  const { data: found } = await supabaseAdmin.from("card_rooms").select("code, host_hash, guest_hash, state, version, status, expires_at").eq("code", data.code).or(`host_hash.eq.${token},guest_hash.eq.${token}`).maybeSingle();
   let room = ensureActive(found);
   const seat = seatOf(room, token);
   if (room.status === "closed") throw new Error("This room has closed.");
