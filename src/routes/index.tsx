@@ -1,16 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import NeonDodge from "../components/NeonDodge";
+import TwentyOne from "../components/TwentyOne";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Neon Dodge" },
-      { name: "description", content: "A fast neon arcade dodging game." },
-      { property: "og:title", content: "Neon Dodge" },
-      { property: "og:description", content: "A fast neon arcade dodging game." },
+      { title: "21 — A Deadly Card Game" },
+      { name: "description", content: "Get closer to 21 than Hoffman, use trump cards, and survive." },
+      { property: "og:title", content: "21 — A Deadly Card Game" },
+      { property: "og:description", content: "Get closer to 21 than Hoffman, use trump cards, and survive." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: NeonDodge,
+  component: TwentyOne,
 });

@@ -1,0 +1,135 @@
+import { useEffect, useState } from "react";
+import {
+  aiStep, hit, newGame, playTrump, startRound, stay, total, TRUMPS, START_HP, type State,
+} from "../lib/twentyone";
+
+function Card({ value, hidden }: { value: number; hidden?: boolean }) {
+  return (
+    <div
+      className={`flex h-24 w-16 shrink-0 items-center justify-center rounded-md border-2 text-3xl font-bold shadow-lg sm:h-28 sm:w-20 ${
+        hidden ? "border-primary/60 bg-secondary text-primary" : "border-foreground/30 bg-card text-card-foreground"
+      }`}
+    >
+      {hidden ? "?" : value}
+    </div>
+  );
+}
+
+function Hp({ hp, label }: { hp: number; label: string }) {
+  return (
+    <div className="flex items-center gap-2 text-xs">
+      <span className="w-16 uppercase tracking-widest text-muted-foreground">{label}</span>
+      <div className="flex gap-0.5">
+        {Array.from({ length: START_HP }, (_, i) => (
+          <span key={i} className={`h-3 w-2 rounded-sm ${i < hp ? "bg-primary" : "bg-muted"}`} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function TwentyOne() {
+  const [s, setS] = useState<State | null>(null);
+  useEffect(() => setS(newGame()), []);
+
+  useEffect(() => {
+    if (!s || s.phase !== "turn" || s.turn !== "ai") return;
+    const id = setTimeout(() => setS((cur) => (cur ? aiStep(cur) : cur)), 900);
+    return () => clearTimeout(id);
+  }, [s]);
+
+  if (!s) return <div className="min-h-dvh bg-background" />;
+  const reveal = s.phase !== "turn";
+  const myTurn = s.phase === "turn" && s.turn === "player";
+  const aiVisible = s.ai.cards.slice(1).reduce((a, b) => a + b, 0);
+
+  return (
+    <main className="min-h-dvh bg-background font-display text-foreground">
+      <div className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-4 px-4 py-5">
+        <header className="flex items-end justify-between">
+          <h1 className="text-3xl tracking-wider text-primary">21</h1>
+          <div className="text-right text-xs text-muted-foreground">
+            Round {s.round} · Target <span className="text-2xl text-foreground">{s.target}</span>
+          </div>
+        </header>
+
+        <section className="felt rounded-xl border border-border p-4">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <Hp hp={s.ai.hp} label="Hoffman" />
+            <span className="text-xs text-muted-foreground">
+              Bet {s.ai.bet} · Trumps {s.ai.trumps.length} · {reveal ? total(s.ai) : `? + ${aiVisible}`}
+            </span>
+          </div>
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {s.ai.cards.map((c, i) => <Card key={i} value={c} hidden={i === 0 && !reveal} />)}
+          </div>
+
+          <div className="my-4 min-h-12 text-center text-sm">
+            {s.phase === "turn" ? (
+              <span className={myTurn ? "text-primary" : "text-muted-foreground"}>
+                {myTurn ? "Your move." : "Hoffman is thinking…"}
+              </span>
+            ) : (
+              <div className="flex flex-col items-center gap-2">
+                <span>{s.result}</span>
+                {s.phase === "gameOver" ? (
+                  <>
+                    <span className="text-xl text-primary">
+                      {s.player.hp > 0 ? "You survived." : "You're dead."}
+                    </span>
+                    <button className="btn" onClick={() => setS(newGame())}>New game</button>
+                  </>
+                ) : (
+                  <button className="btn" onClick={() => setS(startRound(s))}>Next round</button>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {s.player.cards.map((c, i) => <Card key={i} value={c} />)}
+          </div>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <Hp hp={s.player.hp} label="You" />
+            <span className="text-xs text-muted-foreground">
+              Bet {s.player.bet} · Total{" "}
+              <span className={total(s.player) > s.target ? "text-primary" : "text-foreground"}>
+                {total(s.player)}
+              </span>
+            </span>
+          </div>
+        </section>
+
+        <div className="grid grid-cols-2 gap-3">
+          <button className="btn" disabled={!myTurn || !s.deck.length} onClick={() => setS(hit(s))}>Draw</button>
+          <button className="btn" disabled={!myTurn} onClick={() => setS(stay(s))}>Stay</button>
+        </div>
+
+        <section>
+          <h2 className="mb-2 text-xs uppercase tracking-widest text-muted-foreground">Your trump cards</h2>
+          {s.player.trumps.length === 0 ? (
+            <p className="text-sm text-muted-foreground">None yet. You sometimes get one when you draw.</p>
+          ) : (
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {s.player.trumps.map((t, i) => (
+                <button
+                  key={i}
+                  disabled={!myTurn}
+                  onClick={() => setS(playTrump(s, i))}
+                  className="rounded-md border border-accent bg-card p-2 text-left transition hover:bg-secondary disabled:opacity-50"
+                >
+                  <div className="text-sm text-accent">{TRUMPS[t].name}</div>
+                  <div className="text-xs text-muted-foreground">{TRUMPS[t].text}</div>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="text-xs text-muted-foreground">
+          {s.log.slice(0, 5).map((l, i) => <div key={i} className={i ? "opacity-60" : ""}>{l}</div>)}
+        </section>
+      </div>
+    </main>
+  );
+}
