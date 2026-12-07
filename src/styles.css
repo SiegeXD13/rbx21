@@ -244,10 +244,25 @@
   text-shadow: 0 0 18px color-mix(in oklab, var(--lamp) 45%, transparent), 0 2px 0 oklch(0 0 0 / 0.8);
 }
 @media (prefers-reduced-motion: reduce) {
-  .deal-from-up, .deal-from-down, .spotlight { animation: none; }
+  .deal-from-up, .deal-from-down, .spotlight, .heart-low { animation: none; }
 }
 
 @utility trump-reveal { animation: reveal 2.5s ease both; }
+
+@utility heart-on {
+  filter: drop-shadow(0 0 4px color-mix(in oklab, var(--primary) 60%, transparent));
+}
+@utility heart-low {
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--primary) 75%, transparent));
+  animation: heartbeat 0.9s ease-in-out infinite;
+  transform-origin: 50% 55%;
+}
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  18% { transform: scale(1.22); }
+  34% { transform: scale(0.97); }
+  50% { transform: scale(1.12); }
+}
 @keyframes reveal {
   0% { opacity: 0; transform: scale(0.8) rotate(-4deg); }
   12% { opacity: 1; transform: scale(1.04) rotate(0); }

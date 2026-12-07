@@ -27,13 +27,44 @@ function BigTotal({ value, bust, label }: { value: string; bust: boolean; label:
   );
 }
 
+const HEART_PATH =
+  "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
+
+function Heart({ on, i, low }: { on: boolean; i: number; low: boolean }) {
+  return (
+    <span
+      className="inline-flex"
+      style={{ transform: `rotate(${((i * 13) % 9) - 4}deg)` }}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${
+          on ? `text-primary ${low ? "heart-low" : "heart-on"}` : "text-muted-foreground/45"
+        }`}
+      >
+        {on ? (
+          <path d={HEART_PATH} fill="currentColor" />
+        ) : (
+          <path d={HEART_PATH} fill="none" stroke="currentColor" strokeWidth="1.8" />
+        )}
+      </svg>
+    </span>
+  );
+}
+
 function Hp({ hp, label }: { hp: number; label: string }) {
+  const low = hp > 0 && hp <= 3;
   return (
     <div className="flex items-center gap-2 text-xs">
       <span className="w-16 uppercase tracking-widest text-muted-foreground">{label}</span>
-      <div className="flex gap-0.5">
+      <div
+        className="flex flex-wrap gap-0.5"
+        role="img"
+        aria-label={`${label}: ${hp} of ${START_HP} lives left`}
+      >
         {Array.from({ length: START_HP }, (_, i) => (
-          <span key={i} className={`h-3 w-2 rounded-sm ${i < hp ? "bg-primary" : "bg-muted"}`} />
+          <Heart key={i} i={i} on={i < hp} low={low} />
         ))}
       </div>
     </div>
