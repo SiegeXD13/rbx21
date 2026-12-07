@@ -11,10 +11,8 @@ function Card({ value, hidden, from }: { value: number; hidden?: boolean; from: 
   const tilt = ((value * 37) % 7) - 3;
   return (
     <div
-      style={{ ["--tilt" as string]: `${tilt}deg` }}
-      className={`${from === "up" ? "deal-from-up" : "deal-from-down"} worn-card relative flex h-24 w-16 shrink-0 items-center justify-center rounded-md text-3xl font-bold sm:h-28 sm:w-20 ${
-        hidden ? "card-back text-primary" : "text-card-foreground"
-      }`}
+      style={{ ["--tilt" as string]: \`\${tilt}deg\` }}
+      className={\`\${from === "up" ? "deal-from-up" : "deal-from-down"} worn-card relative flex h-24 w-16 shrink-0 items-center justify-center rounded-md text-3xl font-bold sm:h-28 sm:w-20 \${hidden ? "card-back text-primary" : "text-card-foreground"}\`}
     >
       {hidden ? "" : value}
       {!hidden && <span className="absolute top-1 left-1.5 text-xs opacity-70">{value}</span>}
@@ -33,7 +31,7 @@ function BigTotal({ value, score, target, label }: { value: string; score: numbe
   const status = totalStatus(score, target);
   return (
     <div className="flex shrink-0 flex-col items-center leading-none">
-      <span className={`${status === "exact" ? "" : "total-glow"} text-5xl sm:text-6xl ${totalClasses[status]}`}>{value}</span>
+      <span className={\`\${status === "exact" ? "" : "total-glow"} text-5xl sm:text-6xl \${totalClasses[status]}\`}>{value}</span>
       <span className="mt-1 text-[10px] uppercase tracking-widest text-muted-foreground">{label}</span>
     </div>
   );
@@ -45,19 +43,8 @@ const HEART_PATH =
 function Heart({ on, i, low }: { on: boolean; i: number; low: boolean }) {
   const gid = "hg" + useId().replace(/[^a-zA-Z0-9]/g, "");
   return (
-    <span
-      className="inline-flex"
-      style={{ transform: `rotate(${((i * 13) % 9) - 4}deg)` }}
-    >
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${
-          on
-            ? `text-primary ${low ? "heart-low" : "heart-on"}`
-            : "text-muted-foreground/45 heart-empty"
-        }`}
-      >
+    <span className="inline-flex" style={{ transform: \`rotate(\${((i * 13) % 9) - 4}deg)\` }}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" className={\`h-3.5 w-3.5 sm:h-4 sm:w-4 \${on ? \`text-primary \${low ? "heart-low" : "heart-on"}\` : "text-muted-foreground/45 heart-empty"}\`}>
         {on ? (
           <>
             <defs>
@@ -66,17 +53,15 @@ function Heart({ on, i, low }: { on: boolean; i: number; low: boolean }) {
                 <stop offset="45%" stopColor="var(--primary)" />
                 <stop offset="100%" stopColor="var(--heart-lo)" />
               </linearGradient>
-              <radialGradient id={`${gid}-sheen`} cx="0.32" cy="0.22" r="0.42">
+              <radialGradient id={\`\${gid}-sheen\`} cx="0.32" cy="0.22" r="0.42">
                 <stop offset="0%" stopColor="oklch(1 0 0 / 0.7)" />
                 <stop offset="100%" stopColor="oklch(1 0 0 / 0)" />
               </radialGradient>
             </defs>
-            <path d={HEART_PATH} fill={`url(#${gid})`} stroke="var(--heart-lo)" strokeWidth="0.7" />
-            <path d={HEART_PATH} fill={`url(#${gid}-sheen)`} />
+            <path d={HEART_PATH} fill={\`url(#\${gid})\`} stroke="var(--heart-lo)" strokeWidth="0.7" />
+            <path d={HEART_PATH} fill={\`url(#\${gid}-sheen)\`} />
           </>
-        ) : (
-          <path d={HEART_PATH} fill="none" stroke="currentColor" strokeWidth="1.8" />
-        )}
+        ) : <path d={HEART_PATH} fill="none" stroke="currentColor" strokeWidth="1.8" />}
       </svg>
     </span>
   );
@@ -87,14 +72,8 @@ function Hp({ hp, label }: { hp: number; label: string }) {
   return (
     <div className="flex items-center gap-2 text-xs">
       <span className="w-16 uppercase tracking-widest text-muted-foreground">{label}</span>
-      <div
-        className="flex flex-wrap gap-0.5"
-        role="img"
-        aria-label={`${label}: ${hp} of ${START_HP} lives left`}
-      >
-        {Array.from({ length: START_HP }, (_, i) => (
-          <Heart key={i} i={i} on={i < hp} low={low} />
-        ))}
+      <div className="flex flex-wrap gap-0.5" role="img" aria-label={\`\${label}: \${hp} of \${START_HP} lives left\`}>
+        {Array.from({ length: START_HP }, (_, i) => <Heart key={i} i={i} on={i < hp} low={low} />)}
       </div>
     </div>
   );
@@ -113,6 +92,20 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
   useEffect(() => setS(newGame()), []);
 
   const [shown, setShown] = useState<TrumpEvent | null>(null);
+  const [timerNow, setTimerNow] = useState(Date.now());
+  const [serverOffset, setServerOffset] = useState(0);
+
+  useEffect(() => {
+    if (!room) return;
+    setServerOffset(room.serverNow - Date.now());
+  }, [room?.serverNow]);
+
+  useEffect(() => {
+    if (!room?.turnDeadline) return;
+    const id = window.setInterval(() => setTimerNow(Date.now()), 100);
+    return () => window.clearInterval(id);
+  }, [room?.turnDeadline]);
+
   useEffect(() => {
     if (!s?.lastTrump) return;
     setShown(s.lastTrump);
@@ -132,21 +125,40 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
   const myTurn = s.phase === "turn" && s.turn === "player" && !busy;
   const aiVisible = s.ai.cards.slice(1).reduce((a, b) => a + b, 0);
   const dangerPulse = lowLifePulseDuration(s.player.hp);
+  const secondsLeft = room?.turnDeadline
+    ? Math.max(0, Math.ceil((room.turnDeadline - (timerNow + serverOffset)) / 1000))
+    : null;
+  const timeoutIsFresh = !!room?.timeout && timerNow + serverOffset - room.timeout.at <= 3500;
+  const timeoutMessage = timeoutIsFresh
+    ? room?.timeout?.message
+    : secondsLeft === 0 && room?.status === "playing"
+      ? (s.turn === "player" ? "TIMES UP!" : "OPPONENT DIDN'T MOVE...")
+      : null;
 
   return (
     <main className="vignette min-h-dvh bg-background font-display text-foreground">
       {dangerPulse !== null && (
-        <div
-          aria-hidden="true"
-          className="low-life-edges pointer-events-none fixed inset-0 z-[60]"
-          style={{ ["--danger-pulse-duration" as string]: `${dangerPulse}s` }}
-        />
+        <div aria-hidden="true" className="low-life-edges pointer-events-none fixed inset-0 z-[60]" style={{ ["--danger-pulse-duration" as string]: \`\${dangerPulse}s\` }} />
       )}
       <div className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-4 px-4 py-5">
+        {room?.status === "playing" && (
+          <div className="mx-auto flex h-[120px] w-full max-w-[360px] shrink-0 items-center justify-center text-center" aria-live="polite">
+            {timeoutMessage ? (
+              <span className="animate-pulse text-[clamp(1.15rem,4vw,1.8rem)] font-bold leading-tight text-[#ff2424]" style={{ fontFamily: '"Rye", Georgia, serif' }}>
+                {timeoutMessage}
+              </span>
+            ) : (
+              <span className={\`text-[42px] leading-none tabular-nums transition-colors duration-200 \${secondsLeft !== null && secondsLeft <= 10 ? "text-[#ff2424]" : "text-[#ead69b]"}\`} style={{ fontFamily: '"Rye", Georgia, serif' }}>
+                {secondsLeft ?? 30}
+              </span>
+            )}
+          </div>
+        )}
+
         {shown && (
           <div key={shown.seq} role="status" onClick={() => setShown(null)} className="trump-reveal fixed inset-0 z-50 flex items-center justify-center bg-background/70 p-6">
             <div className="worn-card max-w-xs rounded-lg p-6 text-center" style={{ ["--tilt" as string]: "0deg" }}>
-              <div className="text-xs uppercase tracking-widest opacity-70">{shown.side === "player" ? "You played" : `${opponent} played`}</div>
+              <div className="text-xs uppercase tracking-widest opacity-70">{shown.side === "player" ? "You played" : \`\${opponent} played\`}</div>
               <div className="my-2 text-3xl text-primary">{TRUMPS[shown.id].name}</div>
               <div className="text-sm opacity-80">{TRUMPS[shown.id].text}</div>
               <div className="mt-4 border-t border-card-foreground/30 pt-3 text-base">{shown.detail}</div>
@@ -158,7 +170,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
           <div className="flex items-center gap-3">
             {onMenu && <Button variant="ghost" size="sm" onClick={onMenu}>Menu</Button>}
             <h1 className="text-3xl tracking-wider text-primary">21</h1>
-            <span className="text-xs text-muted-foreground">{room ? `Room ${room.code}` : difficulty}</span>
+            <span className="text-xs text-muted-foreground">{room ? \`Room \${room.code}\` : difficulty}</span>
           </div>
           <div className="text-right text-xs text-muted-foreground">
             Round {s.round} · Target <span className="text-2xl text-foreground">{s.target}</span>
@@ -171,18 +183,18 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <Hp hp={s.ai.hp} label={opponent} />
             <span className="text-xs text-muted-foreground">
-              Bet {s.ai.bet} · Trumps {room?.opponentTrumps ?? s.ai.trumps.length} · {reveal ? total(s.ai) : `? + ${aiVisible}`}
+              Bet {s.ai.bet} · Trumps {room?.opponentTrumps ?? s.ai.trumps.length} · {reveal ? total(s.ai) : \`? + \${aiVisible}\`}
             </span>
           </div>
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 gap-2 overflow-x-auto p-3">
-              {s.ai.cards.map((c, i) => <Card key={`${s.round}-${i}-${c}`} value={c} hidden={i === 0 && !reveal} from="down" />)}
+              {s.ai.cards.map((c, i) => <Card key={\`\${s.round}-\${i}-\${c}\`} value={c} hidden={i === 0 && !reveal} from="down" />)}
             </div>
-            <BigTotal value={reveal ? String(total(s.ai)) : `?+${aiVisible}`} score={reveal ? total(s.ai) : null} target={s.target} label={opponent} />
+            <BigTotal value={reveal ? String(total(s.ai)) : \`?+\${aiVisible}\`} score={reveal ? total(s.ai) : null} target={s.target} label={opponent} />
           </div>
 
           <div className="my-4 flex min-h-12 items-center justify-center gap-4 text-center text-sm">
-            <div className="deck-stack shrink-0" aria-label={`Deck: ${s.deck.length} cards`}>
+            <div className="deck-stack shrink-0" aria-label={\`Deck: \${s.deck.length} cards\`}>
               <span className="relative z-10 rounded-full bg-card px-2 text-sm text-card-foreground">{s.deck.length}</span>
             </div>
             {s.phase === "turn" ? (
@@ -194,9 +206,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
                 <span>{s.result}</span>
                 {s.phase === "gameOver" ? (
                   <>
-                    <span className="text-xl text-primary">
-                      {s.player.hp > 0 ? "You survived." : "You're dead."}
-                    </span>
+                    <span className="text-xl text-primary">{s.player.hp > 0 ? "You survived." : "You're dead."}</span>
                     <Button variant="ghost" className="btn h-auto" disabled={busy} onClick={() => room ? onAction?.("restart") : setS(newGame())}>New game</Button>
                   </>
                 ) : (
@@ -208,17 +218,15 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
 
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 gap-2 overflow-x-auto p-3">
-              {s.player.cards.map((c, i) => <Card key={`${s.round}-${i}-${c}`} value={c} from="up" />)}
+              {s.player.cards.map((c, i) => <Card key={\`\${s.round}-\${i}-\${c}\`} value={c} from="up" />)}
             </div>
-            <BigTotal value={String(total(s.player))} score={total(s.player)} target={s.target} label={`You / ${s.target}`} />
+            <BigTotal value={String(total(s.player))} score={total(s.player)} target={s.target} label={\`You / \${s.target}\`} />
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <Hp hp={s.player.hp} label="You" />
             <span className="text-xs text-muted-foreground">
               Bet {s.player.bet} · Total{" "}
-              <span className={totalClasses[totalStatus(total(s.player), s.target)]}>
-                {total(s.player)}
-              </span>
+              <span className={totalClasses[totalStatus(total(s.player), s.target)]}>{total(s.player)}</span>
             </span>
           </div>
         </section>
@@ -235,12 +243,8 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
           ) : (
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {s.player.trumps.map((t, i) => (
-                <Button variant="ghost"
-                  key={i}
-                  disabled={!myTurn}
-                  onClick={() => room ? onAction?.("trump", i) : setS(playTrump(s, i))}
-                  className="h-auto flex-col items-start whitespace-normal rounded-md border border-accent bg-card p-2 text-left text-card-foreground transition hover:bg-secondary disabled:opacity-50"
-                >
+                <Button variant="ghost" key={i} disabled={!myTurn} onClick={() => room ? onAction?.("trump", i) : setS(playTrump(s, i))}
+                  className="h-auto flex-col items-start whitespace-normal rounded-md border border-accent bg-card p-2 text-left text-card-foreground transition hover:bg-secondary disabled:opacity-50">
                   <div className="text-sm text-accent">{TRUMPS[t].name}</div>
                   <div className="text-xs text-muted-foreground">{TRUMPS[t].text}</div>
                 </Button>

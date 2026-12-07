@@ -1,7 +1,20 @@
 import { hit, newGame, other, playTrump, startRound, stay, type Side, type State } from "./twentyone";
 
 export type RoomAction = "draw" | "stay" | "trump" | "next" | "restart";
-export type RoomView = { code: string; status: "waiting" | "playing" | "closed"; version: number; state: State; opponentTrumps: number };
+export type RoomTimeout = {
+  message: "TIMES UP!" | "OPPONENT DIDN'T MOVE...";
+  at: number;
+};
+export type RoomView = {
+  code: string;
+  status: "waiting" | "playing" | "closed";
+  version: number;
+  state: State;
+  opponentTrumps: number;
+  turnDeadline: number | null;
+  timeout: RoomTimeout | null;
+  serverNow: number;
+};
 
 export function roomGameAction(state: State, seat: Side, action: RoomAction, index = 0): State {
   if (action === "next" || action === "restart") {
