@@ -67,7 +67,7 @@ function giveTrump(h: Hand) {
 
 export function newGame(): State {
   return startRound({
-    deck: [], player: { cards: [], trumps: ["perfectplus"], hp: START_HP, bet: 1 },
+    deck: [], player: { cards: [], trumps: [], hp: START_HP, bet: 1 },
     ai: { cards: [], trumps: [], hp: START_HP, bet: 1 },
     target: 21, turn: "player", passes: 0, phase: "turn", round: 0, log: [], result: "", lastTrump: null,
   });
