@@ -74,7 +74,9 @@ const loadNumber = (key: string, fallback: number) => { try { const n = Number(l
 
 export default function StoryMode({ onBack }: { onBack: () => void }) {
   const [cityIndex, setCityIndex] = useState(0);
-  const [screen, setScreen] = useState<"cities" | "map" | "briefing" | "match">("cities");
+  const [screen, setScreen] = useState<"cities" | "map" | "briefing" | "match" | "runOver">("cities");
+  const [runStats, setRunStats] = useState({ miniWon: 0, miniLost: 0, casinoWon: 0, casinoLost: 0, bossWon: 0, bossLost: 0, chipsWon: 0 });
+  const [runEndReason, setRunEndReason] = useState<"lives" | "credits">("lives");
   const [mission, setMission] = useState<Mission | null>(null);
   const [matchDifficulty, setMatchDifficulty] = useState<Difficulty>("easy");
   const [bet, setBet] = useState(10);
@@ -95,8 +97,10 @@ export default function StoryMode({ onBack }: { onBack: () => void }) {
   const missionKey = (m: Mission) => city.name + ":" + m.name;
   const unlocked = (index: number) => index === 0 || completed.includes(cities[index - 1]!.name + ":" + cities[index - 1]!.missions.find((m) => m.boss)!.name);
   const save = (key: string, value: number) => { try { localStorage.setItem(key, String(value)); } catch {} };
-  const buyLife = () => { if (chips < 500) return; const nextChips = chips - 500; if (nextChips === 0) { resetRun(); window.alert("You ran out of credits! Your Story Mode run has restarted with 500 credits."); return; } const nextLives = lives + 1; setChips(nextChips); setLives(nextLives); save("story-chips", nextChips); save("story-lives", nextLives); };
-  const resetRun = () => { setChips(500); setLives(3); setXp(0); setTrophies(0); setCompleted([]); setCityIndex(0); setMission(null); save("story-chips", 500); save("story-lives", 3); save("story-xp", 0); save("story-trophies", 0); try { localStorage.setItem("story-completed", "[]"); } catch {} setScreen("cities"); };
+  const buyLife = () => { if (chips < 500) return; const nextChips = chips - 500; if (nextChips === 0) { endRun("credits"); return; } const nextLives = lives + 1; setChips(nextChips); setLives(nextLives); save("story-chips", nextChips); save("story-lives", nextLives); };
+  const resetRun = () => { setRunStats({ miniWon: 0, miniLost: 0, casinoWon: 0, casinoLost: 0, bossWon: 0, bossLost: 0, chipsWon: 0 }); setChips(500); setLives(3); setXp(0); setTrophies(0); setCompleted([]); setCityIndex(0); setMission(null); save("story-chips", 500); save("story-lives", 3); save("story-xp", 0); save("story-trophies", 0); try { localStorage.setItem("story-completed", "[]"); } catch {} setScreen("cities"); };
+  const endRun = (reason: "lives" | "credits") => { setRunEndReason(reason); setScreen("runOver"); };
+  const missionStatKey = (m: Mission | null) => m?.boss ? "boss" : m?.mainQuest ? "casino" : "mini";
   const normalMissions = city.missions.filter((m) => !m.mainQuest && !m.boss);
   const mainCasinos = city.missions.filter((m) => m.mainQuest);
   const completedNormalCount = normalMissions.filter((m) => completed.includes(missionKey(m))).length;
@@ -129,20 +133,18 @@ export default function StoryMode({ onBack }: { onBack: () => void }) {
   const finishMatch = (won: boolean) => {
     const current = mission;
     const payout = won ? bet * 2 : 0;
+    const kind = missionStatKey(current);
+    const nextStats = { ...runStats, chipsWon: runStats.chipsWon + (won ? payout : 0),
+      ...(kind === "boss" ? (won ? { bossWon: runStats.bossWon + 1 } : { bossLost: runStats.bossLost + 1 }) :
+        kind === "casino" ? (won ? { casinoWon: runStats.casinoWon + 1 } : { casinoLost: runStats.casinoLost + 1 }) :
+        (won ? { miniWon: runStats.miniWon + 1 } : { miniLost: runStats.miniLost + 1 })) };
+    setRunStats(nextStats);
     const nextChips = Math.max(0, chips + (won ? bet : -bet));
-    if (nextChips === 0) {
-      resetRun();
-      window.alert("You ran out of credits! Your Story Mode run has restarted with 500 credits, 3 lives, and all progress cleared.");
-      return;
-    }
+    if (nextChips === 0) { endRun("credits"); return; }
     setChips(nextChips); save("story-chips", nextChips);
     if (!won) {
       const nextLives = Math.max(0, lives - 1);
-      if (nextLives === 0) {
-        resetRun();
-        window.alert("You lost your final life. Your Story Mode run has reset: 500 chips, 3 lives, and all city progress cleared.");
-        return;
-      }
+      if (nextLives === 0) { endRun("lives"); return; }
       setLives(nextLives); save("story-lives", nextLives);
     }
     if (won && current) {
@@ -168,6 +170,23 @@ export default function StoryMode({ onBack }: { onBack: () => void }) {
     window.alert(`You left the match and lost your ${bet.toLocaleString()} credit bet. ${remaining.toLocaleString()} credits remain.`);
   };
   if (screen === "match") return <TwentyOne difficulty={matchDifficulty} onMenu={() => setScreen("map")} onStoryResult={finishMatch} onStoryForfeit={forfeitStoryMatch} />;
+  if (screen === "runOver") return <main className="ending-cinematic fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black px-4 py-8 text-[#eadfc5]" role="dialog" aria-modal="true" aria-label="Story Mode run complete">
+    <div className="ending-flicker pointer-events-none absolute inset-0" aria-hidden="true" />
+    <section className="ending-title relative z-10 my-auto w-full max-w-2xl text-center">
+      <div className="ending-title-main mb-3">YOU LOST EVERYTHING</div>
+      <p className="mb-6 text-sm uppercase tracking-[.25em] text-[#c7b995]">{runEndReason === "lives" ? "You ran out of lives" : "You ran out of credits"} · STORY MODE RUN ENDED</p>
+      <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#8b7548]/60 bg-[#11130f]/90 p-4 text-left sm:grid-cols-3">
+        {[
+          ["Mini missions won", runStats.miniWon], ["Mini missions lost", runStats.miniLost],
+          ["Casinos won", runStats.casinoWon], ["Casinos lost", runStats.casinoLost],
+          ["Bosses defeated", runStats.bossWon], ["Bosses lost", runStats.bossLost],
+          ["Total chips won", runStats.chipsWon.toLocaleString()],
+        ].map(([label, value]) => <div key={label} className="rounded-lg bg-white/5 p-3"><div className="text-xl font-bold text-[#e8c77f]">{value}</div><div className="mt-1 text-[10px] uppercase tracking-wider text-[#b9ad91]">{label}</div></div>)}
+      </div>
+      <p className="mt-4 text-xs text-[#b9ad91]">Your next run starts fresh with 500 credits and 3 lives.</p>
+      <Button variant="menuGold" className="mt-5 w-full" onClick={resetRun}>START A NEW RUN</Button>
+    </section>
+  </main>;
   return <main className={"story-mode min-h-dvh bg-[#11130f] text-[#eadfc5] " + (screen === "map" ? "p-0" : "px-3 py-5 sm:px-6")}>
     <div className={screen === "map" ? "w-full" : "mx-auto max-w-6xl"}>
       <header className={"flex flex-wrap items-center justify-between gap-3 border-b border-[#8b7548]/50 " + (screen === "map" ? "mb-2 px-3 pb-2 pt-3" : "mb-5 pb-4")}>
