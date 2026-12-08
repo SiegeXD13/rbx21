@@ -176,13 +176,14 @@ function Hp({ hp, label }: { hp: number; label: string }) {
   );
 }
 
-export default function TwentyOne({ difficulty = "medium", room, busy = false, onAction, onMenu, onStoryResult }: {
+export default function TwentyOne({ difficulty = "medium", room, busy = false, onAction, onMenu, onStoryResult, onStoryForfeit }: {
   difficulty?: Difficulty;
   room?: RoomView;
   busy?: boolean;
   onAction?: (action: RoomAction, index?: number) => void;
   onMenu?: () => void;
   onStoryResult?: (won: boolean) => void;
+  onStoryForfeit?: () => void;
 }) {
   const [localState, setS] = useState<State | null>(null);
   const storyResultSent = useRef(false);
@@ -384,7 +385,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
 
         <header className="flex items-end justify-between gap-2">
           <div className="flex items-center gap-3">
-            {onMenu && <Button variant="ghost" size="sm" onClick={onMenu}>Menu</Button>}
+            {onMenu && s.phase !== "gameOver" && <Button variant="ghost" size="sm" onClick={onStoryForfeit ?? onMenu}>Menu</Button>}
             <h1 className="text-3xl tracking-wider text-primary">21</h1>
             <span className="text-xs text-muted-foreground">{room ? `Room ${room.code}` : difficulty}</span>
           </div>
