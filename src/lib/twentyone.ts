@@ -169,9 +169,11 @@ export function playTrump(prev: State, index: number): State {
     else if (s.deck.length) {
       const room = s.target - total(me);
       const fits = s.deck.filter((c) => c <= room);
-      const pick = fits.length ? Math.max(...fits) : Math.min(...s.deck);
-      s.deck.splice(s.deck.indexOf(pick), 1); me.cards.push(pick);
-      detail = `${sub} drew the best card left: ${pick}.`;
+      if (fits.length) {
+        const pick = Math.max(...fits);
+        s.deck.splice(s.deck.indexOf(pick), 1); me.cards.push(pick);
+        detail = `${sub} drew the best safe card left: ${pick}.`;
+      } else detail = `No card left could keep ${sub.toLowerCase()} at or below ${s.target}, so no card was drawn.`;
     } else detail = "The deck is empty.";
       } else if (id === "perfectplus") {
     opp.bet += 3;
@@ -179,9 +181,11 @@ export function playTrump(prev: State, index: number): State {
     else if (s.deck.length) {
       const room = s.target - total(me);
       const fits = s.deck.filter((c) => c <= room);
-      const pick = fits.length ? Math.max(...fits) : Math.min(...s.deck);
-      s.deck.splice(s.deck.indexOf(pick), 1); me.cards.push(pick);
-      detail = `${sub} drew the best card left (${pick}) and raised ${opp_} bet by 3!`;
+      if (fits.length) {
+        const pick = Math.max(...fits);
+        s.deck.splice(s.deck.indexOf(pick), 1); me.cards.push(pick);
+        detail = `${sub} drew the best safe card (${pick}) and raised ${opp_} bet by 3!`;
+      } else detail = `No card left could keep ${sub.toLowerCase()} at or below ${s.target}, so no card was drawn. ${opp_} bet still increased by 3!`;
     } else detail = `The deck is empty, but ${opp_} bet went up by 3!`;
 
   } else if (id === "refresh") {
