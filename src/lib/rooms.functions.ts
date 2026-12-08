@@ -107,14 +107,17 @@ export const createRoom = createServerFn({ method: "POST" }).inputValidator((inp
   const { count, error: limitError } = await supabaseAdmin.from("card_rooms").select("id", { count: "exact", head: true }).eq("creator_hash", ipHash).gte("created_at", new Date(Date.now() - 3600000).toISOString());
   if (limitError) throw new Error("Rooms are temporarily unavailable. Please try again.");
   if ((count ?? 0) >= 10) throw new Error("Too many rooms created. Please try again in an hour.");
+  let lastInsertError: { code?: string; message?: string } | null = null;
   for (let attempt = 0; attempt < 3; attempt++) {
     const initialState = { ...newGame(), turnDeadline: null, timeoutEvent: null } satisfies TimedState;
     const { data, error } = await supabaseAdmin.from("card_rooms").insert({ code: roomCode(), host_hash: token, creator_hash: ipHash, is_public: input.isPublic, host_user_id: playerId, expires_at: new Date(Date.now() + 90_000).toISOString(), state: JSON.parse(JSON.stringify(initialState)) }).select("code, host_hash, guest_hash, host_user_id, guest_user_id, state, version, status, expires_at, is_public").single();
     if (data) return { ...viewOf(data, "player"), seatToken };
+    lastInsertError = error ? { code: error.code, message: error.message } : { message: "No row returned from insert." };
     if (error?.code !== "23505") break;
   }
-  console.error("[Rooms] Room insert failed after retries.");
-  throw new Error("Room creation failed. Please check the server logs for the Supabase database error.");
+  console.error("[Rooms] Room insert failed:", lastInsertError);
+  const failureCode = lastInsertError?.code ? ` (${lastInsertError.code})` : "";
+  throw new Error(`Room creation failed${failureCode}. Please try again.`);
 });
 
 export const joinRoom = createServerFn({ method: "POST" }).inputValidator((input) => z.object({ code: codeSchema }).parse(input)).handler(async ({ data }) => {
