@@ -79,7 +79,7 @@ export const createRoom = createServerFn({ method: "POST" }).inputValidator((inp
   if ((count ?? 0) >= 10) throw new Error("Too many rooms created. Please try again in an hour.");
   for (let attempt = 0; attempt < 3; attempt++) {
     const initialState = { ...newGame(), turnDeadline: null, timeoutEvent: null } satisfies TimedState;
-    const { data, error } = await supabaseAdmin.from("card_rooms").insert({ code: roomCode(), host_hash: token, creator_hash: ipHash, is_public: input.isPublic, state: JSON.parse(JSON.stringify(initialState)) }).select("code, host_hash, guest_hash, state, version, status, expires_at, is_public").single();
+    const { data, error } = await supabaseAdmin.from("card_rooms").insert({ code: roomCode(), host_hash: token, creator_hash: ipHash, is_public: input.isPublic, expires_at: new Date(Date.now() + 90_000).toISOString(), state: JSON.parse(JSON.stringify(initialState)) }).select("code, host_hash, guest_hash, state, version, status, expires_at, is_public").single();
     if (data) return viewOf(data, "player");
     if (error?.code !== "23505") break;
   }
@@ -105,6 +105,15 @@ export const readRoom = createServerFn({ method: "POST" }).inputValidator((input
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: found } = await supabaseAdmin.from("card_rooms").select("code, host_hash, guest_hash, state, version, status, expires_at, is_public").eq("code", data.code).or(`host_hash.eq.${token},guest_hash.eq.${token}`).maybeSingle();
   let room = ensureActive(found);
+  // A room is kept alive only while its host is actively connected.
+  // Extend the 90-second lease at most once per 30 seconds.
+  if (room.host_hash === token && Date.parse(room.expires_at) - Date.now() < 60_000 && room.status === "waiting") {
+    const { data: renewed } = await supabaseAdmin.from("card_rooms")
+      .update({ expires_at: new Date(Date.now() + 90_000).toISOString() })
+      .eq("code", room.code).eq("host_hash", token).eq("status", "waiting")
+      .select("code, host_hash, guest_hash, state, version, status, expires_at, is_public").maybeSingle();
+    if (renewed) room = renewed;
+  }
   const stored = room.state as TimedState;
   if (room.status === "playing" && stored.turnDeadline !== null && stored.turnDeadline !== undefined && Date.now() >= stored.turnDeadline && stored.phase === "turn") {
     const expiredAt = Date.now();
