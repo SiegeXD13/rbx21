@@ -213,10 +213,18 @@ export default function GameMenu() {
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <section className="space-y-3 rounded-md border border-accent/25 bg-black/20 p-3">
                 <Button variant="menuGold" className="w-full min-h-14" onClick={() => { setError(""); setScreen("create"); }}>Create Room</Button>
-                <Button variant="menu" className="w-full min-h-14" onClick={() => { setError(""); setShowCodeForm((v) => !v); }}>Join Room with Code</Button>
-                {showCodeForm && <form onSubmit={(e) => { e.preventDefault(); void enterRoom(false); }} className="space-y-3 rounded-md border border-accent/25 p-3">
+                <Button
+                  variant="menu"
+                  className="w-full min-h-14 px-2 py-2 text-sm leading-tight tracking-normal sm:text-base"
+                  aria-expanded={showCodeForm}
+                  aria-controls="join-room-code-form"
+                  onClick={() => { setError(""); setShowCodeForm((v) => !v); }}
+                >
+                  {showCodeForm ? "Close Code Entry" : "Join with Code"}
+                </Button>
+                {showCodeForm && <form id="join-room-code-form" onSubmit={(e) => { e.preventDefault(); void enterRoom(false); }} className="space-y-3 rounded-md border border-accent/25 p-3">
                   <label htmlFor="room-code" className="block text-center text-sm text-menu-muted">Enter the 8-character room code</label>
-                  <input id="room-code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z2-9]/g, "").slice(0, 8))} maxLength={8} autoComplete="off" spellCheck={false} placeholder="XXXXXXXX" className="menu-room-code h-14 w-full rounded-md text-center text-2xl outline-none focus:border-total-gold" />
+                  <input id="room-code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g, "").slice(0, 8))} maxLength={8} autoComplete="off" spellCheck={false} placeholder="XXXXXXXX" className="menu-room-code h-14 w-full rounded-md text-center text-2xl outline-none focus:border-total-gold" />
                   <Button type="submit" variant="menu" className="w-full" disabled={busy || code.length !== 8}>Join room</Button>
                 </form>}
               </section>
