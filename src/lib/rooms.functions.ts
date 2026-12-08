@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { setResponseHeader } from "@tanstack/react-start/server";
+import { getRequest, setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { newGame, stay, type State, type Side } from "./twentyone";
 import { roomGameAction, roomPlayerView, type RoomView } from "./room-game";
@@ -7,7 +7,6 @@ import { roomGameAction, roomPlayerView, type RoomView } from "./room-game";
 const TURN_DURATION_MS = 30_000;
 const TIMEOUT_MESSAGE_MS = 3_500;
 const codeSchema = z.string().trim().toUpperCase().regex(/^[A-HJ-NP-Z2-9]{8}$/, "Enter the eight-character room code.");
-const seatCookie = "twentyone-seat";
 
 type TimedState = State & {
   turnDeadline: number | null;
