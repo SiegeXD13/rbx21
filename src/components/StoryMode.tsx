@@ -78,11 +78,16 @@ export default function StoryMode({ onBack }: { onBack: () => void }) {
   const [mission, setMission] = useState<Mission | null>(null);
   const [matchDifficulty, setMatchDifficulty] = useState<Difficulty>("easy");
   const [bet, setBet] = useState(10);
-  const [chips, setChips] = useState(() => loadNumber("story-chips", 500));
-  const [lives, setLives] = useState(() => loadNumber("story-lives", 3));
-  const [xp, setXp] = useState(() => loadNumber("story-xp", 0));
-  const [trophies, setTrophies] = useState(() => loadNumber("story-trophies", 0));
-  const [completed, setCompleted] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem("story-completed") || "[]"); } catch { return []; } });
+  const [chips, setChips] = useState(() => {
+    const saved = loadNumber("story-chips", 500);
+    if (saved > 0) return saved;
+    try { localStorage.setItem("story-chips", "500"); localStorage.setItem("story-lives", "3"); localStorage.setItem("story-xp", "0"); localStorage.setItem("story-trophies", "0"); localStorage.setItem("story-completed", "[]"); } catch {}
+    return 500;
+  });
+  const [lives, setLives] = useState(() => loadNumber("story-chips", 500) > 0 ? loadNumber("story-lives", 3) : 3);
+  const [xp, setXp] = useState(() => loadNumber("story-chips", 500) > 0 ? loadNumber("story-xp", 0) : 0);
+  const [trophies, setTrophies] = useState(() => loadNumber("story-chips", 500) > 0 ? loadNumber("story-trophies", 0) : 0);
+  const [completed, setCompleted] = useState<string[]>(() => { if (loadNumber("story-chips", 500) <= 0) return []; try { return JSON.parse(localStorage.getItem("story-completed") || "[]"); } catch { return []; } });
   const city = cities[cityIndex]!;
   const level = Math.floor(xp / 500) + 1;
   const difficulty = mission?.difficulty ?? "easy";
@@ -90,7 +95,7 @@ export default function StoryMode({ onBack }: { onBack: () => void }) {
   const missionKey = (m: Mission) => city.name + ":" + m.name;
   const unlocked = (index: number) => index === 0 || completed.includes(cities[index - 1]!.name + ":" + cities[index - 1]!.missions.find((m) => m.boss)!.name);
   const save = (key: string, value: number) => { try { localStorage.setItem(key, String(value)); } catch {} };
-  const buyLife = () => { if (chips < 500) return; const nextChips = chips - 500; const nextLives = lives + 1; setChips(nextChips); setLives(nextLives); save("story-chips", nextChips); save("story-lives", nextLives); };
+  const buyLife = () => { if (chips < 500) return; const nextChips = chips - 500; if (nextChips === 0) { resetRun(); window.alert("You ran out of credits! Your Story Mode run has restarted with 500 credits."); return; } const nextLives = lives + 1; setChips(nextChips); setLives(nextLives); save("story-chips", nextChips); save("story-lives", nextLives); };
   const resetRun = () => { setChips(500); setLives(3); setXp(0); setTrophies(0); setCompleted([]); setCityIndex(0); setMission(null); save("story-chips", 500); save("story-lives", 3); save("story-xp", 0); save("story-trophies", 0); try { localStorage.setItem("story-completed", "[]"); } catch {} setScreen("cities"); };
   const normalMissions = city.missions.filter((m) => !m.mainQuest && !m.boss);
   const mainCasinos = city.missions.filter((m) => m.mainQuest);
@@ -125,6 +130,11 @@ export default function StoryMode({ onBack }: { onBack: () => void }) {
     const current = mission;
     const payout = won ? bet * 2 : 0;
     const nextChips = Math.max(0, chips + (won ? bet : -bet));
+    if (nextChips === 0) {
+      resetRun();
+      window.alert("You ran out of credits! Your Story Mode run has restarted with 500 credits, 3 lives, and all progress cleared.");
+      return;
+    }
     setChips(nextChips); save("story-chips", nextChips);
     if (!won) {
       const nextLives = Math.max(0, lives - 1);
