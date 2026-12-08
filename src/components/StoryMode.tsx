@@ -174,14 +174,14 @@ export default function StoryMode({ onBack }: { onBack: () => void }) {
   if (screen === "runOver") return <main className="ending-cinematic fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black px-4 py-8 text-[#eadfc5]" role="dialog" aria-modal="true" aria-label="Story Mode run complete">
     <div className="ending-flicker pointer-events-none absolute inset-0" aria-hidden="true" />
     <section className="ending-title relative z-10 my-auto w-full max-w-2xl text-center">
-      <div className="ending-title-main mb-3">YOU LOST EVERYTHING</div>
+      <div className="ending-title-main mb-3">You lost everything</div>
       <p className="mb-6 text-sm uppercase tracking-[.25em] text-[#c7b995]">{runEndReason === "lives" ? "You ran out of lives" : "You ran out of credits"} · STORY MODE RUN ENDED</p>
       <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#8b7548]/60 bg-[#11130f]/90 p-4 text-left sm:grid-cols-3">
         {[
           ["Mini missions won", runStats.miniWon], ["Mini missions lost", runStats.miniLost],
           ["Casinos won", runStats.casinoWon], ["Casinos lost", runStats.casinoLost],
           ["Bosses defeated", runStats.bossWon], ["Bosses lost", runStats.bossLost],
-          ["Total chips won", runStats.chipsWon.toLocaleString()],
+          ["Total chips collected", runStats.chipsWon.toLocaleString()],
         ].map(([label, value]) => <div key={label} className="rounded-lg bg-white/5 p-3"><div className="text-xl font-bold text-[#e8c77f]">{value}</div><div className="mt-1 text-[10px] uppercase tracking-wider text-[#b9ad91]">{label}</div></div>)}
       </div>
       <p className="mt-4 text-xs text-[#b9ad91]">Your next run starts fresh with 500 credits and 3 lives.</p>
