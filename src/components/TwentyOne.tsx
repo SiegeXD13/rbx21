@@ -182,8 +182,10 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
   busy?: boolean;
   onAction?: (action: RoomAction, index?: number) => void;
   onMenu?: () => void;
+  onStoryResult?: (won: boolean) => void;
 }) {
-  const [localState, setS] = useState<State | null>(null);\n  const storyResultSent = useRef(false);
+  const [localState, setS] = useState<State | null>(null);
+  const storyResultSent = useRef(false);
   const s = room?.state ?? localState;
   const opponent = room ? "Opponent" : "Hoffman";
   useEffect(() => setS(newGame()), []);
@@ -276,7 +278,12 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
         ? (s.turn === "player" ? "TIMES UP!" : "OPPONENT DIDN'T MOVE...")
         : null;
 
-  const gameWon = s.player.hp > 0;\n  useEffect(() => {\n    if (s.phase !== "gameOver" || !onStoryResult || storyResultSent.current) return;\n    storyResultSent.current = true;\n    onStoryResult(gameWon);\n  }, [s.phase, gameWon, onStoryResult]);
+  const gameWon = s.player.hp > 0;
+  useEffect(() => {
+    if (s.phase !== "gameOver" || !onStoryResult || storyResultSent.current) return;
+    storyResultSent.current = true;
+    onStoryResult(gameWon);
+  }, [s.phase, gameWon, onStoryResult]);
 
   return (
     <main className="vignette min-h-dvh bg-background font-display text-foreground">
