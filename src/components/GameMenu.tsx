@@ -85,7 +85,7 @@ export default function GameMenu() {
       <button
         type="button"
         onClick={() => setFeedbackOpen(true)}
-        className="fixed right-4 top-4 z-40 rounded-md border border-[#b99a5c] bg-[#171411]/95 px-3 py-2 text-xs tracking-wide text-[#ead9b5] shadow-lg transition hover:bg-[#30271b] sm:right-6 sm:top-6 sm:text-sm"
+        className="fixed left-4 top-4 z-40 rounded-md border border-[#b99a5c] bg-[#171411]/95 px-3 py-2 text-xs tracking-wide text-[#ead9b5] shadow-lg transition hover:bg-[#30271b] sm:left-6 sm:top-6 sm:text-sm"
         style={{ fontFamily: '"Rye", Georgia, serif' }}
       >
         Bugs / Recommendations
