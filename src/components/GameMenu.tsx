@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, Check, Copy, LoaderCircle } from "lucide-react";
 import { Button } from "./ui/button";
 import TwentyOne from "./TwentyOne";
+import AccountBar from "./AccountBar";
 import { actInRoom, createRoom, joinRoom, readRoom } from "../lib/rooms.functions";
 import type { Difficulty } from "../lib/twentyone";
 import type { RoomAction, RoomView } from "../lib/room-game";
@@ -77,6 +78,7 @@ export default function GameMenu() {
 
   return (
     <main className="game-menu min-h-dvh bg-menu-background font-display text-menu-ink">
+      <AccountBar />
       <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col items-center px-6 pb-8 pt-6 sm:pt-8">
         <div className="menu-fan mb-5 flex justify-center gap-2 sm:gap-3" aria-hidden="true">
           {[1, 5, 9, 3, 11, 7].map((n, i) => <div key={n} className={`menu-card flex items-center justify-center rounded-sm bg-card text-2xl font-bold sm:text-3xl ${i >= 2 ? "text-primary" : "text-card-foreground"}`}>{n}</div>)}
