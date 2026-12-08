@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { getPlayerProgress, savePlayerProgress } from "../lib/progress.functions";
 import { ArrowLeft, Lock, MapPin, Trophy, Coins, Shuffle } from "lucide-react";
 import { Button } from "./ui/button";
 import TwentyOne from "./TwentyOne";
@@ -68,11 +70,23 @@ const cities: City[] = baseCities.map((base) => ({
     { ...base.missions[5]!, difficulty: "elite" as const, x: 50, y: 97, boss: true },
   ],
 }));
-const rewards = { easy: { xp: 100, trophies: 10, min: 10 }, medium: { xp: 250, trophies: 25, min: 50 }, hard: { xp: 500, trophies: 50, min: 150 }, elite: { xp: 1000, trophies: 100, min: 300 } };
+const rewards = { easy: { xp: 50, trophies: 5, min: 10 }, medium: { xp: 100, trophies: 10, min: 50 }, hard: { xp: 200, trophies: 20, min: 150 }, elite: { xp: 500, trophies: 50, min: 300 } };
+const xpThreshold = (level: number) => {
+  const milestones = [[1,0],[2,150],[5,1000],[10,3000],[20,8000],[30,15000],[40,23000],[50,32000]] as const;
+  const next = milestones.findIndex(([target]) => target >= level);
+  if (next <= 0) return 0;
+  const [lowLevel, lowXp] = milestones[next - 1]!;
+  const [highLevel, highXp] = milestones[next]!;
+  return Math.round(lowXp + (highXp - lowXp) * (level - lowLevel) / (highLevel - lowLevel));
+};
+const levelForXp = (total: number) => { let level = 1; for (let candidate = 2; candidate <= 50; candidate++) if (total >= xpThreshold(candidate)) level = candidate; else break; return level; };
 const colors = { easy: "#42d477", medium: "#f1c84b", hard: "#ed514b", elite: "#a77aff" };
 const loadNumber = (key: string, fallback: number) => { try { const n = Number(localStorage.getItem(key)); return Number.isFinite(n) && n >= 0 ? n : fallback; } catch { return fallback; } };
 
-export default function StoryMode({ onBack }: { onBack: () => void }) {
+export default function StoryMode({ onBack, isSignedIn }: { onBack: () => void; isSignedIn: boolean }) {
+  const loadProgress = useServerFn(getPlayerProgress);
+  const saveProgress = useServerFn(savePlayerProgress);
+  const [progressLoaded, setProgressLoaded] = useState(false);
   const [cityIndex, setCityIndex] = useState(0);
   const [screen, setScreen] = useState<"cities" | "map" | "briefing" | "match" | "runOver">("cities");
   const [runStats, setRunStats] = useState({ miniWon: 0, miniLost: 0, casinoWon: 0, casinoLost: 0, bossWon: 0, bossLost: 0, chipsWon: 0 });
@@ -91,8 +105,32 @@ export default function StoryMode({ onBack }: { onBack: () => void }) {
   const [xp, setXp] = useState(() => loadNumber("story-chips", 500) > 0 ? loadNumber("story-xp", 0) : 0);
   const [trophies, setTrophies] = useState(() => loadNumber("story-chips", 500) > 0 ? loadNumber("story-trophies", 0) : 0);
   const [completed, setCompleted] = useState<string[]>(() => { if (loadNumber("story-chips", 500) <= 0) return []; try { return JSON.parse(localStorage.getItem("story-completed") || "[]"); } catch { return []; } });
+  useEffect(() => {
+    let cancelled = false;
+    if (!isSignedIn) { setXp(0); setTrophies(0); setProgressLoaded(true); return; }
+    setProgressLoaded(false);
+    void loadProgress().then((progress) => {
+      if (cancelled) return;
+      setXp(progress.xp); setTrophies(progress.trophies); setChips(progress.chips); setLives(progress.lives);
+      setCompleted(progress.completed); setCityIndex(Math.min(progress.cityIndex, cities.length - 1));
+      try {
+        localStorage.setItem("story-chips", String(progress.chips)); localStorage.setItem("story-lives", String(progress.lives));
+        localStorage.setItem("story-xp", String(progress.xp)); localStorage.setItem("story-trophies", String(progress.trophies));
+        localStorage.setItem("story-completed", JSON.stringify(progress.completed));
+      } catch {}
+      setProgressLoaded(true);
+    }).catch(() => { if (!cancelled) setProgressLoaded(true); });
+    return () => { cancelled = true; };
+  }, [isSignedIn, loadProgress]);
+  useEffect(() => {
+    if (!isSignedIn || !progressLoaded) return;
+    const timer = window.setTimeout(() => {
+      void saveProgress({ data: { xp, trophies, chips, lives, completed, cityIndex } }).catch((error) => console.error("Could not save player progress:", error));
+    }, 500);
+    return () => window.clearTimeout(timer);
+  }, [isSignedIn, progressLoaded, xp, trophies, chips, lives, completed, cityIndex, saveProgress]);
   const city = cities[cityIndex]!;
-  const level = Math.floor(xp / 500) + 1;
+  const level = isSignedIn ? levelForXp(xp) : 1;
   const difficulty = mission?.difficulty ?? "easy";
   const reward = rewards[difficulty];
   const missionKey = (m: Mission) => city.name + ":" + m.name;
@@ -152,7 +190,7 @@ export default function StoryMode({ onBack }: { onBack: () => void }) {
       const key = missionKey(current);
       const nextCompleted = current.name === "Street Match" ? completed : Array.from(new Set([...completed, key]));
       setCompleted(nextCompleted); try { localStorage.setItem("story-completed", JSON.stringify(nextCompleted)); } catch {}
-      const nextXp = xp + rewards[current.difficulty].xp; const nextTrophies = trophies + rewards[current.difficulty].trophies;
+      const nextXp = isSignedIn ? xp + rewards[current.difficulty].xp : xp; const nextTrophies = isSignedIn ? trophies + rewards[current.difficulty].trophies : trophies;
       setXp(nextXp); setTrophies(nextTrophies); save("story-xp", nextXp); save("story-trophies", nextTrophies);
     }
     setScreen("map");
@@ -191,6 +229,8 @@ export default function StoryMode({ onBack }: { onBack: () => void }) {
   </main>;
   return <main className={"story-mode min-h-dvh bg-[#11130f] text-[#eadfc5] " + (screen === "map" ? "p-0" : "px-3 py-5 sm:px-6")}>
     <div className={screen === "map" ? "w-full" : "mx-auto max-w-6xl"}>
+      {!isSignedIn && <div className="mx-3 mb-3 rounded-lg border border-[#a58a55]/60 bg-[#191c15] px-4 py-3 text-center text-xs text-[#e2c78e]">Sign in with your email or Google account to earn XP and trophies and save your Story Mode progress.</div>}
+      {isSignedIn && !progressLoaded && <div className="px-4 py-8 text-center text-sm text-[#e2c78e]">Loading your saved progress…</div>}
       <header className={"flex flex-wrap items-center justify-between gap-3 border-b border-[#8b7548]/50 " + (screen === "map" ? "mb-2 px-3 pb-2 pt-3" : "mb-5 pb-4")}>
         <div className="flex items-center gap-3"><Button variant="ghost" onClick={screen === "cities" ? onBack : () => setScreen(screen === "briefing" ? "map" : "cities")}><ArrowLeft /> Back</Button><div><div className="text-xs tracking-[.3em] text-[#c2a66b]">TWENTY ONE · STORY MODE</div><h1 className="text-2xl tracking-widest text-[#e9c77f] sm:text-3xl">{screen === "cities" ? "CHOOSE YOUR CITY" : city.name.toUpperCase()}</h1></div></div>
         <div className="flex gap-3 text-sm"><span className="flex items-center gap-1"><Coins size={16} className="text-yellow-400"/> {chips.toLocaleString()}</span><span className="flex items-center gap-1 text-red-300">♥ {lives}</span><span className="flex items-center gap-1"><Trophy size={16} className="text-amber-300"/> {trophies}</span><span>LVL {level}</span></div>
