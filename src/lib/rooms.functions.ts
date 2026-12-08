@@ -107,7 +107,7 @@ export const readRoom = createServerFn({ method: "POST" }).inputValidator((input
   let room = ensureActive(found);
   // A room is kept alive only while its host is actively connected.
   // Extend the 90-second lease at most once per 30 seconds.
-  if (room.host_hash === token && Date.parse(room.expires_at) - Date.now() < 60_000 && room.status === "waiting") {
+  if (room.host_hash === token && Date.parse(room.expires_at) - Date.now() < 60_000 && room.status !== "closed") {
     const { data: renewed } = await supabaseAdmin.from("card_rooms")
       .update({ expires_at: new Date(Date.now() + 90_000).toISOString() })
       .eq("code", room.code).eq("host_hash", token).eq("status", "waiting")
