@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, Check, Copy, LoaderCircle } from "lucide-react";
 import { Button } from "./ui/button";
+import { lovable } from "@/integrations/lovable-client";
+import FeedbackAdminPanel from "./FeedbackAdminPanel";
+import { submitFeedback } from "@/lib/feedback.functions";
 import TwentyOne from "./TwentyOne";
 import AccountBar from "./AccountBar";
 import { actInRoom, createRoom, joinRoom, readRoom } from "../lib/rooms.functions";
@@ -19,6 +22,13 @@ export default function GameMenu() {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [feedbackType, setFeedbackType] = useState<"Bug report" | "Recommendation">("Bug report");
   const [feedbackText, setFeedbackText] = useState("");
+  const [feedbackSending, setFeedbackSending] = useState(false);
+  const [feedbackMessage, setFeedbackMessage] = useState("");
+  const [feedbackError, setFeedbackError] = useState("");
+  const [adminReportsOpen, setAdminReportsOpen] = useState(false);
+  const { data: session } = lovable.auth.useSession();
+  const isAdmin = session?.user?.email?.toLowerCase() === "siegexd13@gmail.com";
+  const sendFeedback = useServerFn(submitFeedback);
   const create = useServerFn(createRoom);
   const join = useServerFn(joinRoom);
   const read = useServerFn(readRoom);
@@ -82,6 +92,8 @@ export default function GameMenu() {
   return (
     <main className="game-menu min-h-dvh bg-menu-background font-display text-menu-ink">
       <AccountBar />
+      {isAdmin && <button type="button" onClick={() => setAdminReportsOpen(true)} className="fixed right-4 top-16 z-40 rounded-md border border-[#b99a5c] bg-[#171411]/95 px-3 py-2 text-xs tracking-wide text-[#ead9b5] shadow-lg transition hover:bg-[#30271b] sm:right-6 sm:top-16 sm:text-sm" style={{ fontFamily: '"Rye", Georgia, serif' }}>Admin Reports</button>}
+      {adminReportsOpen && isAdmin && <FeedbackAdminPanel onClose={() => setAdminReportsOpen(false)} />}
       <button
         type="button"
         onClick={() => setFeedbackOpen(true)}
@@ -95,15 +107,22 @@ export default function GameMenu() {
           <section role="dialog" aria-modal="true" aria-labelledby="menu-feedback-title" className="w-full max-w-lg rounded-xl border border-[#b99a5c] bg-[#171411] p-5 text-[#ead9b5] shadow-2xl" onClick={(event) => event.stopPropagation()}>
             <div className="mb-4 flex items-center justify-between gap-3">
               <h2 id="menu-feedback-title" className="text-xl tracking-wide text-[#e2bd78]" style={{ fontFamily: '"Rye", Georgia, serif' }}>Bugs / Recommendations</h2>
-              <button type="button" onClick={() => setFeedbackOpen(false)} className="rounded px-2 py-1 text-xl hover:bg-white/10" aria-label="Close feedback">×</button>
+              <button type="button" onClick={() => { setFeedbackOpen(false); setFeedbackMessage(""); setFeedbackError(""); }} className="rounded px-2 py-1 text-xl hover:bg-white/10" aria-label="Close feedback">×</button>
             </div>
-            <p className="mb-4 text-sm text-[#d3c4a6]">Found a bug or have an idea to improve the game? Send it in here.</p>
-            <form onSubmit={(event) => {
+            <p className="mb-4 text-sm text-[#d3c4a6]">Found a bug or have an idea to improve the game? Send it in here. Reports are private and only visible to the game administrator.</p>
+            {feedbackMessage && <p role="status" className="mb-3 rounded-md border border-emerald-800 bg-emerald-950/40 p-3 text-sm text-emerald-200">{feedbackMessage}</p>}
+            {feedbackError && <p role="alert" className="mb-3 rounded-md border border-red-900 bg-red-950/40 p-3 text-sm text-red-200">{feedbackError}</p>}
+            <form onSubmit={async (event) => {
               event.preventDefault();
-              const title = `[${feedbackType}] ${feedbackText.trim().replace(/\s+/g, " ").slice(0, 70)}`;
-              const body = `${feedbackText.trim()}\n\n---\nSent from 21 — A Deadly Card Game.`;
-              const url = `https://github.com/SiegeXD13/rbx21/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
-              window.open(url, "_blank", "noopener,noreferrer");
+              if (feedbackSending) return;
+              setFeedbackSending(true); setFeedbackError(""); setFeedbackMessage("");
+              try {
+                await sendFeedback({ data: { type: feedbackType, message: feedbackText.trim() } });
+                setFeedbackMessage("Your report has been sent privately. Thank you!");
+                setFeedbackText("");
+              } catch (e) {
+                setFeedbackError(e instanceof Error ? e.message : "Couldn't send your report. Please try again.");
+              } finally { setFeedbackSending(false); }
             }} className="flex flex-col gap-3">
               <label className="text-xs uppercase tracking-widest text-[#c9ad78]" htmlFor="menu-feedback-type">Type</label>
               <select id="menu-feedback-type" value={feedbackType} onChange={(event) => setFeedbackType(event.target.value as "Bug report" | "Recommendation")} className="rounded-md border border-[#8e7448] bg-[#29231b] px-3 py-2 text-sm text-[#f4e7ca] outline-none focus:ring-2 focus:ring-[#c9ad78]">
@@ -112,10 +131,10 @@ export default function GameMenu() {
               </select>
               <label className="text-xs uppercase tracking-widest text-[#c9ad78]" htmlFor="menu-feedback-message">Your message</label>
               <textarea id="menu-feedback-message" value={feedbackText} onChange={(event) => setFeedbackText(event.target.value)} required minLength={8} maxLength={2000} rows={5} placeholder="Describe the bug or your idea..." className="resize-y rounded-md border border-[#8e7448] bg-[#29231b] px-3 py-2 text-sm text-[#f4e7ca] outline-none placeholder:text-[#9d8d70] focus:ring-2 focus:ring-[#c9ad78]" />
-              <p className="text-[11px] leading-relaxed text-[#b8a98d]">This opens a pre-filled GitHub post. Review it and press “Submit new issue” on GitHub to publish it. Don’t include personal information.</p>
+              <p className="text-[11px] leading-relaxed text-[#b8a98d]">Your message is saved privately. Only the game administrator can view it. Don’t include personal information.</p>
               <div className="mt-1 flex justify-end gap-2">
                 <Button type="button" variant="ghost" onClick={() => setFeedbackOpen(false)}>Cancel</Button>
-                <Button type="submit" variant="menuGold" disabled={feedbackText.trim().length < 8}>Continue to post</Button>
+                <Button type="submit" variant="menuGold" disabled={feedbackText.trim().length < 8 || feedbackSending}>{feedbackSending ? "Sending…" : "Send privately"}</Button>
               </div>
             </form>
           </section>
