@@ -259,6 +259,13 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
     return () => clearTimeout(id);
   }, [s, room, difficulty]);
 
+  const gameWon = s ? s.player.hp > 0 : false;
+  useEffect(() => {
+    if (!s || s.phase !== "gameOver" || !onStoryResult || storyResultSent.current) return;
+    storyResultSent.current = true;
+    onStoryResult(gameWon);
+  }, [s?.phase, gameWon, onStoryResult]);
+
   if (!s) return <div className="min-h-dvh bg-background" />;
   const reveal = s.phase !== "turn";
   const myTurn = s.phase === "turn" && s.turn === "player" && !busy;
@@ -278,12 +285,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
         ? (s.turn === "player" ? "TIMES UP!" : "OPPONENT DIDN'T MOVE...")
         : null;
 
-  const gameWon = s.player.hp > 0;
-  useEffect(() => {
-    if (s.phase !== "gameOver" || !onStoryResult || storyResultSent.current) return;
-    storyResultSent.current = true;
-    onStoryResult(gameWon);
-  }, [s.phase, gameWon, onStoryResult]);
+
 
   return (
     <main className="vignette min-h-dvh bg-background font-display text-foreground">
