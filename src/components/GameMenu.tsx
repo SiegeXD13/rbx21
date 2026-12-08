@@ -42,7 +42,9 @@ export default function GameMenu() {
 
   useEffect(() => {
     const saved = sessionStorage.getItem("21-room-code");
-    if (saved) void read({ data: { code: saved } }).then((r) => { setRoom(r); setScreen("multi"); }).catch(() => sessionStorage.removeItem("21-room-code"));
+    const seatToken = sessionStorage.getItem("21-room-seat");
+    if (saved && seatToken) void read({ data: { code: saved, seatToken } }).then((r) => { setRoom(r); setScreen("multi"); }).catch(() => { sessionStorage.removeItem("21-room-code"); sessionStorage.removeItem("21-room-seat"); });
+    else { sessionStorage.removeItem("21-room-code"); sessionStorage.removeItem("21-room-seat"); }
   }, [read]);
 
   useEffect(() => {
@@ -65,7 +67,7 @@ export default function GameMenu() {
       if (running || document.hidden) return;
       running = true;
       try {
-        const next = await read({ data: { code: room.code } });
+        const next = await read({ data: { code: room.code, seatToken: room.seatToken ?? sessionStorage.getItem("21-room-seat") ?? "" } });
         if (!stopped) {
           setRoom((prev) => prev && prev.code === next.code && next.version >= prev.version ? next : prev);
           setError("");
@@ -85,6 +87,7 @@ export default function GameMenu() {
     try {
       const next = hosting ? await create({ data: { isPublic: isPublicRoom } }) : await join({ data: { code: code.trim().toUpperCase() } });
       sessionStorage.setItem("21-room-code", next.code);
+      sessionStorage.setItem("21-room-seat", next.seatToken);
       setRoom(next);
     } catch (e) { setError(e instanceof Error ? e.message : "Couldn't connect. Try again."); }
     finally { setBusy(false); }
@@ -94,10 +97,15 @@ export default function GameMenu() {
     if (!room || busy) return;
     setBusy(true); setError("");
     try {
-      const next = await act({ data: { code: room.code, version: room.version, action, index } });
+      const next = await act({ data: { code: room.code, seatToken: room.seatToken ?? sessionStorage.getItem("21-room-seat") ?? "", version: room.version, action, index } });
       setRoom(next);
-      if (action === "leave") { sessionStorage.removeItem("21-room-code"); setRoom(null); setScreen("menu"); }
-    } catch (e) { setError(e instanceof Error ? e.message : "Couldn't send your move. Try again."); }
+      if (action === "leave") { sessionStorage.removeItem("21-room-code"); sessionStorage.removeItem("21-room-seat"); setRoom(null); setScreen("menu"); }
+    } catch (e) {
+      if (action === "leave") {
+        sessionStorage.removeItem("21-room-code"); sessionStorage.removeItem("21-room-seat");
+        setRoom(null); setScreen("menu"); setError("");
+      } else setError(e instanceof Error ? e.message : "Couldn't send your move. Try again.");
+    }
     finally { setBusy(false); }
   };
 
@@ -172,7 +180,7 @@ export default function GameMenu() {
 
         <div className="menu-panel w-full max-w-md space-y-4">
           {room?.status === "waiting" ? <>
-            <h2 className="menu-heading text-center text-xl">Your room code</h2>
+            <h2 className="menu-heading text-center text-xl">{room.isPublic ? "Public room created" : "Your room code"}</h2>
             {!room.isPublic && <div className="flex items-center justify-center gap-3">
               <output aria-label="Room code" className="menu-room-code rounded-md px-5 py-2 text-3xl sm:text-4xl">{room.code}</output>
               <Button variant="ghost" size="icon" title={copied ? "Copied" : "Copy room code"} aria-label="Copy room code" onClick={() => { void navigator.clipboard.writeText(room.code).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }).catch(() => setError("Select the code to copy it.")); }}>{copied ? <Check /> : <Copy />}</Button>
@@ -216,7 +224,7 @@ export default function GameMenu() {
             </section>
             {multiTab === "public" ? <section className="space-y-2">
               <h3 className="menu-heading text-center">Open public rooms</h3>
-              {publicRooms.length === 0 ? <p className="py-4 text-center text-sm text-menu-muted">No public rooms are open right now. Create one or check back soon.</p> : publicRooms.map((item) => <button key={item.code} type="button" disabled={busy} onClick={() => { setCode(item.code); void (async () => { setBusy(true); setError(""); try { const next = await join({ data: { code: item.code } }); sessionStorage.setItem("21-room-code", next.code); setRoom(next); } catch (e) { setError(e instanceof Error ? e.message : "Couldn't join this room."); } finally { setBusy(false); } })(); }} className="flex w-full items-center justify-between rounded-md border border-accent/30 bg-black/25 px-4 py-3 text-left transition hover:border-accent hover:bg-accent/10 disabled:opacity-50"><span><span className="block font-semibold text-[#ead9b5]">Open room</span><span className="text-xs text-menu-muted">Waiting for a player</span></span><span className="font-mono text-lg tracking-widest text-[#e8c77f]">{item.code}</span></button>)}
+              {publicRooms.length === 0 ? <p className="py-4 text-center text-sm text-menu-muted">No public rooms are open right now. Create one or check back soon.</p> : publicRooms.map((item) => <button key={item.code} type="button" disabled={busy} onClick={() => { setCode(item.code); void (async () => { setBusy(true); setError(""); try { const next = await join({ data: { code: item.code } }); sessionStorage.setItem("21-room-code", next.code); sessionStorage.setItem("21-room-seat", next.seatToken); setRoom(next); } catch (e) { setError(e instanceof Error ? e.message : "Couldn't join this room."); } finally { setBusy(false); } })(); }} className="flex w-full items-center justify-between rounded-md border border-accent/30 bg-black/25 px-4 py-3 text-left transition hover:border-accent hover:bg-accent/10 disabled:opacity-50"><span><span className="block font-semibold text-[#ead9b5]">Open room</span><span className="text-xs text-menu-muted">Waiting for a player</span></span><span className="font-mono text-lg tracking-widest text-[#e8c77f]">{item.code}</span></button>)}
             </section> : <form onSubmit={(e) => { e.preventDefault(); void enterRoom(false); }} className="space-y-3 rounded-md border border-accent/25 bg-black/20 p-3">
               <label htmlFor="room-code" className="block text-center text-sm text-menu-muted">Enter the 8-character room code</label>
               <input id="room-code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z2-9]/g, "").slice(0, 8))} maxLength={8} autoComplete="off" spellCheck={false} placeholder="XXXXXXXX" className="menu-room-code h-14 w-full rounded-md text-center text-2xl outline-none focus:border-total-gold" />
