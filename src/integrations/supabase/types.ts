@@ -54,6 +54,33 @@ export type Database = {
         }
         Relationships: []
       }
+      feedback_reports: {
+        Row: {
+          created_at: string
+          id: string
+          message: string
+          report_type: string
+          status: string
+          submitter_hash: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message: string
+          report_type: string
+          status?: string
+          submitter_hash: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string
+          report_type?: string
+          status?: string
+          submitter_hash?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
