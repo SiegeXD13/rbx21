@@ -121,7 +121,7 @@ export const joinRoom = createServerFn({ method: "POST" }).inputValidator((input
   const token = await hash(seatToken);
   const playerId = await optionalPlayerId();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: found } = await supabaseAdmin.from("card_rooms").select("code, host_hash, guest_hash, state, version, status, expires_at, is_public").eq("code", data.code).maybeSingle();
+  const { data: found } = await supabaseAdmin.from("card_rooms").select("code, host_hash, guest_hash, host_user_id, guest_user_id, state, version, status, expires_at, is_public").eq("code", data.code).maybeSingle();
   const room = ensureActive(found);
   if (room.host_hash === token || room.guest_hash === token) return { ...viewOf(room, seatOf(room, token)), seatToken };
   if (room.status !== "waiting" || room.guest_hash) throw new Error("This room is full or has closed.");
