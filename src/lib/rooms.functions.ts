@@ -23,7 +23,8 @@ async function hash(value: string) {
 async function seatHash(create = false) {
   setResponseHeader("Cache-Control", "no-store");
   let token = getCookie(seatCookie);
-  if (!token && create) {
+  // Replace stale cookies from earlier versions instead of treating them as a dead session.
+  if (create && (!token || token.length !== 72)) {
     token = `${crypto.randomUUID()}${crypto.randomUUID()}`;
     setCookie(seatCookie, token, { httpOnly: true, secure: new URL(getRequest().url).protocol === "https:", sameSite: "lax", path: "/", maxAge: 21600 });
   }
