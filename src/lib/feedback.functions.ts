@@ -8,7 +8,7 @@ async function requireAdmin() {
   const request = getRequest();
   const { authenticateRequest } = await import("@/integrations/supabase/auth-factory.server");
   const auth = await authenticateRequest(request);
-  const email = typeof auth?.claims.email === "string" ? auth.claims.email.toLowerCase() : "";
+  const email = typeof auth?.claims["email"] === "string" ? auth.claims["email"].toLowerCase() : "";
   if (!auth || email !== ADMIN_EMAIL) throw new Error("You do not have permission to view admin reports.");
   setResponseHeader("Cache-Control", "private, no-store");
   return auth;

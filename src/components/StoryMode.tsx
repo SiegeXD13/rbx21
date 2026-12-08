@@ -128,7 +128,7 @@ export default function StoryMode({ onBack }: { onBack: () => void }) {
     setScreen("briefing");
   };
   const startRandom = () => {
-    const d = (["easy", "medium", "hard"] as const)[Math.floor(Math.random() * 3)];
+    const d = (["easy", "medium", "hard"] as const)[Math.floor(Math.random() * 3)] ?? "easy";
     setMission({ name: "Street Match", difficulty: d, x: 50, y: 50 }); setMatchDifficulty(d); setBet(Math.max(rewards[d].min, Math.min(chips, rewards[d].min * 2))); setScreen("briefing");
   };
   const finishMatch = (won: boolean) => {

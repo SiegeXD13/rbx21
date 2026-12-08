@@ -66,7 +66,7 @@ function ensureActive(room: Room | null) {
   return room;
 }
 
-export const createRoom = createServerFn({ method: "POST" }).inputValidator((input) => z.object({ isPublic: z.boolean().default(false) }).parse(input)).handler(async ({ data }) => {
+export const createRoom = createServerFn({ method: "POST" }).inputValidator((input) => z.object({ isPublic: z.boolean().default(false) }).parse(input)).handler(async ({ data: input }) => {
   const token = await seatHash(true);
   const request = getRequest();
   const ipHash = await hash(request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for") ?? token);
@@ -76,7 +76,7 @@ export const createRoom = createServerFn({ method: "POST" }).inputValidator((inp
   if ((count ?? 0) >= 10) throw new Error("Too many rooms created. Please try again in an hour.");
   for (let attempt = 0; attempt < 3; attempt++) {
     const initialState = { ...newGame(), turnDeadline: null, timeoutEvent: null } satisfies TimedState;
-    const { data, error } = await supabaseAdmin.from("card_rooms").insert({ code: roomCode(), host_hash: token, creator_hash: ipHash, is_public: data.isPublic, state: JSON.parse(JSON.stringify(initialState)) }).select("code, host_hash, guest_hash, state, version, status, expires_at").single();
+    const { data, error } = await supabaseAdmin.from("card_rooms").insert({ code: roomCode(), host_hash: token, creator_hash: ipHash, is_public: input.isPublic, state: JSON.parse(JSON.stringify(initialState)) }).select("code, host_hash, guest_hash, state, version, status, expires_at").single();
     if (data) return viewOf(data, "player");
     if (error?.code !== "23505") break;
   }

@@ -8,6 +8,13 @@
       "when": 1796638339803,
       "tag": "0000_create_card_game_rooms",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796744463046,
+      "tag": "0001_feedback_and_public_rooms",
+      "breakpoints": true
     }
   ]
 }
