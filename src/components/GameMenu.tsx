@@ -244,7 +244,7 @@ export default function GameMenu() {
             <Button variant="menu" className="w-full min-h-14" disabled={busy} onClick={() => { setIsPublicRoom(false); void enterRoom(true, false); }}>Private</Button>
           </>}
           {error && <p role="alert" className="text-center text-sm text-primary">{error}</p>}
-          {screen !== "menu" && !room && <Button variant="ghost" className="mx-auto flex text-menu-muted" onClick={() => { setError(""); setScreen("menu"); }}><ArrowLeft />Back</Button>}
+          {screen !== "menu" && !room && <Button variant="ghost" className="mx-auto flex text-menu-muted" onClick={() => { setError(""); setScreen(screen === "create" ? "multi" : "menu"); }}><ArrowLeft />Back</Button>}
         </div>
       </div>
     </main>
