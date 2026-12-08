@@ -242,7 +242,7 @@ export default function GameMenu() {
             <p className="text-center text-sm text-menu-muted">Choose whether your room should be public or private.</p>
             <Button variant="menuGold" className="w-full min-h-14" disabled={busy} onClick={() => { setIsPublicRoom(true); void enterRoom(true, true); }}>Public</Button>
             <Button variant="menu" className="w-full min-h-14" disabled={busy} onClick={() => { setIsPublicRoom(false); void enterRoom(true, false); }}>Private</Button>
-          </>}
+          </> : null}
           {error && <p role="alert" className="text-center text-sm text-primary">{error}</p>}
           {screen !== "menu" && !room && <Button variant="ghost" className="mx-auto flex text-menu-muted" onClick={() => { setError(""); setScreen(screen === "create" ? "multi" : "menu"); }}><ArrowLeft />Back</Button>}
         </div>
