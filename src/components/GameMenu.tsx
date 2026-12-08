@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, Check, Copy, LoaderCircle } from "lucide-react";
+import { ArrowLeft, Check, Copy, LoaderCircle, LockKeyhole } from "lucide-react";
 import { Button } from "./ui/button";
 import { lovable } from "@/integrations/lovable-client";
 import FeedbackAdminPanel from "./FeedbackAdminPanel";
@@ -29,6 +29,7 @@ export default function GameMenu() {
   const [adminReportsOpen, setAdminReportsOpen] = useState(false);
   const { data: session } = lovable.auth.useSession();
   const isAdmin = session?.user?.email?.toLowerCase() === "siegexd13@gmail.com";
+  const isSignedIn = Boolean(session?.user);
   const sendFeedback = useServerFn(submitFeedback);
   const create = useServerFn(createRoom);
   const join = useServerFn(joinRoom);
@@ -170,7 +171,10 @@ export default function GameMenu() {
             <Button variant="menuGold" className="w-full" onClick={() => { setError(""); setScreen("multi"); }}>Multiplayer</Button>
             <div className="h-px bg-accent/20" />
             <Button variant="menu" className="w-full" onClick={() => setScreen("difficulty")}>AI</Button>
-            <Button variant="menuGold" className="w-full" onClick={() => setScreen("story")}>Story Mode</Button>
+            <div className="space-y-1">
+              <Button variant="menuGold" className={"w-full " + (!isSignedIn ? "cursor-not-allowed opacity-45 grayscale" : "")} disabled={!isSignedIn} onClick={() => setScreen("story")}>{!isSignedIn && <LockKeyhole className="mr-2 size-4" />}Story Mode</Button>
+              {!isSignedIn && <p className="text-center text-xs tracking-wide text-menu-muted">Story Mode is only available once you sign in.</p>}
+            </div>
           </> : screen === "difficulty" ? <>
             <h2 className="menu-heading mb-5 text-center text-xl">Choose difficulty</h2>
             {(["easy", "medium", "hard"] as const).map((level) => <Button key={level} variant={level === "medium" ? "menuGold" : "menu"} className="w-full" onClick={() => { setDifficulty(level); setScreen("ai"); }}>{level}</Button>)}
