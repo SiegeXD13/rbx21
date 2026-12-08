@@ -127,7 +127,7 @@ export const joinRoom = createServerFn({ method: "POST" }).inputValidator((input
   if (room.status !== "waiting" || room.guest_hash) throw new Error("This room is full or has closed.");
   const joinedAt = Date.now();
   const initialState = { ...(room.state as State), turnDeadline: joinedAt + TURN_DURATION_MS, timeoutEvent: null } satisfies TimedState;
-  const { data: joined } = await supabaseAdmin.from("card_rooms").update({ guest_hash: token, guest_user_id: playerId, status: "playing", state: JSON.parse(JSON.stringify(initialState)), version: room.version + 1 }).eq("code", room.code).eq("version", room.version).is("guest_hash", null).select("code, host_hash, guest_hash, state, version, status, expires_at, is_public").maybeSingle();
+  const { data: joined } = await supabaseAdmin.from("card_rooms").update({ guest_hash: token, guest_user_id: playerId, status: "playing", state: JSON.parse(JSON.stringify(initialState)), version: room.version + 1 }).eq("code", room.code).eq("version", room.version).is("guest_hash", null).select("code, host_hash, guest_hash, host_user_id, guest_user_id, state, version, status, expires_at, is_public").maybeSingle();
   if (!joined) throw new Error("Someone already joined this room.");
   return { ...viewOf(joined, "ai"), seatToken };
 });
@@ -135,7 +135,7 @@ export const joinRoom = createServerFn({ method: "POST" }).inputValidator((input
 export const readRoom = createServerFn({ method: "POST" }).inputValidator((input) => z.object({ code: codeSchema, seatToken: z.string().length(72) }).parse(input)).handler(async ({ data }) => {
   const token = await hash(data.seatToken);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: found } = await supabaseAdmin.from("card_rooms").select("code, host_hash, guest_hash, state, version, status, expires_at, is_public").eq("code", data.code).or(`host_hash.eq.${token},guest_hash.eq.${token}`).maybeSingle();
+  const { data: found } = await supabaseAdmin.from("card_rooms").select("code, host_hash, guest_hash, host_user_id, guest_user_id, state, version, status, expires_at, is_public").eq("code", data.code).or(`host_hash.eq.${token},guest_hash.eq.${token}`).maybeSingle();
   let room = ensureActive(found);
   // A room is kept alive only while its host is actively connected.
   // Extend the 90-second lease at most once per 30 seconds.
@@ -143,7 +143,7 @@ export const readRoom = createServerFn({ method: "POST" }).inputValidator((input
     const { data: renewed } = await supabaseAdmin.from("card_rooms")
       .update({ expires_at: new Date(Date.now() + 90_000).toISOString() })
       .eq("code", room.code).eq("host_hash", token).neq("status", "closed")
-      .select("code, host_hash, guest_hash, state, version, status, expires_at, is_public").maybeSingle();
+      .select("code, host_hash, guest_hash, host_user_id, guest_user_id, state, version, status, expires_at, is_public").maybeSingle();
     if (renewed) room = renewed;
   }
   const stored = room.state as TimedState;
@@ -156,10 +156,10 @@ export const readRoom = createServerFn({ method: "POST" }).inputValidator((input
       turnDeadline: nextState.phase === "turn" ? expiredAt + TURN_DURATION_MS : null,
       timeoutEvent: { expiredSeat, at: expiredAt },
     };
-    const { data: updated } = await supabaseAdmin.from("card_rooms").update({ state: JSON.parse(JSON.stringify(timedOutState)), version: room.version + 1 }).eq("code", room.code).eq("version", room.version).select("code, host_hash, guest_hash, state, version, status, expires_at, is_public").maybeSingle();
+    const { data: updated } = await supabaseAdmin.from("card_rooms").update({ state: JSON.parse(JSON.stringify(timedOutState)), version: room.version + 1 }).eq("code", room.code).eq("version", room.version).select("code, host_hash, guest_hash, host_user_id, guest_user_id, state, version, status, expires_at, is_public").maybeSingle();
     if (updated) { room = updated; if ((room.state as TimedState).phase === "gameOver") await awardMultiplayerResult(room); }
     else {
-      const { data: latest } = await supabaseAdmin.from("card_rooms").select("code, host_hash, guest_hash, state, version, status, expires_at, is_public").eq("code", room.code).maybeSingle();
+      const { data: latest } = await supabaseAdmin.from("card_rooms").select("code, host_hash, guest_hash, host_user_id, guest_user_id, state, version, status, expires_at, is_public").eq("code", room.code).maybeSingle();
       room = ensureActive(latest);
     }
   }
@@ -169,7 +169,7 @@ export const readRoom = createServerFn({ method: "POST" }).inputValidator((input
 export const actInRoom = createServerFn({ method: "POST" }).inputValidator((input) => z.object({ code: codeSchema, seatToken: z.string().length(72), version: z.number().int().nonnegative(), action: z.enum(["draw", "stay", "trump", "next", "restart", "rematch", "leave"]), index: z.number().int().min(0).max(5).default(0) }).parse(input)).handler(async ({ data }) => {
   const token = await hash(data.seatToken);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: found } = await supabaseAdmin.from("card_rooms").select("code, host_hash, guest_hash, state, version, status, expires_at, is_public").eq("code", data.code).or(`host_hash.eq.${token},guest_hash.eq.${token}`).maybeSingle();
+  const { data: found } = await supabaseAdmin.from("card_rooms").select("code, host_hash, guest_hash, host_user_id, guest_user_id, state, version, status, expires_at, is_public").eq("code", data.code).or(`host_hash.eq.${token},guest_hash.eq.${token}`).maybeSingle();
   let room = ensureActive(found);
   const seat = seatOf(room, token);
   if (room.status === "closed") throw new Error("This room has closed.");
@@ -188,7 +188,7 @@ export const actInRoom = createServerFn({ method: "POST" }).inputValidator((inpu
       state: JSON.parse(JSON.stringify(rematchState)),
       version: room.version + 1,
       status: "playing",
-    }).eq("code", room.code).eq("version", room.version).select("code, host_hash, guest_hash, state, version, status, expires_at, is_public").maybeSingle();
+    }).eq("code", room.code).eq("version", room.version).select("code, host_hash, guest_hash, host_user_id, guest_user_id, state, version, status, expires_at, is_public").maybeSingle();
     if (!updated) throw new Error("The game changed. Please try pressing Rematch again.");
     if (updated.state && (updated.state as TimedState).phase === "gameOver") await awardMultiplayerResult(updated);
   return { ...viewOf(updated, seat), seatToken: data.seatToken };
@@ -202,9 +202,9 @@ export const actInRoom = createServerFn({ method: "POST" }).inputValidator((inpu
       turnDeadline: nextState.phase === "turn" ? expiredAt + TURN_DURATION_MS : null,
       timeoutEvent: { expiredSeat, at: expiredAt },
     };
-    const { data: updated } = await supabaseAdmin.from("card_rooms").update({ state: JSON.parse(JSON.stringify(timedOutState)), version: room.version + 1 }).eq("code", room.code).eq("version", room.version).select("code, host_hash, guest_hash, state, version, status, expires_at, is_public").maybeSingle();
+    const { data: updated } = await supabaseAdmin.from("card_rooms").update({ state: JSON.parse(JSON.stringify(timedOutState)), version: room.version + 1 }).eq("code", room.code).eq("version", room.version).select("code, host_hash, guest_hash, host_user_id, guest_user_id, state, version, status, expires_at, is_public").maybeSingle();
     if (updated) { if ((updated.state as TimedState).phase === "gameOver") await awardMultiplayerResult(updated); return { ...viewOf(updated, seat), seatToken: data.seatToken }; }
-    const { data: latest } = await supabaseAdmin.from("card_rooms").select("code, host_hash, guest_hash, state, version, status, expires_at, is_public").eq("code", room.code).maybeSingle();
+    const { data: latest } = await supabaseAdmin.from("card_rooms").select("code, host_hash, guest_hash, host_user_id, guest_user_id, state, version, status, expires_at, is_public").eq("code", room.code).maybeSingle();
     room = ensureActive(latest);
     return { ...viewOf(room, seat), seatToken: data.seatToken };
   }
@@ -221,7 +221,7 @@ export const actInRoom = createServerFn({ method: "POST" }).inputValidator((inpu
     turnDeadline: nextDeadline,
     timeoutEvent: stored.timeoutEvent,
   };
-  const { data: updated } = await supabaseAdmin.from("card_rooms").update({ state: JSON.parse(JSON.stringify(updatedState)), version: room.version + 1, status: data.action === "leave" ? "closed" : "playing" }).eq("code", room.code).eq("version", room.version).select("code, host_hash, guest_hash, state, version, status, expires_at, is_public").maybeSingle();
+  const { data: updated } = await supabaseAdmin.from("card_rooms").update({ state: JSON.parse(JSON.stringify(updatedState)), version: room.version + 1, status: data.action === "leave" ? "closed" : "playing" }).eq("code", room.code).eq("version", room.version).select("code, host_hash, guest_hash, host_user_id, guest_user_id, state, version, status, expires_at, is_public").maybeSingle();
   if (!updated) throw new Error("The game changed. Please try your move again.");
   if ((updated.state as TimedState).phase === "gameOver") await awardMultiplayerResult(updated);
   return { ...viewOf(updated, seat), seatToken: data.seatToken };
