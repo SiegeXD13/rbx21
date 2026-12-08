@@ -190,7 +190,7 @@ export default function GameMenu() {
           </> : room?.status === "closed" ? <>
             <h2 className="menu-heading text-center text-xl">Room closed</h2>
             <p className="text-center text-menu-muted">The other player left the room.</p>
-            <Button variant="menu" className="w-full" onClick={() => { sessionStorage.removeItem("21-room-code"); setRoom(null); setScreen("menu"); }}>Back to menu</Button>
+            <Button variant="menu" className="w-full" onClick={() => { sessionStorage.removeItem("21-room-code"); sessionStorage.removeItem("21-room-seat"); setRoom(null); setScreen("menu"); }}>Back to menu</Button>
           </> : screen === "menu" ? <>
             {isSignedIn && <div className="mb-1 flex items-center justify-center gap-5 rounded-md border border-accent/30 bg-black/25 px-3 py-2 text-xs tracking-widest text-menu-muted"><span>LVL <strong className="ml-1 text-[#e8c77f]">{Math.floor(Math.max(0, Number(localStorage.getItem("story-xp") || 0)) / 500) + 1}</strong></span><span className="h-4 w-px bg-accent/30" /><span>🏆 <strong className="ml-1 text-[#e8c77f]">{Math.max(0, Number(localStorage.getItem("story-trophies") || 0)).toLocaleString()}</strong></span></div>}
             <Button variant="menuGold" className="w-full" onClick={() => { setError(""); setScreen("multi"); }}>Multiplayer</Button>
