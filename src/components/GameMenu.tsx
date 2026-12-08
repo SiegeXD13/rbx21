@@ -13,12 +13,13 @@ import type { Difficulty } from "../lib/twentyone";
 import type { RoomAction, RoomView } from "../lib/room-game";
 
 export default function GameMenu() {
-  const [screen, setScreen] = useState<"menu" | "difficulty" | "multi" | "ai" | "story" | "cosmetics">("menu");
+  const [screen, setScreen] = useState<"menu" | "difficulty" | "multi" | "create" | "ai" | "story" | "cosmetics">("menu");
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
   const [room, setRoom] = useState<RoomView | null>(null);
   const [code, setCode] = useState("");
   const [isPublicRoom, setIsPublicRoom] = useState(true);
-  const [multiTab, setMultiTab] = useState<"public" | "code">("public");
+  const [showCodeForm, setShowCodeForm] = useState(false);
+  const [selectedPublicCode, setSelectedPublicCode] = useState("");
   const [publicRooms, setPublicRooms] = useState<{ code: string; createdAt: string }[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -181,7 +182,7 @@ export default function GameMenu() {
         <div className="menu-panel w-full max-w-md space-y-4">
           {room?.status === "waiting" ? <>
             <h2 className="menu-heading text-center text-xl">{room.isPublic ? "Public room created" : "Your room code"}</h2>
-            {!room.isPublic && <div className="flex items-center justify-center gap-3">
+            {<div className="flex items-center justify-center gap-3">
               <output aria-label="Room code" className="menu-room-code rounded-md px-5 py-2 text-3xl sm:text-4xl">{room.code}</output>
               <Button variant="ghost" size="icon" title={copied ? "Copied" : "Copy room code"} aria-label="Copy room code" onClick={() => { void navigator.clipboard.writeText(room.code).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }).catch(() => setError("Select the code to copy it.")); }}>{copied ? <Check /> : <Copy />}</Button>
             </div>}
@@ -207,30 +208,41 @@ export default function GameMenu() {
           </> : screen === "difficulty" ? <>
             <h2 className="menu-heading mb-5 text-center text-xl">Choose difficulty</h2>
             {(["easy", "medium", "hard", "nightmare"] as const).map((level) => <Button key={level} variant={level === "nightmare" ? "menuGold" : "menu"} className="w-full" onClick={() => { setDifficulty(level); setScreen("ai"); }}>{level === "nightmare" ? "☠ NIGHTMARE — 3× HARDER" : level}</Button>)}
-          </> : <>
+          </> : screen === "multi" ? <>
             <h2 className="menu-heading mb-4 text-center text-xl">Multiplayer</h2>
-            <div className="grid grid-cols-2 gap-2">
-              <Button variant={multiTab === "public" ? "menuGold" : "menu"} className="w-full" onClick={() => setMultiTab("public")}>Public Rooms</Button>
-              <Button variant={multiTab === "code" ? "menuGold" : "menu"} className="w-full" onClick={() => setMultiTab("code")}>Join by Code</Button>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <section className="space-y-3 rounded-md border border-accent/25 bg-black/20 p-3">
+                <Button variant="menuGold" className="w-full min-h-14" onClick={() => { setError(""); setScreen("create"); }}>Create Room</Button>
+                <Button variant="menu" className="w-full min-h-14" onClick={() => { setError(""); setShowCodeForm((v) => !v); }}>Join Room with Code</Button>
+                {showCodeForm && <form onSubmit={(e) => { e.preventDefault(); void enterRoom(false); }} className="space-y-3 rounded-md border border-accent/25 p-3">
+                  <label htmlFor="room-code" className="block text-center text-sm text-menu-muted">Enter the 8-character room code</label>
+                  <input id="room-code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z2-9]/g, "").slice(0, 8))} maxLength={8} autoComplete="off" spellCheck={false} placeholder="XXXXXXXX" className="menu-room-code h-14 w-full rounded-md text-center text-2xl outline-none focus:border-total-gold" />
+                  <Button type="submit" variant="menu" className="w-full" disabled={busy || code.length !== 8}>Join room</Button>
+                </form>}
+              </section>
+              <section className="min-h-48 space-y-2 rounded-md border border-accent/25 bg-black/20 p-3">
+                <h3 className="menu-heading text-center">Active Public Games</h3>
+                <p className="text-center text-xs text-menu-muted">Tap a room once to select it, then tap it again to join.</p>
+                {publicRooms.length === 0 ? <p className="py-4 text-center text-sm text-menu-muted">No public rooms are open right now.</p> : publicRooms.map((item) => <button key={item.code} type="button" disabled={busy} onClick={() => {
+                  if (selectedPublicCode !== item.code) { setSelectedPublicCode(item.code); return; }
+                  setBusy(true); setError("");
+                  void join({ data: { code: item.code } }).then((next) => {
+                    sessionStorage.setItem("21-room-code", next.code);
+                    sessionStorage.setItem("21-room-seat", next.seatToken);
+                    setRoom(next);
+                  }).catch((e) => setError(e instanceof Error ? e.message : "Couldn't join this room.")).finally(() => setBusy(false));
+                }} className={`flex w-full items-center justify-between rounded-md border px-4 py-3 text-left transition hover:border-accent hover:bg-accent/10 disabled:opacity-50 ${selectedPublicCode === item.code ? "border-total-gold bg-accent/15" : "border-accent/30 bg-black/25"}`}>
+                  <span><span className="block font-semibold text-[#ead9b5]">Public Game</span><span className="text-xs text-menu-muted">{selectedPublicCode === item.code ? "Selected — tap again to join" : "Waiting for a player"}</span></span>
+                  <span className="font-mono text-lg tracking-widest text-[#e8c77f]">{item.code}</span>
+                </button>)}
+              </section>
             </div>
-            <section className="space-y-3 rounded-md border border-accent/25 bg-black/20 p-3">
-              <h3 className="menu-heading text-center">Create a new room</h3>
-              <div className="grid grid-cols-2 gap-2">
-                <Button type="button" variant={isPublicRoom ? "menuGold" : "menu"} className="w-full" onClick={() => setIsPublicRoom(true)}>Public</Button>
-                <Button type="button" variant={!isPublicRoom ? "menuGold" : "menu"} className="w-full" onClick={() => setIsPublicRoom(false)}>Private</Button>
-              </div>
-              <p className="text-center text-xs text-menu-muted">{isPublicRoom ? "Anyone online can see and join your waiting room." : "Only players with your generated room code can join."}</p>
-              <button type="button" className="inline-flex min-h-16 w-full cursor-pointer items-center justify-center rounded-md border border-accent bg-menu-surface px-6 py-4 text-xl uppercase text-total-gold transition-colors hover:bg-accent/15 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50" disabled={busy} onClick={() => void enterRoom(true)}>{busy ? "Connecting…" : "Create room"}</button>
-            </section>
-            {multiTab === "public" ? <section className="space-y-2">
-              <h3 className="menu-heading text-center">Open public rooms</h3>
-              {publicRooms.length === 0 ? <p className="py-4 text-center text-sm text-menu-muted">No public rooms are open right now. Create one or check back soon.</p> : publicRooms.map((item) => <button key={item.code} type="button" disabled={busy} onClick={() => { setCode(item.code); void (async () => { setBusy(true); setError(""); try { const next = await join({ data: { code: item.code } }); sessionStorage.setItem("21-room-code", next.code); sessionStorage.setItem("21-room-seat", next.seatToken); setRoom(next); } catch (e) { setError(e instanceof Error ? e.message : "Couldn't join this room."); } finally { setBusy(false); } })(); }} className="flex w-full items-center justify-between rounded-md border border-accent/30 bg-black/25 px-4 py-3 text-left transition hover:border-accent hover:bg-accent/10 disabled:opacity-50"><span><span className="block font-semibold text-[#ead9b5]">Open room</span><span className="text-xs text-menu-muted">Waiting for a player</span></span><span className="font-mono text-lg tracking-widest text-[#e8c77f]">{item.code}</span></button>)}
-            </section> : <form onSubmit={(e) => { e.preventDefault(); void enterRoom(false); }} className="space-y-3 rounded-md border border-accent/25 bg-black/20 p-3">
-              <label htmlFor="room-code" className="block text-center text-sm text-menu-muted">Enter the 8-character room code</label>
-              <input id="room-code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z2-9]/g, "").slice(0, 8))} maxLength={8} autoComplete="off" spellCheck={false} placeholder="XXXXXXXX" className="menu-room-code h-14 w-full rounded-md text-center text-2xl outline-none focus:border-total-gold" />
-              <Button type="submit" variant="menu" className="w-full" disabled={busy || code.length !== 8}>Join room</Button>
-            </form>}
-          </>}
+          </> : screen === "create" ? <>
+            <h2 className="menu-heading mb-4 text-center text-xl">Create Room</h2>
+            <p className="text-center text-sm text-menu-muted">Choose whether your room should be public or private.</p>
+            <Button variant="menuGold" className="w-full min-h-14" disabled={busy} onClick={() => { setIsPublicRoom(true); void enterRoom(true); }}>Public</Button>
+            <Button variant="menu" className="w-full min-h-14" disabled={busy} onClick={() => { setIsPublicRoom(false); void enterRoom(false); }}>Private</Button>
+          ${""}          </>}
           {error && <p role="alert" className="text-center text-sm text-primary">{error}</p>}
           {screen !== "menu" && !room && <Button variant="ghost" className="mx-auto flex text-menu-muted" onClick={() => { setError(""); setScreen("menu"); }}><ArrowLeft />Back</Button>}
         </div>
