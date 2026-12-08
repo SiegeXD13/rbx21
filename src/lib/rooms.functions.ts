@@ -66,7 +66,7 @@ function ensureActive(room: Room | null) {
   return room;
 }
 
-export const createRoom = createServerFn({ method: "POST" }).handler(async () => {
+export const createRoom = createServerFn({ method: "POST" }).inputValidator((input) => z.object({ isPublic: z.boolean().default(false) }).parse(input)).handler(async ({ data }) => {
   const token = await seatHash(true);
   const request = getRequest();
   const ipHash = await hash(request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for") ?? token);
@@ -76,7 +76,7 @@ export const createRoom = createServerFn({ method: "POST" }).handler(async () =>
   if ((count ?? 0) >= 10) throw new Error("Too many rooms created. Please try again in an hour.");
   for (let attempt = 0; attempt < 3; attempt++) {
     const initialState = { ...newGame(), turnDeadline: null, timeoutEvent: null } satisfies TimedState;
-    const { data, error } = await supabaseAdmin.from("card_rooms").insert({ code: roomCode(), host_hash: token, creator_hash: ipHash, state: JSON.parse(JSON.stringify(initialState)) }).select("code, host_hash, guest_hash, state, version, status, expires_at").single();
+    const { data, error } = await supabaseAdmin.from("card_rooms").insert({ code: roomCode(), host_hash: token, creator_hash: ipHash, is_public: data.isPublic, state: JSON.parse(JSON.stringify(initialState)) }).select("code, host_hash, guest_hash, state, version, status, expires_at").single();
     if (data) return viewOf(data, "player");
     if (error?.code !== "23505") break;
   }
@@ -179,4 +179,20 @@ export const actInRoom = createServerFn({ method: "POST" }).inputValidator((inpu
   const { data: updated } = await supabaseAdmin.from("card_rooms").update({ state: JSON.parse(JSON.stringify(updatedState)), version: room.version + 1, status: data.action === "leave" ? "closed" : "playing" }).eq("code", room.code).eq("version", room.version).select("code, host_hash, guest_hash, state, version, status, expires_at").maybeSingle();
   if (!updated) throw new Error("The game changed. Please try your move again.");
   return viewOf(updated, seat);
+});
+
+
+export const listPublicRooms = createServerFn({ method: "GET" }).handler(async () => {
+  setResponseHeader("Cache-Control", "no-store");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin.from("card_rooms")
+    .select("code, created_at")
+    .eq("is_public", true)
+    .eq("status", "waiting")
+    .gt("expires_at", new Date().toISOString())
+    .is("guest_hash", null)
+    .order("created_at", { ascending: false })
+    .limit(50);
+  if (error) throw new Error("Public rooms are temporarily unavailable. Please try again.");
+  return (data ?? []).map((room) => ({ code: room.code, createdAt: room.created_at }));
 });
