@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { ArrowLeft, Lock, MapPin, Trophy, Coins, ZoomIn, ZoomOut, Shuffle } from "lucide-react";
 import { Button } from "./ui/button";
 import TwentyOne from "./TwentyOne";
@@ -53,12 +53,12 @@ export default function StoryMode({ onBack }: { onBack: () => void }) {
   const [trophies, setTrophies] = useState(() => loadNumber("story-trophies", 0));
   const [completed, setCompleted] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem("story-completed") || "[]"); } catch { return []; } });
   const [zoom, setZoom] = useState(1);
-  const city = cities[cityIndex];
+  const city = cities[cityIndex]!;
   const level = Math.floor(xp / 500) + 1;
   const difficulty = mission?.difficulty ?? "easy";
   const reward = rewards[difficulty];
   const missionKey = (m: Mission) => city.name + ":" + m.name;
-  const unlocked = (index: number) => index === 0 || completed.includes(cities[index - 1].name + ":" + cities[index - 1].missions[5].name);
+  const unlocked = (index: number) => index === 0 || completed.includes(cities[index - 1]!.name + ":" + cities[index - 1]!.missions[5]!.name);
   const save = (key: string, value: number) => { try { localStorage.setItem(key, String(value)); } catch {} };
   const begin = (m: Mission) => { setMission(m); setMatchDifficulty(m.difficulty === "easy" ? "easy" : m.difficulty === "medium" ? "medium" : "hard"); setBet(Math.max(rewards[m.difficulty].min, Math.min(chips, rewards[m.difficulty].min * 2))); setScreen("briefing"); };
   const startRandom = () => {
