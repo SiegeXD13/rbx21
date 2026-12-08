@@ -168,7 +168,7 @@ export default function GameMenu() {
           </section>
         </div>
       )}
-      <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col items-center px-6 pb-8 pt-6 sm:pt-8">
+      <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col items-center px-6 pb-8 pt-6 sm:pt-8">
         <div className="menu-fan mb-5 flex justify-center gap-2 sm:gap-3" aria-hidden="true">
           {[1, 5, 9, 3, 11, 7].map((n, i) => <div key={n} className={`menu-card flex items-center justify-center rounded-sm bg-card text-2xl font-bold sm:text-3xl ${i >= 2 ? "text-primary" : "text-card-foreground"}`}>{n}</div>)}
         </div>
@@ -242,7 +242,7 @@ export default function GameMenu() {
             <p className="text-center text-sm text-menu-muted">Choose whether your room should be public or private.</p>
             <Button variant="menuGold" className="w-full min-h-14" disabled={busy} onClick={() => { setIsPublicRoom(true); void enterRoom(true, true); }}>Public</Button>
             <Button variant="menu" className="w-full min-h-14" disabled={busy} onClick={() => { setIsPublicRoom(false); void enterRoom(true, false); }}>Private</Button>
-          ${""}          </>}
+          </>}
           {error && <p role="alert" className="text-center text-sm text-primary">{error}</p>}
           {screen !== "menu" && !room && <Button variant="ghost" className="mx-auto flex text-menu-muted" onClick={() => { setError(""); setScreen("menu"); }}><ArrowLeft />Back</Button>}
         </div>
