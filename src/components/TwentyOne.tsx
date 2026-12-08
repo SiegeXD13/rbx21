@@ -216,7 +216,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
 
   useEffect(() => {
     if (!room && !localTurnDeadline) return;
-    const id = window.setInterval(() => setTimerNow(Date.now()), 100);
+    const id = window.setInterval(() => setTimerNow(Date.now()), 500);
     return () => window.clearInterval(id);
   }, [room?.turnDeadline, localTurnDeadline, localTimeoutUntil]);
 
