@@ -99,7 +99,7 @@ export const readRoom = createServerFn({ method: "POST" }).inputValidator((input
   if (room.host_hash === token && Date.parse(room.expires_at) - Date.now() < 60_000 && room.status !== "closed") {
     const { data: renewed } = await supabaseAdmin.from("card_rooms")
       .update({ expires_at: new Date(Date.now() + 90_000).toISOString() })
-      .eq("code", room.code).eq("host_hash", token).eq("status", "waiting")
+      .eq("code", room.code).eq("host_hash", token).neq("status", "closed")
       .select("code, host_hash, guest_hash, state, version, status, expires_at, is_public").maybeSingle();
     if (renewed) room = renewed;
   }
@@ -159,7 +159,7 @@ export const actInRoom = createServerFn({ method: "POST" }).inputValidator((inpu
       timeoutEvent: { expiredSeat, at: expiredAt },
     };
     const { data: updated } = await supabaseAdmin.from("card_rooms").update({ state: JSON.parse(JSON.stringify(timedOutState)), version: room.version + 1 }).eq("code", room.code).eq("version", room.version).select("code, host_hash, guest_hash, state, version, status, expires_at, is_public").maybeSingle();
-    if (updated) return viewOf(updated, seat);
+    if (updated) return { ...viewOf(updated, seat), seatToken: data.seatToken };
     const { data: latest } = await supabaseAdmin.from("card_rooms").select("code, host_hash, guest_hash, state, version, status, expires_at, is_public").eq("code", room.code).maybeSingle();
     room = ensureActive(latest);
     return { ...viewOf(room, seat), seatToken: data.seatToken };
