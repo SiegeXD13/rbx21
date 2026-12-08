@@ -21,6 +21,8 @@ export type Database = {
           creator_hash: string
           expires_at: string
           guest_hash: string | null
+          guest_user_id: string | null
+          host_user_id: string | null
           host_hash: string
           id: string
           is_public: boolean
@@ -35,6 +37,8 @@ export type Database = {
           creator_hash: string
           expires_at?: string
           guest_hash?: string | null
+          guest_user_id?: string | null
+          host_user_id?: string | null
           host_hash: string
           id?: string
           is_public?: boolean
@@ -48,6 +52,8 @@ export type Database = {
           creator_hash?: string
           expires_at?: string
           guest_hash?: string | null
+          guest_user_id?: string | null
+          host_user_id?: string | null
           host_hash?: string
           id?: string
           is_public?: boolean
@@ -61,6 +67,12 @@ export type Database = {
         Row: { user_id: string; xp: number; trophies: number; chips: number; lives: number; completed: string[]; city_index: number; updated_at: string }
         Insert: { user_id: string; xp?: number; trophies?: number; chips?: number; lives?: number; completed?: string[]; city_index?: number; updated_at?: string }
         Update: { user_id?: string; xp?: number; trophies?: number; chips?: number; lives?: number; completed?: string[]; city_index?: number; updated_at?: string }
+        Relationships: []
+      }
+      multiplayer_match_rewards: {
+        Row: { id: string; room_code: string; game_version: number; winner_user_id: string; loser_user_id: string; trophies_awarded: number; created_at: string }
+        Insert: { id?: string; room_code: string; game_version: number; winner_user_id: string; loser_user_id: string; trophies_awarded?: number; created_at?: string }
+        Update: { id?: string; room_code?: string; game_version?: number; winner_user_id?: string; loser_user_id?: string; trophies_awarded?: number; created_at?: string }
         Relationships: []
       }
       feedback_reports: {
