@@ -83,10 +83,10 @@ export default function GameMenu() {
     return () => { stopped = true; clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
   }, [room?.code, room?.status, read]);
 
-  const enterRoom = async (hosting: boolean) => {
+  const enterRoom = async (hosting: boolean, publicRoom = isPublicRoom) => {
     setBusy(true); setError("");
     try {
-      const next = hosting ? await create({ data: { isPublic: isPublicRoom } }) : await join({ data: { code: code.trim().toUpperCase() } });
+      const next = hosting ? await create({ data: { isPublic: publicRoom } }) : await join({ data: { code: code.trim().toUpperCase() } });
       sessionStorage.setItem("21-room-code", next.code);
       sessionStorage.setItem("21-room-seat", next.seatToken);
       setRoom(next);
@@ -240,8 +240,8 @@ export default function GameMenu() {
           </> : screen === "create" ? <>
             <h2 className="menu-heading mb-4 text-center text-xl">Create Room</h2>
             <p className="text-center text-sm text-menu-muted">Choose whether your room should be public or private.</p>
-            <Button variant="menuGold" className="w-full min-h-14" disabled={busy} onClick={() => { setIsPublicRoom(true); void enterRoom(true); }}>Public</Button>
-            <Button variant="menu" className="w-full min-h-14" disabled={busy} onClick={() => { setIsPublicRoom(false); void enterRoom(false); }}>Private</Button>
+            <Button variant="menuGold" className="w-full min-h-14" disabled={busy} onClick={() => { setIsPublicRoom(true); void enterRoom(true, true); }}>Public</Button>
+            <Button variant="menu" className="w-full min-h-14" disabled={busy} onClick={() => { setIsPublicRoom(false); void enterRoom(true, false); }}>Private</Button>
           ${""}          </>}
           {error && <p role="alert" className="text-center text-sm text-primary">{error}</p>}
           {screen !== "menu" && !room && <Button variant="ghost" className="mx-auto flex text-menu-muted" onClick={() => { setError(""); setScreen("menu"); }}><ArrowLeft />Back</Button>}
