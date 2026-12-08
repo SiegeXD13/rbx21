@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { lowLifePulseDuration } from "../lib/low-life";
 import { totalStatus } from "../lib/total-status";
 import { Button } from "./ui/button";
@@ -176,14 +176,14 @@ function Hp({ hp, label }: { hp: number; label: string }) {
   );
 }
 
-export default function TwentyOne({ difficulty = "medium", room, busy = false, onAction, onMenu }: {
+export default function TwentyOne({ difficulty = "medium", room, busy = false, onAction, onMenu, onStoryResult }: {
   difficulty?: Difficulty;
   room?: RoomView;
   busy?: boolean;
   onAction?: (action: RoomAction, index?: number) => void;
   onMenu?: () => void;
 }) {
-  const [localState, setS] = useState<State | null>(null);
+  const [localState, setS] = useState<State | null>(null);\n  const storyResultSent = useRef(false);
   const s = room?.state ?? localState;
   const opponent = room ? "Opponent" : "Hoffman";
   useEffect(() => setS(newGame()), []);
@@ -276,14 +276,14 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
         ? (s.turn === "player" ? "TIMES UP!" : "OPPONENT DIDN'T MOVE...")
         : null;
 
-  const gameWon = s.player.hp > 0;
+  const gameWon = s.player.hp > 0;\n  useEffect(() => {\n    if (s.phase !== "gameOver" || !onStoryResult || storyResultSent.current) return;\n    storyResultSent.current = true;\n    onStoryResult(gameWon);\n  }, [s.phase, gameWon, onStoryResult]);
 
   return (
     <main className="vignette min-h-dvh bg-background font-display text-foreground">
       {s.phase === "gameOver" && (
         <GameOverScene
           won={gameWon}
-          onRestart={() => setS(newGame())}
+          onRestart={() => onStoryResult ? onMenu?.() : setS(newGame())}
           onRematch={() => onAction?.("rematch")}
           busy={busy}
           multiplayer={!!room}
