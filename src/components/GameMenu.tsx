@@ -173,10 +173,10 @@ export default function GameMenu() {
         <div className="menu-panel w-full max-w-md space-y-4">
           {room?.status === "waiting" ? <>
             <h2 className="menu-heading text-center text-xl">Your room code</h2>
-            <div className="flex items-center justify-center gap-3">
+            {!room.isPublic && <div className="flex items-center justify-center gap-3">
               <output aria-label="Room code" className="menu-room-code rounded-md px-5 py-2 text-3xl sm:text-4xl">{room.code}</output>
               <Button variant="ghost" size="icon" title={copied ? "Copied" : "Copy room code"} aria-label="Copy room code" onClick={() => { void navigator.clipboard.writeText(room.code).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }).catch(() => setError("Select the code to copy it.")); }}>{copied ? <Check /> : <Copy />}</Button>
-            </div>
+            </div>}
             <p role="status" className="flex items-center justify-center gap-2 text-sm text-menu-muted"><LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />Waiting for another player…</p>
             <Button variant="menu" className="w-full" onClick={() => { sessionStorage.removeItem("21-room-code"); setRoom(null); setError(""); setScreen("menu"); }}>Exit room</Button>
           </> : room?.status === "closed" ? <>
