@@ -23,7 +23,6 @@ export type Database = {
           guest_hash: string | null
           host_hash: string
           id: string
-          is_public: boolean
           state: NonNullable<Json>
           status: string
           version: number
@@ -37,7 +36,6 @@ export type Database = {
           guest_hash?: string | null
           host_hash: string
           id?: string
-          is_public?: boolean
           state: NonNullable<Json>
           status?: string
           version?: number
@@ -50,37 +48,9 @@ export type Database = {
           guest_hash?: string | null
           host_hash?: string
           id?: string
-          is_public?: boolean
           state?: NonNullable<Json>
           status?: string
           version?: number
-        }
-        Relationships: []
-      }
-      feedback_reports: {
-        Row: {
-          created_at: string
-          id: string
-          message: string
-          report_type: string
-          status: string
-          submitter_hash: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          message: string
-          report_type: string
-          status?: string
-          submitter_hash: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          message?: string
-          report_type?: string
-          status?: string
-          submitter_hash?: string
         }
         Relationships: []
       }
