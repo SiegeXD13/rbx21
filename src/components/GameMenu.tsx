@@ -178,7 +178,7 @@ export default function GameMenu() {
               <Button variant="ghost" size="icon" title={copied ? "Copied" : "Copy room code"} aria-label="Copy room code" onClick={() => { void navigator.clipboard.writeText(room.code).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }).catch(() => setError("Select the code to copy it.")); }}>{copied ? <Check /> : <Copy />}</Button>
             </div>}
             <p role="status" className="flex items-center justify-center gap-2 text-sm text-menu-muted"><LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />Waiting for another player…</p>
-            <Button variant="menu" className="w-full" onClick={() => { sessionStorage.removeItem("21-room-code"); setRoom(null); setError(""); setScreen("menu"); }}>Exit room</Button>
+            <Button variant="menu" className="w-full" disabled={busy} onClick={() => void sendMove("leave")}>Exit room</Button>
           </> : room?.status === "closed" ? <>
             <h2 className="menu-heading text-center text-xl">Room closed</h2>
             <p className="text-center text-menu-muted">The other player left the room.</p>
