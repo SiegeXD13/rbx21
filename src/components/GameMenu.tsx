@@ -13,7 +13,7 @@ import type { Difficulty } from "../lib/twentyone";
 import type { RoomAction, RoomView } from "../lib/room-game";
 
 export default function GameMenu() {
-  const [screen, setScreen] = useState<"menu" | "difficulty" | "multi" | "ai" | "story">("menu");
+  const [screen, setScreen] = useState<"menu" | "difficulty" | "multi" | "ai" | "story" | "cosmetics">("menu");
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
   const [room, setRoom] = useState<RoomView | null>(null);
   const [code, setCode] = useState("");
@@ -176,6 +176,10 @@ export default function GameMenu() {
               <Button variant="menuGold" className={"w-full " + (!isSignedIn ? "cursor-not-allowed opacity-45 grayscale" : "")} disabled={!isSignedIn} onClick={() => setScreen("story")}>{!isSignedIn && <LockKeyhole className="mr-2 size-4" />}Story Mode</Button>
               {!isSignedIn && <p className="text-center text-xs tracking-wide text-menu-muted">Story Mode is only available once you sign in.</p>}
             </div>
+            <Button variant="menu" className="w-full" onClick={() => setScreen("cosmetics")}>Cosmetics</Button>
+          </> : screen === "cosmetics" ? <>
+            <h2 className="menu-heading mb-5 text-center text-xl">Cosmetics</h2>
+            <p className="rounded-md border border-accent/30 bg-black/25 px-4 py-6 text-center text-sm tracking-wide text-menu-muted">The Cosmetics Tab Is Currently In Progress</p>
           </> : screen === "difficulty" ? <>
             <h2 className="menu-heading mb-5 text-center text-xl">Choose difficulty</h2>
             {(["easy", "medium", "hard"] as const).map((level) => <Button key={level} variant={level === "medium" ? "menuGold" : "menu"} className="w-full" onClick={() => { setDifficulty(level); setScreen("ai"); }}>{level}</Button>)}
