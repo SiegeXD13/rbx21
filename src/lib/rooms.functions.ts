@@ -117,7 +117,13 @@ export const createRoom = createServerFn({ method: "POST" }).inputValidator((inp
   }
   console.error("[Rooms] Room insert failed:", lastInsertError);
   const failureCode = lastInsertError?.code ? ` (${lastInsertError.code})` : "";
-  throw new Error(`Room creation failed${failureCode}. Please try again.`);
+  // PostgREST PGRST204 includes the missing column in its message. Surface
+  // only that identifier so the database mismatch can be fixed precisely.
+  const missingColumn = lastInsertError?.code === "PGRST204"
+    ? lastInsertError.message?.match(/Could not find the ['"]([^'"]+)['"] column/i)?.[1]
+    : null;
+  const diagnostic = missingColumn ? `: ${missingColumn}` : "";
+  throw new Error(`Room creation failed${failureCode}${diagnostic}. Please try again.`);
 });
 
 export const joinRoom = createServerFn({ method: "POST" }).inputValidator((input) => z.object({ code: codeSchema }).parse(input)).handler(async ({ data }) => {
