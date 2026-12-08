@@ -111,7 +111,7 @@ export const createRoom = createServerFn({ method: "POST" }).inputValidator((inp
     const initialState = { ...newGame(), turnDeadline: null, timeoutEvent: null } satisfies TimedState;
     const { data, error } = await supabaseAdmin.from("card_rooms").insert({ code: roomCode(), host_hash: token, creator_hash: ipHash, is_public: input.isPublic, host_user_id: playerId, expires_at: new Date(Date.now() + 90_000).toISOString(), state: JSON.parse(JSON.stringify(initialState)) }).select("code, host_hash, guest_hash, host_user_id, guest_user_id, state, version, status, expires_at, is_public").single();
     if (data) return { ...viewOf(data, "player"), seatToken };
-    if (error?.code !== "23505") break;
+    if (error?.code !== "23505") { console.error("[Rooms] Room creation failed:", error?.code, error?.message, error?.details, error?.hint); throw new Error(error?.message ? `Room creation failed: ${error.message}` : "Room creation failed. Check the Supabase server configuration."); }
   }
   throw new Error("Couldn't create a room. Please try again.");
 });
