@@ -155,7 +155,19 @@ export default function StoryMode({ onBack }: { onBack: () => void }) {
     setScreen("map");
     window.alert(won ? `You won! Your opponent matched your ${bet.toLocaleString()} chip bet. You collected ${payout.toLocaleString()} chips. XP and trophies awarded!` : `You lost the match and your ${bet.toLocaleString()} chip bet. Better luck next time.`);
   };
-  if (screen === "match") return <TwentyOne difficulty={matchDifficulty} onMenu={() => setScreen("map")} onStoryResult={finishMatch} />;
+  const forfeitStoryMatch = () => {
+    const remaining = Math.max(0, chips - bet);
+    if (remaining === 0) {
+      resetRun();
+      window.alert(`You left the match and lost your ${bet.toLocaleString()} credit bet. Your credits reached zero, so your Story Mode run has restarted with 500 credits.`);
+      return;
+    }
+    setChips(remaining);
+    save("story-chips", remaining);
+    setScreen("map");
+    window.alert(`You left the match and lost your ${bet.toLocaleString()} credit bet. ${remaining.toLocaleString()} credits remain.`);
+  };
+  if (screen === "match") return <TwentyOne difficulty={matchDifficulty} onMenu={() => setScreen("map")} onStoryResult={finishMatch} onStoryForfeit={forfeitStoryMatch} />;
   return <main className={"story-mode min-h-dvh bg-[#11130f] text-[#eadfc5] " + (screen === "map" ? "p-0" : "px-3 py-5 sm:px-6")}>
     <div className={screen === "map" ? "w-full" : "mx-auto max-w-6xl"}>
       <header className={"flex flex-wrap items-center justify-between gap-3 border-b border-[#8b7548]/50 " + (screen === "map" ? "mb-2 px-3 pb-2 pt-3" : "mb-5 pb-4")}>
