@@ -23,6 +23,7 @@ export type Database = {
           guest_hash: string | null
           host_hash: string
           id: string
+          is_public: boolean
           state: NonNullable<Json>
           status: string
           version: number
@@ -36,6 +37,7 @@ export type Database = {
           guest_hash?: string | null
           host_hash: string
           id?: string
+          is_public?: boolean
           state: NonNullable<Json>
           status?: string
           version?: number
@@ -48,6 +50,7 @@ export type Database = {
           guest_hash?: string | null
           host_hash?: string
           id?: string
+          is_public?: boolean
           state?: NonNullable<Json>
           status?: string
           version?: number
