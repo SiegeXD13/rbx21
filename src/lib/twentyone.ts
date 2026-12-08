@@ -33,7 +33,7 @@ export const TRUMPS: Record<TrumpId, { name: string; text: string }> = {
 const ALL_TRUMPS = Object.keys(TRUMPS) as TrumpId[];
 
 export type Side = "player" | "ai";
-export type Difficulty = "easy" | "medium" | "hard";
+export type Difficulty = "easy" | "medium" | "hard" | "nightmare";
 export type Hand = { cards: number[]; trumps: TrumpId[]; hp: number; bet: number };
 export type TrumpEvent = { side: Side; id: TrumpId; detail: string; seq: number };
 export type Phase = "turn" | "roundOver" | "gameOver";
@@ -307,7 +307,7 @@ export function aiStep(s: State, difficulty: Difficulty = "medium"): State {
     }
     return knowledge.deckCount && t < s.target - 5 ? hit(s) : stay(s);
   }
-  if (difficulty === "hard") {
+  if (difficulty === "hard" || difficulty === "nightmare") {
     const remove = find("remove");
     if (remove >= 0 && pVisible >= s.target - 8 && t <= s.target) return playTrump(s, remove);
     if (t > s.target) {
@@ -348,7 +348,7 @@ export function aiStep(s: State, difficulty: Difficulty = "medium"): State {
     ? knowledge.unknown.filter((c) => t + c <= s.target).length / knowledge.unknown.length
     : 0;
   const estimatedOpponent = pVisible + (knowledge.unknown.length ? knowledge.unknown.reduce((a, b) => a + b, 0) / knowledge.unknown.length : 0);
-  const threshold = difficulty === "hard" ? (t < estimatedOpponent ? 0.4 : 0.7) : 0.55;
+  const threshold = difficulty === "nightmare" ? (t < estimatedOpponent ? 0.2 : 0.55) : difficulty === "hard" ? (t < estimatedOpponent ? 0.4 : 0.7) : 0.55;
   if (knowledge.deckCount && t < s.target && (t <= s.target - 7 || safe > threshold)) return hit(s);
   return stay(s);
 }
