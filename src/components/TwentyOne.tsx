@@ -184,9 +184,6 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
   onMenu?: () => void;
 }) {
   const [localState, setS] = useState<State | null>(null);
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const [feedbackType, setFeedbackType] = useState<"Bug report" | "Recommendation">("Bug report");
-  const [feedbackText, setFeedbackText] = useState("");
   const s = room?.state ?? localState;
   const opponent = room ? "Opponent" : "Hoffman";
   useEffect(() => setS(newGame()), []);
@@ -297,67 +294,6 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
       {dangerPulse !== null && (
         <div aria-hidden="true" className="low-life-edges pointer-events-none fixed inset-0 z-[60]" style={{ ["--danger-pulse-duration" as string]: `${dangerPulse}s` }} />
       )}
-      {feedbackOpen && (
-        <div
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-          onClick={() => setFeedbackOpen(false)}
-          role="presentation"
-        >
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="feedback-title"
-            className="w-full max-w-lg rounded-xl border border-[#b99a5c] bg-[#171411] p-5 text-[#ead9b5] shadow-2xl"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <h2 id="feedback-title" className="text-xl tracking-wide text-[#e2bd78]" style={{ fontFamily: '"Rye", Georgia, serif' }}>
-                Bugs / Recommendations
-              </h2>
-              <button type="button" onClick={() => setFeedbackOpen(false)} className="rounded px-2 py-1 text-xl hover:bg-white/10" aria-label="Close feedback">×</button>
-            </div>
-            <p className="mb-4 text-sm text-[#d3c4a6]">Found a bug or have an idea to improve the game? Send it in here.</p>
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                const title = `[${feedbackType}] ${feedbackText.trim().replace(/\s+/g, " ").slice(0, 70)}`;
-                const body = `${feedbackText.trim()}\n\n---\nSent from 21 — A Deadly Card Game.`;
-                const url = `https://github.com/SiegeXD13/rbx21/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
-                window.open(url, "_blank", "noopener,noreferrer");
-              }}
-              className="flex flex-col gap-3"
-            >
-              <label className="text-xs uppercase tracking-widest text-[#c9ad78]" htmlFor="feedback-type">Type</label>
-              <select
-                id="feedback-type"
-                value={feedbackType}
-                onChange={(event) => setFeedbackType(event.target.value as "Bug report" | "Recommendation")}
-                className="rounded-md border border-[#8e7448] bg-[#29231b] px-3 py-2 text-sm text-[#f4e7ca] outline-none focus:ring-2 focus:ring-[#c9ad78]"
-              >
-                <option>Bug report</option>
-                <option>Recommendation</option>
-              </select>
-              <label className="text-xs uppercase tracking-widest text-[#c9ad78]" htmlFor="feedback-message">Your message</label>
-              <textarea
-                id="feedback-message"
-                value={feedbackText}
-                onChange={(event) => setFeedbackText(event.target.value)}
-                required
-                minLength={8}
-                maxLength={2000}
-                rows={5}
-                placeholder="Describe the bug or your idea..."
-                className="resize-y rounded-md border border-[#8e7448] bg-[#29231b] px-3 py-2 text-sm text-[#f4e7ca] outline-none placeholder:text-[#9d8d70] focus:ring-2 focus:ring-[#c9ad78]"
-              />
-              <p className="text-[11px] leading-relaxed text-[#b8a98d]">This opens a pre-filled GitHub post. Review it and press “Submit new issue” on GitHub to publish it. Don’t include personal information.</p>
-              <div className="mt-1 flex justify-end gap-2">
-                <Button type="button" variant="ghost" onClick={() => setFeedbackOpen(false)}>Cancel</Button>
-                <Button type="submit" disabled={feedbackText.trim().length < 8}>Continue to post</Button>
-              </div>
-            </form>
-          </section>
-        </div>
-      )}
       <div className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-4 px-4 py-5">
         {shown && (
           <div key={shown.seq} role="status" onClick={() => setShown(null)} className="trump-reveal fixed inset-0 z-50 flex items-center justify-center bg-background/70 p-6">
@@ -443,14 +379,9 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
             <h1 className="text-3xl tracking-wider text-primary">21</h1>
             <span className="text-xs text-muted-foreground">{room ? `Room ${room.code}` : difficulty}</span>
           </div>
-          <div className="flex items-end gap-3">
-            <Button variant="ghost" size="sm" className="btn h-auto whitespace-nowrap px-2 py-2 text-[10px] sm:px-3 sm:text-xs" onClick={() => setFeedbackOpen(true)}>
-              Bugs / Recommendations
-            </Button>
-            <div className="text-right text-xs text-muted-foreground">
+          <div className="text-right text-xs text-muted-foreground">
               Round {s.round} · Target <span className="text-2xl text-foreground">{s.target}</span>
             </div>
-          </div>
         </header>
 
         <section
