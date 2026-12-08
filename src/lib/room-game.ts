@@ -7,6 +7,7 @@ export type RoomTimeout = {
 };
 export type RoomView = {
   code: string;
+  isPublic: boolean;
   status: "waiting" | "playing" | "closed";
   version: number;
   state: State;
