@@ -63,9 +63,9 @@ const cities: City[] = baseCities.map((base) => ({
       difficulty: "hard" as const,
       mainQuest: true,
       x: 15 + index * 23,
-      y: 94,
+      y: 88,
     })),
-    { ...base.missions[5]!, difficulty: "elite" as const, x: 50, y: 98, boss: true },
+    { ...base.missions[5]!, difficulty: "elite" as const, x: 50, y: 97, boss: true },
   ],
 }));
 const rewards = { easy: { xp: 100, trophies: 10, min: 10 }, medium: { xp: 250, trophies: 25, min: 50 }, hard: { xp: 500, trophies: 50, min: 150 }, elite: { xp: 1000, trophies: 100, min: 300 } };
