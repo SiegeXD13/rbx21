@@ -5,14 +5,14 @@ import { Button } from "./ui/button";
 import { lovable } from "@/integrations/lovable-client";
 import FeedbackAdminPanel from "./FeedbackAdminPanel";
 import { submitFeedback } from "@/lib/feedback.functions";
-import TwentyOne from "./TwentyOne";
+import TwentyOne from "./TwentyOne";\nimport StoryMode from "./StoryMode";
 import AccountBar from "./AccountBar";
 import { actInRoom, createRoom, joinRoom, readRoom } from "../lib/rooms.functions";
 import type { Difficulty } from "../lib/twentyone";
 import type { RoomAction, RoomView } from "../lib/room-game";
 
 export default function GameMenu() {
-  const [screen, setScreen] = useState<"menu" | "difficulty" | "multi" | "ai">("menu");
+  const [screen, setScreen] = useState<"menu" | "difficulty" | "multi" | "ai" | "story">("menu");
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
   const [room, setRoom] = useState<RoomView | null>(null);
   const [code, setCode] = useState("");
@@ -83,7 +83,7 @@ export default function GameMenu() {
     finally { setBusy(false); }
   };
 
-  if (screen === "ai") return <TwentyOne difficulty={difficulty} onMenu={() => setScreen("menu")} />;
+  if (screen === "ai") return <TwentyOne difficulty={difficulty} onMenu={() => setScreen("menu")} />;\n  if (screen === "story") return <StoryMode onBack={() => setScreen("menu")} />;
   if (room?.status === "playing") return <>
     {error && <div role="alert" className="bg-background p-3 text-center font-display text-primary">{error}</div>}
     <TwentyOne room={room} busy={busy} onAction={(action, index) => void sendMove(action, index)} onMenu={() => { if (window.confirm("Leave this room and end the match?")) void sendMove("leave"); }} />
@@ -167,7 +167,7 @@ export default function GameMenu() {
           </> : screen === "menu" ? <>
             <Button variant="menuGold" className="w-full" onClick={() => { setError(""); setScreen("multi"); }}>Multiplayer</Button>
             <div className="h-px bg-accent/20" />
-            <Button variant="menu" className="w-full" onClick={() => setScreen("difficulty")}>AI</Button>
+            <Button variant="menu" className="w-full" onClick={() => setScreen("difficulty")}>AI</Button>\n            <Button variant="menuGold" className="w-full" onClick={() => setScreen("story")}>Story Mode</Button>
           </> : screen === "difficulty" ? <>
             <h2 className="menu-heading mb-5 text-center text-xl">Choose difficulty</h2>
             {(["easy", "medium", "hard"] as const).map((level) => <Button key={level} variant={level === "medium" ? "menuGold" : "menu"} className="w-full" onClick={() => { setDifficulty(level); setScreen("ai"); }}>{level}</Button>)}
