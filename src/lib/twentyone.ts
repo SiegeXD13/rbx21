@@ -348,7 +348,7 @@ export function aiStep(s: State, difficulty: Difficulty = "medium"): State {
     ? knowledge.unknown.filter((c) => t + c <= s.target).length / knowledge.unknown.length
     : 0;
   const estimatedOpponent = pVisible + (knowledge.unknown.length ? knowledge.unknown.reduce((a, b) => a + b, 0) / knowledge.unknown.length : 0);
-  const threshold = difficulty === "nightmare" ? (t < estimatedOpponent ? 0.2 : 0.55) : difficulty === "hard" ? (t < estimatedOpponent ? 0.4 : 0.7) : 0.55;
+  const threshold = difficulty === "nightmare" ? (t < estimatedOpponent ? 0.2 : 0.88) : difficulty === "hard" ? (t < estimatedOpponent ? 0.4 : 0.7) : 0.55;
   if (knowledge.deckCount && t < s.target && (t <= s.target - 7 || safe > threshold)) return hit(s);
   return stay(s);
 }
