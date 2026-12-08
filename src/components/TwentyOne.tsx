@@ -543,8 +543,8 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
                   {s.player.cards.map((c, i) => (
                     <div
                       key={`${s.round}-${i}-${c}`}
-                      className="relative shrink-0"
-                      style={{ marginTop: i >= 5 ? -48 : 0, zIndex: i >= 5 ? 10 + i : 1 + i }}
+                      className={`relative shrink-0 ${i >= 5 ? "-mt-12 sm:-mt-14" : ""}`}
+                      style={{ zIndex: i >= 5 ? 10 + i : 1 + i }}
                     >
                       <Card value={c} from="up" />
                     </div>
