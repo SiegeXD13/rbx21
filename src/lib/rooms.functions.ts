@@ -113,7 +113,8 @@ export const createRoom = createServerFn({ method: "POST" }).inputValidator((inp
     if (data) return { ...viewOf(data, "player"), seatToken };
     if (error?.code !== "23505") break;
   }
-  throw new Error("Couldn't create a room. Please try again.");
+  console.error("[Rooms] Room insert failed after retries.");
+  throw new Error("Room creation failed. Please check the server logs for the Supabase database error.");
 });
 
 export const joinRoom = createServerFn({ method: "POST" }).inputValidator((input) => z.object({ code: codeSchema }).parse(input)).handler(async ({ data }) => {
