@@ -57,6 +57,12 @@ export type Database = {
         }
         Relationships: []
       }
+      player_progress: {
+        Row: { user_id: string; xp: number; trophies: number; chips: number; lives: number; completed: string[]; city_index: number; updated_at: string }
+        Insert: { user_id: string; xp?: number; trophies?: number; chips?: number; lives?: number; completed?: string[]; city_index?: number; updated_at?: string }
+        Update: { user_id?: string; xp?: number; trophies?: number; chips?: number; lives?: number; completed?: string[]; city_index?: number; updated_at?: string }
+        Relationships: []
+      }
       feedback_reports: {
         Row: {
           created_at: string
