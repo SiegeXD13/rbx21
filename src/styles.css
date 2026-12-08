@@ -1001,6 +1001,7 @@
   letter-spacing: .095em;
 }
 .game-menu .menu-logo-wordmark {
+  display: inline-block;
   position: relative;
   isolation: isolate;
   overflow: hidden;
