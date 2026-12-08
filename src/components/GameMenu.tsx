@@ -111,7 +111,7 @@ export default function GameMenu() {
   };
 
   if (screen === "ai") return <TwentyOne difficulty={difficulty} onMenu={() => setScreen("menu")} />;
-  if (screen === "story") return <StoryMode onBack={() => setScreen("menu")} />;
+  if (screen === "story") return <StoryMode onBack={() => setScreen("menu")} isSignedIn={isSignedIn} />;
   if (room?.status === "playing") return <>
     {error && <div role="alert" className="bg-background p-3 text-center font-display text-primary">{error}</div>}
     <TwentyOne room={room} busy={busy} onAction={(action, index) => void sendMove(action, index)} onMenu={() => { if (window.confirm("Leave this room and end the match?")) void sendMove("leave"); }} />
