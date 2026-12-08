@@ -174,7 +174,7 @@ export default function GameMenu() {
         </div>
         <div className="menu-logo" aria-label="Twenty One">
           <span className="menu-logo-spade" aria-hidden="true">♠</span>
-          <span className="menu-logo-wordmark">TWENTY ONE</span>
+          <span className="menu-logo-wordmark"><span className="menu-logo-wordmark-text">TWENTY ONE</span><span className="menu-logo-shine" aria-hidden="true" /></span>
         </div>
         <p className="-mt-2 text-sm uppercase tracking-[0.4em] text-menu-muted sm:text-lg">A Deadly Card Game</p>
         <div className="menu-divider my-7 flex w-full items-center gap-5 text-accent" aria-hidden="true"><span className="h-px flex-1 bg-accent/25" />✦<span className="h-px flex-1 bg-accent/25" /></div>
