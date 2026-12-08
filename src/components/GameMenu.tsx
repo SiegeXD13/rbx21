@@ -212,7 +212,7 @@ export default function GameMenu() {
                 <Button type="button" variant={!isPublicRoom ? "menuGold" : "menu"} className="w-full" onClick={() => setIsPublicRoom(false)}>Private</Button>
               </div>
               <p className="text-center text-xs text-menu-muted">{isPublicRoom ? "Anyone online can see and join your waiting room." : "Only players with your generated room code can join."}</p>
-              <Button variant="menuGold" className="w-full" disabled={busy} onClick={() => void enterRoom(true)}>{busy ? "Connecting…" : "Create room"}</Button>
+              <button type="button" className="inline-flex min-h-16 w-full cursor-pointer items-center justify-center rounded-md border border-accent bg-menu-surface px-6 py-4 text-xl uppercase text-total-gold transition-colors hover:bg-accent/15 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50" disabled={busy} onClick={() => void enterRoom(true)}>{busy ? "Connecting…" : "Create room"}</button>
             </section>
             {multiTab === "public" ? <section className="space-y-2">
               <h3 className="menu-heading text-center">Open public rooms</h3>
