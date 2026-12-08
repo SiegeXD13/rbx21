@@ -119,7 +119,7 @@ export default function StoryMode({ onBack, isSignedIn }: { onBack: () => void; 
         localStorage.setItem("story-completed", JSON.stringify(progress.completed));
       } catch {}
       setProgressLoaded(true);
-    }).catch(() => { if (!cancelled) setProgressLoaded(true); });
+    }).catch((error) => { if (!cancelled) console.error("Could not load saved player progress:", error); });
     return () => { cancelled = true; };
   }, [isSignedIn, loadProgress]);
   useEffect(() => {
@@ -194,7 +194,7 @@ export default function StoryMode({ onBack, isSignedIn }: { onBack: () => void; 
       setXp(nextXp); setTrophies(nextTrophies); save("story-xp", nextXp); save("story-trophies", nextTrophies);
     }
     setScreen("map");
-    window.alert(won ? `You won! Your opponent matched your ${bet.toLocaleString()} chip bet. You collected ${payout.toLocaleString()} chips. XP and trophies awarded!` : `You lost the match and your ${bet.toLocaleString()} chip bet. Better luck next time.`);
+    window.alert(won ? `You won! Your opponent matched your ${bet.toLocaleString()} chip bet. You collected ${payout.toLocaleString()} chips.${isSignedIn ? " XP and trophies awarded!" : " Sign in to earn XP and trophies."}` : `You lost the match and your ${bet.toLocaleString()} chip bet. Better luck next time.`);
   };
   const forfeitStoryMatch = () => {
     const remaining = Math.max(0, chips - bet);
