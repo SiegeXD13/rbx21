@@ -159,11 +159,12 @@ export default function StoryMode({ onBack }: { onBack: () => void }) {
   };
   const forfeitStoryMatch = () => {
     const remaining = Math.max(0, chips - bet);
-    if (remaining === 0) {
-      resetRun();
-      window.alert(`You left the match and lost your ${bet.toLocaleString()} credit bet. Your credits reached zero, so your Story Mode run has restarted with 500 credits.`);
-      return;
-    }
+    const kind = missionStatKey(mission);
+    setRunStats((stats) => ({ ...stats,
+      ...(kind === "boss" ? { bossLost: stats.bossLost + 1 } :
+        kind === "casino" ? { casinoLost: stats.casinoLost + 1 } : { miniLost: stats.miniLost + 1 })
+    }));
+    if (remaining === 0) { endRun("credits"); return; }
     setChips(remaining);
     save("story-chips", remaining);
     setScreen("map");
