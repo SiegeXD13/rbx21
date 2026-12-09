@@ -26,7 +26,7 @@ export const TRUMPS: Record<TrumpId, { name: string; text: string }> = {
   go17: { name: "Go for 17", text: "The target becomes 17 this round." },
   go24: { name: "Go for 24", text: "The target becomes 24 this round." },
   go27: { name: "Go for 27", text: "The target becomes 27 this round." },
-  allin: { name: "All In", text: "Increase both players' bets by 3. Each player can use All In only once per game." },
+  allin: { name: "All In", text: "Increase both players' bets by 4. Each player can use All In only once per game." },
 };
 
 
@@ -206,7 +206,7 @@ export function playTrump(prev: State, index: number): State {
     me.bet += 3;
     opp.bet += 3;
     s.allInUsed[side] = true;
-    detail = `${sub} played All In! Both players' bets increased by 3. Your bet is ${s.player.bet} and Hoffman's bet is ${s.ai.bet}. This player has used their All In for the game.`;
+    detail = `${sub} played All In! Both players' bets increased by 4. Your bet is ${s.player.bet} and Hoffman's bet is ${s.ai.bet}. This player has used their All In for the game.`;
   } else if (id === "shield") {
     me.bet = Math.max(0, me.bet - 1); detail = `${me_[0]?.toUpperCase()}${me_.slice(1)} bet went down to ${me.bet}.`;
   } else if (id === "insurance") {
