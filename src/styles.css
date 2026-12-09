@@ -1084,13 +1084,12 @@
     repeating-linear-gradient(135deg, rgba(255, 40, 55, .07) 0 2px, transparent 2px 8px),
     radial-gradient(ellipse at 50% 0%, rgba(190, 12, 35, .42), transparent 72%),
     linear-gradient(180deg, #390711 0%, #170307 55%, #080203 100%) !important;
-  text-shadow: 0 2px 0 #45000b, 0 0 8px rgba(255, 25, 45, .8);
+  text-shadow: 0 2px 0 #45000b;
   box-shadow:
-    inset 0 0 0 3px rgba(255, 80, 80, .1),
-    inset 0 -12px 24px rgba(120, 0, 15, .38),
-    0 0 8px rgba(190, 0, 28, .55),
+    inset 0 0 0 3px rgba(255, 80, 80, .06),
+    inset 0 -12px 24px rgba(120, 0, 15, .28),
     0 5px 16px rgba(0, 0, 0, .65);
-  animation: extreme-warning-pulse 2.2s ease-in-out infinite;
+  animation: none;
 }
 .game-menu .menu-panel button.extreme-difficulty-button::before {
   content: "";
@@ -1107,11 +1106,10 @@
     repeating-linear-gradient(135deg, rgba(255, 50, 65, .11) 0 2px, transparent 2px 8px),
     radial-gradient(ellipse at 50% 0%, rgba(235, 10, 40, .55), transparent 72%),
     linear-gradient(180deg, #570b1a 0%, #21040b 60%, #0b0204 100%) !important;
-  box-shadow: inset 0 0 0 3px rgba(255, 100, 100, .15), 0 0 24px rgba(235, 10, 40, .7), 0 5px 18px rgba(0,0,0,.7);
+  box-shadow: inset 0 0 0 3px rgba(255, 100, 100, .1), 0 5px 18px rgba(0,0,0,.7);
 }
 @keyframes extreme-warning-pulse {
-  0%, 100% { box-shadow: inset 0 0 0 3px rgba(255,80,80,.08), inset 0 -12px 24px rgba(120,0,15,.35), 0 0 7px rgba(190,0,28,.42), 0 5px 16px rgba(0,0,0,.65); }
-  50% { box-shadow: inset 0 0 0 3px rgba(255,100,100,.18), inset 0 -12px 24px rgba(160,0,20,.48), 0 0 17px rgba(255,0,35,.78), 0 5px 18px rgba(0,0,0,.7); }
+  0%, 100%, 50% { box-shadow: inset 0 0 0 3px rgba(255,80,80,.06), inset 0 -12px 24px rgba(120,0,15,.28), 0 5px 16px rgba(0,0,0,.65); }
 }
 @media (prefers-reduced-motion: reduce) {
   .game-menu .menu-panel button.extreme-difficulty-button { animation: none; }
@@ -1120,6 +1118,7 @@
 
 /* DEATH WISH: a scorched, sealed warning plate — deliberately unlike EXTREME. */
 .game-menu .menu-panel button.deathwish-difficulty-button {
+  clip-path: polygon(0 9%, 3% 9%, 2% 1%, 11% 4%, 17% 0, 24% 4%, 32% 1%, 39% 5%, 48% 1%, 56% 4%, 65% 0, 73% 4%, 82% 1%, 90% 5%, 98% 0, 97% 10%, 100% 17%, 97% 26%, 100% 35%, 97% 45%, 100% 54%, 97% 64%, 100% 74%, 96% 83%, 99% 92%, 90% 94%, 84% 100%, 75% 96%, 66% 100%, 56% 96%, 47% 100%, 38% 96%, 28% 100%, 19% 96%, 10% 100%, 4% 94%, 0 90%, 3% 80%, 0 70%, 3% 60%, 0 50%, 3% 40%, 0 30%, 3% 20%);
   position: relative;
   isolation: isolate;
   overflow: hidden;
