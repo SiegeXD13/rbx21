@@ -46,6 +46,8 @@ export type State = {
   target: number;
   turn: Side;
   passes: number;
+  /** Whether the current player has already used a trump card during this turn. */
+  trumpUsedThisTurn?: boolean;
   phase: Phase;
   round: number;
   log: string[];
@@ -85,7 +87,7 @@ export function newGame(): State {
   return startRound({
     deck: [], player: { cards: [], trumps: [], hp: START_HP, bet: 1 },
     ai: { cards: [], trumps: [], hp: START_HP, bet: 1 },
-    target: 21, turn: "player", passes: 0, phase: "turn", round: 0, log: [], result: "", lastTrump: null, lastTrumpUndo: null, allInUsed: { player: false, ai: false },
+    target: 21, turn: "player", passes: 0, trumpUsedThisTurn: false, phase: "turn", round: 0, log: [], result: "", lastTrump: null, lastTrumpUndo: null, allInUsed: { player: false, ai: false },
   });
 }
 
@@ -94,7 +96,7 @@ export function startRound(prev: State): State {
   s.deck = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
   s.player.cards = []; s.ai.cards = [];
   s.player.bet = 1 + Math.floor(s.round / 3); s.ai.bet = s.player.bet;
-  s.target = 21; s.passes = 0; s.phase = "turn"; s.result = "";
+  s.target = 21; s.passes = 0; s.trumpUsedThisTurn = false; s.phase = "turn"; s.result = "";
   s.round += 1;
   s.lastTrump = null;
   s.lastTrumpUndo = null;
@@ -114,6 +116,7 @@ export function hit(prev: State): State {
   if (Math.random() < 0.35) giveTrump(s, side);
   s.log.unshift(`${who(side)} drew a card.`);
   s.passes = 0;
+  s.trumpUsedThisTurn = false;
   s.turn = other(side);
   return s;
 }
@@ -122,6 +125,7 @@ export function stay(prev: State): State {
   const s = structuredClone(prev);
   s.log.unshift(`${who(s.turn)} stayed.`);
   s.passes += 1;
+  s.trumpUsedThisTurn = false;
   s.turn = other(s.turn);
   return s.passes >= 2 ? resolve(s) : s;
 }
@@ -131,6 +135,7 @@ export function playTrump(prev: State, index: number): State {
   const side = s.turn;
   const me = s[side];
   const opp = s[other(side)];
+  if (s.trumpUsedThisTurn) return s;
   const id = me.trumps[index];
   if (!id) return s;
   s.allInUsed ??= { player: false, ai: false };
@@ -249,6 +254,10 @@ export function playTrump(prev: State, index: number): State {
   }
   if (id !== "handover") s.lastTrumpUndo = { side, before: undoBefore, after: { deck: [...s.deck], playerCards: [...s.player.cards], aiCards: [...s.ai.cards], playerBet: s.player.bet, aiBet: s.ai.bet, target: s.target } };
   s.lastTrump = { side, id, detail, seq: (prev.lastTrump?.seq ?? 0) + 1 };
+  // A trump changes the round state, so any earlier stand no longer counts.
+  // The opponent must get a fresh chance to respond before the round can end.
+  s.passes = 0;
+  s.trumpUsedThisTurn = true;
   s.log.unshift(`${who(side)} played ${TRUMPS[id].name}.`);
   return s;
 }
@@ -297,7 +306,7 @@ export function aiStep(s: State, difficulty: Difficulty = "medium"): State {
   const me = s.ai;
   const t = total(me);
   if (me.cards.length >= MAX_HAND_CARDS) return stay(s);
-  const find = (id: TrumpId) => me.trumps.indexOf(id);
+  const find = (id: TrumpId) => s.trumpUsedThisTurn ? -1 : me.trumps.indexOf(id);
   const knowledge = aiKnowledge(s);
   const pVisible = knowledge.playerVisible;
   if (difficulty === "easy") {
