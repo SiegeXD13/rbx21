@@ -70,6 +70,22 @@ export default function GameMenu() {
   }, [screen, room?.code, listPublic]);
 
   useEffect(() => {
+    if (!room || room.status !== "waiting" || !room.isPublic) return;
+    let stopped = false;
+    const refreshPublicRoomNumber = async () => {
+      try {
+        const items = await listPublic();
+        if (!stopped) setPublicRooms(items);
+      } catch {
+        // Keep the last known room list if a refresh briefly fails.
+      }
+    };
+    void refreshPublicRoomNumber();
+    const timer = setInterval(() => void refreshPublicRoomNumber(), 2000);
+    return () => { stopped = true; clearInterval(timer); };
+  }, [room?.code, room?.status, room?.isPublic, listPublic]);
+
+  useEffect(() => {
     if (!room || room.status === "closed") return;
     let stopped = false;
     let running = false;
