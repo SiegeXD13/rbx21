@@ -330,7 +330,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
                   <button
                     key={`fan-${id}-${i}`}
                     type="button"
-                    disabled={!myTurn}
+                    disabled={!myTurn || !!s.trumpUsedThisTurn}
                     onClick={(event) => {
                       event.stopPropagation();
                       setSelectedTrump(i);
@@ -361,7 +361,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
           >
             <button
               type="button"
-              disabled={!myTurn}
+              disabled={!myTurn || !!s.trumpUsedThisTurn}
               onClick={(event) => {
                 event.stopPropagation();
                 const index = selectedTrump;
