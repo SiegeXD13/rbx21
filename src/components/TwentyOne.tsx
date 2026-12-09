@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { lowLifePulseDuration } from "../lib/low-life";
 import { totalStatus } from "../lib/total-status";
 import { Button } from "./ui/button";
@@ -7,9 +7,9 @@ import {
   aiStep, hit, newGame, playTrump, startRound, stay, total, TRUMPS, START_HP, MAX_HAND_CARDS, type Difficulty, type State, type TrumpEvent, type TrumpId,
 } from "../lib/twentyone";
 
-function GameOverScene({ won, onRestart, onRematch, busy, multiplayer, rematchRequested, opponentRequested }: {
+function GameOverScene({ won, onRestart, onRematch, busy, multiplayer, storyMode, rematchRequested, opponentRequested }: {
   won: boolean; onRestart: () => void; onRematch?: () => void; busy: boolean;
-  multiplayer: boolean; rematchRequested: boolean; opponentRequested: boolean;
+  multiplayer: boolean; storyMode: boolean; rematchRequested: boolean; opponentRequested: boolean;
 }) {
   return (
     <div className="ending-cinematic" role="dialog" aria-modal="true" aria-label={won ? "You won" : "You lose"}>
@@ -25,7 +25,7 @@ function GameOverScene({ won, onRestart, onRematch, busy, multiplayer, rematchRe
             {opponentRequested && !rematchRequested && <div className="ending-rematch-note">Your opponent wants a rematch</div>}
             {rematchRequested && <div className="ending-rematch-note">The game restarts when both players agree.</div>}
           </div>
-        ) : <Button variant="ghost" className="btn mt-8 h-auto" disabled={busy} onClick={onRestart}>New game</Button>}
+        ) : <Button variant="ghost" className="btn mt-8 h-auto" disabled={busy} onClick={onRestart}>{storyMode ? "Continue" : "New game"}</Button>}
       </div>
     </div>
   );
@@ -186,7 +186,6 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
   onStoryForfeit?: () => void;
 }) {
   const [localState, setS] = useState<State | null>(null);
-  const storyResultSent = useRef(false);
   const s = room?.state ?? localState;
   const opponent = room ? "Opponent" : "Hoffman";
   useEffect(() => {
@@ -264,12 +263,6 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
   }, [s, room, difficulty]);
 
   const gameWon = s ? s.player.hp > 0 : false;
-  useEffect(() => {
-    if (!s || s.phase !== "gameOver" || !onStoryResult || storyResultSent.current) return;
-    storyResultSent.current = true;
-    onStoryResult(gameWon);
-  }, [s?.phase, gameWon, onStoryResult]);
-
   if (!s) return <div className="min-h-dvh bg-background" />;
   const reveal = s.phase !== "turn";
   const myTurn = s.phase === "turn" && s.turn === "player" && !busy;
@@ -296,10 +289,11 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
       {s.phase === "gameOver" && (
         <GameOverScene
           won={gameWon}
-          onRestart={() => onStoryResult ? onMenu?.() : setS(newGame(difficulty))}
+          onRestart={() => onStoryResult ? onStoryResult(gameWon) : setS(newGame(difficulty))}
           onRematch={() => onAction?.("rematch")}
           busy={busy}
           multiplayer={!!room}
+          storyMode={!!onStoryResult}
           rematchRequested={!!room?.rematchRequestedByMe}
           opponentRequested={!!room?.rematchRequestedByOpponent}
         />
