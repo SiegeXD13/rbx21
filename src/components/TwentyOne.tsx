@@ -360,7 +360,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
           >
             <button
               type="button"
-              disabled={!myTurn || !!s.trumpUsedThisTurn}
+              disabled={!myTurn}
               onClick={(event) => {
                 event.stopPropagation();
                 const index = selectedTrump;
