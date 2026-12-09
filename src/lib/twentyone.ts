@@ -78,7 +78,7 @@ function drawRandom(s: State, side: Side) {
 
 function giveTrump(s: State, side: Side) {
   const h = s[side];
-  if (h.trumps.length >= (s.trumpHandLimit ?? 6)) return;
+  if (side === "player" && h.trumps.length >= (s.trumpHandLimit ?? 6)) return;
   const used = s.allInUsed?.[side] ?? false;
   const pool = used ? ALL_TRUMPS.filter((id) => id !== "allin") : ALL_TRUMPS;
   h.trumps.push(pool[Math.floor(Math.random() * pool.length)] ?? "perfect");
