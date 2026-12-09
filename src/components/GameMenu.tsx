@@ -259,7 +259,7 @@ export default function GameMenu() {
                                   setRoom(next);
                   }).catch((e) => setError(e instanceof Error ? e.message : "Couldn't join this room.")).finally(() => setBusy(false));
                 }} className={`flex w-full min-w-0 items-center justify-between gap-3 rounded-md border px-3 py-3 text-left transition hover:border-accent hover:bg-accent/10 disabled:opacity-50 ${selectedPublicCode === item.code ? "border-total-gold bg-accent/15" : "border-accent/30 bg-black/25"}`}>
-                  <span className="min-w-0 flex-1 break-words"><span className="block break-words font-semibold text-[#ead9b5]">Public Game {index + 1}</span><span className="block break-words text-xs leading-snug text-menu-muted">{selectedPublicCode === item.code ? "Selected — tap again to join" : "Waiting for a player"}</span></span>
+                  <span className="min-w-0 flex-1"><span className="block whitespace-nowrap font-semibold text-[#ead9b5]">Game {index + 1}</span><span className="block text-xs leading-snug text-menu-muted">{selectedPublicCode === item.code ? "Selected — tap again to join" : "Waiting for a player"}</span></span>
                   <span className="shrink-0 rounded border border-accent/30 px-3 py-1 font-mono text-lg text-[#e8c77f]">{index + 1}</span>
                 </button>)}
               </section>
