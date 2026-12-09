@@ -33,7 +33,7 @@ export const TRUMPS: Record<TrumpId, { name: string; text: string }> = {
 const ALL_TRUMPS = Object.keys(TRUMPS) as TrumpId[];
 
 export type Side = "player" | "ai";
-export type Difficulty = "easy" | "medium" | "hard" | "nightmare";
+export type Difficulty = "easy" | "medium" | "hard" | "nightmare" | "extreme";
 export type Hand = { cards: number[]; trumps: TrumpId[]; hp: number; bet: number };
 export type TrumpEvent = { side: Side; id: TrumpId; detail: string; seq: number };
 export type Phase = "turn" | "roundOver" | "gameOver";
@@ -307,7 +307,7 @@ export function aiStep(s: State, difficulty: Difficulty = "medium"): State {
     }
     return knowledge.deckCount && t < s.target - 5 ? hit(s) : stay(s);
   }
-  if (difficulty === "hard" || difficulty === "nightmare") {
+  if (difficulty === "hard" || difficulty === "nightmare" || difficulty === "extreme") {
     const remove = find("remove");
     if (remove >= 0 && pVisible >= s.target - 8 && t <= s.target) return playTrump(s, remove);
     if (t > s.target) {
@@ -317,6 +317,25 @@ export function aiStep(s: State, difficulty: Difficulty = "medium"): State {
       if (exchange >= 0 && last !== undefined && theirs !== undefined && s.player.cards.length > 1 && t - last + theirs <= s.target) return playTrump(s, exchange);
       const refresh = find("refresh");
       if (refresh >= 0 && !me.trumps.some((id) => id === "return" || id === "go24" || id === "go27")) return playTrump(s, refresh);
+    }
+  }
+  if (difficulty === "extreme") {
+    // EXTREME uses stronger tactical trump cards before taking ordinary turns.
+    if (t <= s.target && me.cards.length < MAX_HAND_CARDS) {
+      const best = find("perfectplus");
+      if (best >= 0 && s.target - t >= 1 && knowledge.deckCount) return playTrump(s, best);
+      for (const n of [7, 6, 5, 4, 3, 2]) {
+        const i = find(("draw" + n) as TrumpId);
+        if (i >= 0 && knowledge.unknown.includes(n) && t + n <= s.target) return playTrump(s, i);
+      }
+    }
+    if (t <= s.target && t >= s.target - 3) {
+      const pressure = find("twoup") >= 0 ? find("twoup") : find("oneup");
+      if (pressure >= 0) return playTrump(s, pressure);
+    }
+    if (me.bet > 1 && me.hp <= s.player.hp) {
+      const shield = find("shield");
+      if (shield >= 0) return playTrump(s, shield);
     }
   }
   if (t > s.target) {
@@ -348,7 +367,10 @@ export function aiStep(s: State, difficulty: Difficulty = "medium"): State {
     ? knowledge.unknown.filter((c) => t + c <= s.target).length / knowledge.unknown.length
     : 0;
   const estimatedOpponent = pVisible + (knowledge.unknown.length ? knowledge.unknown.reduce((a, b) => a + b, 0) / knowledge.unknown.length : 0);
-  const threshold = difficulty === "nightmare" ? (t < estimatedOpponent ? 0.2 : 0.88) : difficulty === "hard" ? (t < estimatedOpponent ? 0.4 : 0.7) : 0.55;
+  const threshold = difficulty === "extreme"
+    ? (t < estimatedOpponent ? 0.08 : 0.97)
+    : difficulty === "nightmare" ? (t < estimatedOpponent ? 0.2 : 0.88)
+    : difficulty === "hard" ? (t < estimatedOpponent ? 0.4 : 0.7) : 0.55;
   if (knowledge.deckCount && t < s.target && (t <= s.target - 7 || safe > threshold)) return hit(s);
   return stay(s);
 }
