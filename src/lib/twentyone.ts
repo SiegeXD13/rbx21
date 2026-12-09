@@ -86,7 +86,7 @@ function giveTrump(s: State, side: Side) {
 
 export function newGame(difficulty: Difficulty = "medium"): State {
   const state = startRound({
-    deck: [], player: { cards: [], trumps: [], hp: difficulty === "deathwish" ? 5 : START_HP, bet: 1 },
+    deck: [], player: { cards: [], trumps: [], hp: difficulty === "deathwish" ? 3 : START_HP, bet: 1 },
     ai: { cards: [], trumps: [], hp: difficulty === "deathwish" ? 15 : START_HP, bet: 1 },
     target: 21, turn: "player", passes: 0, trumpUsedThisTurn: false, phase: "turn", round: 0, log: [], result: "", lastTrump: null, lastTrumpUndo: null, allInUsed: { player: false, ai: false }, trumpHandLimit: difficulty === "deathwish" ? 2 : 6,
   });
