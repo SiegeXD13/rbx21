@@ -164,13 +164,13 @@ function Heart({ on, i, low, pulseDuration }: { on: boolean; i: number; low: boo
   );
 }
 
-function Hp({ hp, label, pulseDuration = null }: { hp: number; label: string; pulseDuration?: number | null }) {
+function Hp({ hp, label, maxLives = START_HP, pulseDuration = null }: { hp: number; label: string; maxLives?: number; pulseDuration?: number | null }) {
   const low = hp > 0 && hp <= 4;
   return (
     <div className="flex items-center gap-2 text-xs">
       <span className="w-16 uppercase tracking-widest text-muted-foreground">{label}</span>
       <div className="flex flex-wrap gap-0.5" role="img" aria-label={`${label}: ${hp} lives left`}>
-        {Array.from({ length: Math.max(START_HP, hp) }, (_, i) => <Heart key={i} i={i} on={i < hp} low={low} pulseDuration={pulseDuration} />)}
+        {Array.from({ length: Math.max(maxLives, hp) }, (_, i) => <Heart key={i} i={i} on={i < hp} low={low} pulseDuration={pulseDuration} />)}
       </div>
     </div>
   );
@@ -444,7 +444,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
             </div>
           )}
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <Hp hp={s.ai.hp} label={opponent} />
+            <Hp hp={s.ai.hp} label={opponent} maxLives={difficulty === "deathwish" ? 15 : difficulty === "extreme" ? 13 : START_HP} />
             <span className="text-xs text-muted-foreground">
               Bet {s.ai.bet} · Trumps {room?.opponentTrumps ?? s.ai.trumps.length} · {reveal ? total(s.ai) : `? + ${aiVisible}`}
             </span>
@@ -504,7 +504,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
             <BigTotal value={String(total(s.player))} score={total(s.player)} target={s.target} label={`You / ${s.target}`} />
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-            <Hp hp={s.player.hp} label="You" pulseDuration={dangerPulse} />
+            <Hp hp={s.player.hp} label="You" maxLives={difficulty === "deathwish" ? 5 : START_HP} pulseDuration={dangerPulse} />
             <span className="text-xs text-muted-foreground">
               Bet {s.player.bet} · Total{" "}
               <span className={totalClasses[totalStatus(total(s.player), s.target)]}>{total(s.player)}</span>
