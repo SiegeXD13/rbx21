@@ -135,7 +135,6 @@ export function playTrump(prev: State, index: number): State {
   const side = s.turn;
   const me = s[side];
   const opp = s[other(side)];
-  if (s.trumpUsedThisTurn) return s;
   const id = me.trumps[index];
   if (!id) return s;
   s.allInUsed ??= { player: false, ai: false };
@@ -306,7 +305,7 @@ export function aiStep(s: State, difficulty: Difficulty = "medium"): State {
   const me = s.ai;
   const t = total(me);
   if (me.cards.length >= MAX_HAND_CARDS) return stay(s);
-  const find = (id: TrumpId) => s.trumpUsedThisTurn ? -1 : me.trumps.indexOf(id);
+  const find = (id: TrumpId) => me.trumps.indexOf(id);
   const knowledge = aiKnowledge(s);
   const pVisible = knowledge.playerVisible;
   if (difficulty === "easy") {
