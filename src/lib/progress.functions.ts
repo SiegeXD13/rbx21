@@ -7,7 +7,7 @@ async function requirePlayer() {
   const request = getRequest();
   const { authenticateRequest } = await import("@/integrations/supabase/auth-factory.server");
   const auth = await authenticateRequest(request);
-  const email = typeof auth?.claims.email === "string" ? auth.claims.email.trim() : "";
+  const email = typeof auth?.claims["email"] === "string" ? auth.claims["email"].trim() : "";
   if (!auth || !email.includes("@")) throw new Error("Sign in with a valid email or Google account to save progress and earn XP and trophies.");
   setResponseHeader("Cache-Control", "private, no-store");
   return auth;

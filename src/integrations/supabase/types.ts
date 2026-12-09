@@ -21,7 +21,9 @@ export type Database = {
           creator_hash: string
           expires_at: string
           guest_hash: string | null
+          guest_user_id: string | null
           host_hash: string
+          host_user_id: string | null
           id: string
           is_public: boolean
           state: NonNullable<Json>
@@ -35,7 +37,9 @@ export type Database = {
           creator_hash: string
           expires_at?: string
           guest_hash?: string | null
+          guest_user_id?: string | null
           host_hash: string
+          host_user_id?: string | null
           id?: string
           is_public?: boolean
           state: NonNullable<Json>
@@ -48,7 +52,9 @@ export type Database = {
           creator_hash?: string
           expires_at?: string
           guest_hash?: string | null
+          guest_user_id?: string | null
           host_hash?: string
+          host_user_id?: string | null
           id?: string
           is_public?: boolean
           state?: NonNullable<Json>
@@ -82,6 +88,71 @@ export type Database = {
           report_type?: string
           status?: string
           submitter_hash?: string
+        }
+        Relationships: []
+      }
+      multiplayer_match_rewards: {
+        Row: {
+          created_at: string
+          game_version: number
+          id: string
+          loser_user_id: string
+          room_code: string
+          trophies_awarded: number
+          winner_user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          game_version: number
+          id?: string
+          loser_user_id: string
+          room_code: string
+          trophies_awarded?: number
+          winner_user_id: string
+        }
+        Update: {
+          created_at?: string
+          game_version?: number
+          id?: string
+          loser_user_id?: string
+          room_code?: string
+          trophies_awarded?: number
+          winner_user_id?: string
+        }
+        Relationships: []
+      }
+      player_progress: {
+        Row: {
+          chips: number
+          city_index: number
+          completed: string[]
+          lives: number
+          trophies: number
+          updated_at: string
+          user_id: string
+          xp: number
+        }
+        ComputedFields: never
+        Insert: {
+          chips?: number
+          city_index?: number
+          completed?: string[]
+          lives?: number
+          trophies?: number
+          updated_at?: string
+          user_id: string
+          xp?: number
+        }
+        Update: {
+          chips?: number
+          city_index?: number
+          completed?: string[]
+          lives?: number
+          trophies?: number
+          updated_at?: string
+          user_id?: string
+          xp?: number
         }
         Relationships: []
       }

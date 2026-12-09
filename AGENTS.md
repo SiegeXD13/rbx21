@@ -34,3 +34,4 @@ use the editor.
 - AI decisions use aiKnowledge's public face-up cards and unknown-card pool, never the player's hidden card or actual deck membership; only executing a chosen card effect may inspect the deck, so exact-target information stays private during play.
 - Keep multiplayer state authoritative in server-only room storage; authenticate guest seats with hashed HttpOnly cookies, return only roomPlayerView projections, and use version-checked updates to prevent conflicting moves. No direct browser table grants are allowed for hidden game state.
 - GameMenu owns mode selection and room synchronization; TwentyOne renders either local AI state or a caller-scoped room view, never running AI or local actions in multiplayer.
+- Read menu progress from browser storage only after hydration; signed-in server rendering must never access localStorage.

@@ -24,6 +24,7 @@ export default function GameMenu() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [menuProgress, setMenuProgress] = useState({ xp: 0, trophies: 0 });
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [feedbackType, setFeedbackType] = useState<"Bug report" | "Recommendation">("Bug report");
   const [feedbackText, setFeedbackText] = useState("");
@@ -42,9 +43,17 @@ export default function GameMenu() {
   const act = useServerFn(actInRoom);
 
   useEffect(() => {
+    if (screen !== "menu") return;
+    setMenuProgress({
+      xp: Math.max(0, Number(localStorage.getItem("story-xp") || 0)),
+      trophies: Math.max(0, Number(localStorage.getItem("story-trophies") || 0)),
+    });
+  }, [screen, isSignedIn]);
+
+  useEffect(() => {
     const saved = sessionStorage.getItem("21-room-code");
-    const seatToken = sessionStorage.getItem("21-room-seat");
-    if (saved && seatToken) void read({ data: { code: saved, seatToken } }).then((r) => { setRoom(r); setScreen("multi"); }).catch(() => { sessionStorage.removeItem("21-room-code"); sessionStorage.removeItem("21-room-seat"); });
+    sessionStorage.removeItem("21-room-seat");
+    if (saved) void read({ data: { code: saved } }).then((r) => { setRoom(r); setScreen("multi"); }).catch(() => { sessionStorage.removeItem("21-room-code"); sessionStorage.removeItem("21-room-seat"); });
     else { sessionStorage.removeItem("21-room-code"); sessionStorage.removeItem("21-room-seat"); }
   }, [read]);
 
@@ -68,7 +77,7 @@ export default function GameMenu() {
       if (running || document.hidden) return;
       running = true;
       try {
-        const next = await read({ data: { code: room.code, seatToken: room.seatToken ?? sessionStorage.getItem("21-room-seat") ?? "" } });
+        const next = await read({ data: { code: room.code } });
         if (!stopped) {
           setRoom((prev) => prev && prev.code === next.code && next.version >= prev.version ? next : prev);
           setError("");
@@ -84,11 +93,11 @@ export default function GameMenu() {
   }, [room?.code, room?.status, read]);
 
   const enterRoom = async (hosting: boolean, publicRoom = isPublicRoom) => {
+    if (busy) return;
     setBusy(true); setError("");
     try {
       const next = hosting ? await create({ data: { isPublic: publicRoom } }) : await join({ data: { code: code.trim().toUpperCase() } });
       sessionStorage.setItem("21-room-code", next.code);
-      sessionStorage.setItem("21-room-seat", next.seatToken);
       setRoom(next);
     } catch (e) { setError(e instanceof Error ? e.message : "Couldn't connect. Try again."); }
     finally { setBusy(false); }
@@ -98,7 +107,7 @@ export default function GameMenu() {
     if (!room || busy) return;
     setBusy(true); setError("");
     try {
-      const next = await act({ data: { code: room.code, seatToken: room.seatToken ?? sessionStorage.getItem("21-room-seat") ?? "", version: room.version, action, index } });
+      const next = await act({ data: { code: room.code, version: room.version, action, index } });
       setRoom(next);
       if (action === "leave") { sessionStorage.removeItem("21-room-code"); sessionStorage.removeItem("21-room-seat"); setRoom(null); setScreen("menu"); }
     } catch (e) {
@@ -193,7 +202,7 @@ export default function GameMenu() {
             <p className="text-center text-menu-muted">The other player left the room.</p>
             <Button variant="menu" className="w-full" onClick={() => { sessionStorage.removeItem("21-room-code"); sessionStorage.removeItem("21-room-seat"); setRoom(null); setScreen("menu"); }}>Back to menu</Button>
           </> : screen === "menu" ? <>
-            {isSignedIn && <div className="mb-1 flex items-center justify-center gap-5 rounded-md border border-accent/30 bg-black/25 px-3 py-2 text-xs tracking-widest text-menu-muted"><span>LVL <strong className="ml-1 text-[#e8c77f]">{Math.floor(Math.max(0, Number(localStorage.getItem("story-xp") || 0)) / 500) + 1}</strong></span><span className="h-4 w-px bg-accent/30" /><span>🏆 <strong className="ml-1 text-[#e8c77f]">{Math.max(0, Number(localStorage.getItem("story-trophies") || 0)).toLocaleString()}</strong></span></div>}
+            {isSignedIn && <div className="mb-1 flex items-center justify-center gap-5 rounded-md border border-accent/30 bg-black/25 px-3 py-2 text-xs tracking-widest text-menu-muted"><span>LVL <strong className="ml-1 text-[#e8c77f]">{Math.floor(menuProgress.xp / 500) + 1}</strong></span><span className="h-4 w-px bg-accent/30" /><span>🏆 <strong className="ml-1 text-[#e8c77f]">{menuProgress.trophies.toLocaleString()}</strong></span></div>}
             <Button variant="menuGold" className="w-full" onClick={() => { setError(""); setScreen("multi"); }}>Multiplayer</Button>
             <div className="h-px bg-accent/20" />
             <Button variant="menu" className="w-full" onClick={() => setScreen("difficulty")}>AI</Button>
@@ -236,8 +245,7 @@ export default function GameMenu() {
                   setBusy(true); setError("");
                   void join({ data: { code: item.code } }).then((next) => {
                     sessionStorage.setItem("21-room-code", next.code);
-                    sessionStorage.setItem("21-room-seat", next.seatToken);
-                    setRoom(next);
+                                  setRoom(next);
                   }).catch((e) => setError(e instanceof Error ? e.message : "Couldn't join this room.")).finally(() => setBusy(false));
                 }} className={`flex w-full items-center justify-between rounded-md border px-4 py-3 text-left transition hover:border-accent hover:bg-accent/10 disabled:opacity-50 ${selectedPublicCode === item.code ? "border-total-gold bg-accent/15" : "border-accent/30 bg-black/25"}`}>
                   <span><span className="block font-semibold text-[#ead9b5]">Public Game</span><span className="text-xs text-menu-muted">{selectedPublicCode === item.code ? "Selected — tap again to join" : "Waiting for a player"}</span></span>
