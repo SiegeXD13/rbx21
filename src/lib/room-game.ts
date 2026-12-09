@@ -32,6 +32,7 @@ export function roomGameAction(state: State, seat: Side, action: RoomAction, ind
     return hit(state);
   }
   if (action === "trump") {
+    if (state.trumpUsedThisTurn) throw new Error("You can only use one trump card per turn.");
     if (!state[seat].trumps[index]) throw new Error("That trump card is no longer available.");
     return playTrump(state, index);
   }
