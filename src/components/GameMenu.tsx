@@ -243,7 +243,7 @@ export default function GameMenu() {
             <p className="rounded-md border border-accent/30 bg-black/25 px-4 py-6 text-center text-sm tracking-wide text-menu-muted">The Cosmetics Tab Is Currently In Progress</p>
           </> : screen === "difficulty" ? <>
             <h2 className="menu-heading mb-5 text-center text-xl">Choose difficulty</h2>
-            {(["easy", "medium", "hard", "nightmare", "extreme"] as const).map((level) => <Button key={level} variant={level === "nightmare" ? "menuGold" : "menu"} className={`w-full ${level === "extreme" ? "extreme-difficulty-button" : ""}`} onClick={() => { setDifficulty(level); setScreen("ai"); }}>{level === "extreme" ? "☠  EXTREME  ☠" : level}</Button>)}
+            {(["easy", "medium", "hard", "nightmare", "extreme"] as const).map((level) => <Button key={level} variant={level === "nightmare" ? "menuGold" : "menu"} className={`w-full ${level === "extreme" ? "extreme-difficulty-button" : ""}`} onClick={() => { setDifficulty(level); setScreen("ai"); }}>{level === "extreme" ? "EXTREME" : level}</Button>)}
           </> : screen === "multi" ? <>
             <h2 className="menu-heading mb-4 text-center text-xl">Multiplayer</h2>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
