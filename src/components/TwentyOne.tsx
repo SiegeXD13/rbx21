@@ -169,8 +169,8 @@ function Hp({ hp, label, pulseDuration = null }: { hp: number; label: string; pu
   return (
     <div className="flex items-center gap-2 text-xs">
       <span className="w-16 uppercase tracking-widest text-muted-foreground">{label}</span>
-      <div className="flex flex-wrap gap-0.5" role="img" aria-label={`${label}: ${hp} of ${START_HP} lives left`}>
-        {Array.from({ length: START_HP }, (_, i) => <Heart key={i} i={i} on={i < hp} low={low} pulseDuration={pulseDuration} />)}
+      <div className="flex flex-wrap gap-0.5" role="img" aria-label={`${label}: ${hp} lives left`}>
+        {Array.from({ length: Math.max(START_HP, hp) }, (_, i) => <Heart key={i} i={i} on={i < hp} low={low} pulseDuration={pulseDuration} />)}
       </div>
     </div>
   );
@@ -190,8 +190,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
   const s = room?.state ?? localState;
   const opponent = room ? "Opponent" : "Hoffman";
   useEffect(() => {
-    const initial = newGame();
-    if (difficulty === "extreme") initial.ai.hp += 3;
+    const initial = newGame(difficulty);
     setS(initial);
   }, []);
 
@@ -215,7 +214,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
       setLocalTurnDeadline(null);
       return;
     }
-    setLocalTurnDeadline(Date.now() + (difficulty === "extreme" ? 15_000 : 30_000));
+    setLocalTurnDeadline(Date.now() + (difficulty === "deathwish" ? 10_000 : difficulty === "extreme" ? 15_000 : 30_000));
     setLocalTimeoutUntil(null);
   }, [room, s?.phase, s?.turn, s?.round]);
 
@@ -297,7 +296,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
       {s.phase === "gameOver" && (
         <GameOverScene
           won={gameWon}
-          onRestart={() => onStoryResult ? onMenu?.() : setS(newGame())}
+          onRestart={() => onStoryResult ? onMenu?.() : setS(newGame(difficulty))}
           onRematch={() => onAction?.("rematch")}
           busy={busy}
           multiplayer={!!room}
