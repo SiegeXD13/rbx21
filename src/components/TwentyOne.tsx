@@ -137,11 +137,11 @@ function BigTotal({ value, score, target, label }: { value: string; score: numbe
 const HEART_PATH =
   "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
 
-function Heart({ on, i, low }: { on: boolean; i: number; low: boolean }) {
+function Heart({ on, i, low, pulseDuration }: { on: boolean; i: number; low: boolean; pulseDuration: number | null }) {
   const gid = "hg" + useId().replace(/[^a-zA-Z0-9]/g, "");
   return (
     <span className="inline-flex" style={{ transform: `rotate(${((i * 13) % 9) - 4}deg)` }}>
-      <svg viewBox="0 0 24 24" aria-hidden="true" className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${on ? `text-primary ${low ? "heart-low" : "heart-on"}` : "text-muted-foreground/45 heart-empty"}`}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${on ? `text-primary ${low ? "heart-low" : "heart-on"}` : "text-muted-foreground/45 heart-empty"}`} style={low && pulseDuration !== null ? ({ ["--heart-pulse-duration" as string]: `${pulseDuration}s` } as React.CSSProperties) : undefined}>
         {on ? (
           <>
             <defs>
@@ -164,13 +164,13 @@ function Heart({ on, i, low }: { on: boolean; i: number; low: boolean }) {
   );
 }
 
-function Hp({ hp, label }: { hp: number; label: string }) {
-  const low = hp > 0 && hp <= 3;
+function Hp({ hp, label, pulseDuration = null }: { hp: number; label: string; pulseDuration?: number | null }) {
+  const low = hp > 0 && hp <= 4;
   return (
     <div className="flex items-center gap-2 text-xs">
       <span className="w-16 uppercase tracking-widest text-muted-foreground">{label}</span>
       <div className="flex flex-wrap gap-0.5" role="img" aria-label={`${label}: ${hp} of ${START_HP} lives left`}>
-        {Array.from({ length: START_HP }, (_, i) => <Heart key={i} i={i} on={i < hp} low={low} />)}
+        {Array.from({ length: START_HP }, (_, i) => <Heart key={i} i={i} on={i < hp} low={low} pulseDuration={pulseDuration} />)}
       </div>
     </div>
   );
@@ -300,9 +300,6 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
           rematchRequested={!!room?.rematchRequestedByMe}
           opponentRequested={!!room?.rematchRequestedByOpponent}
         />
-      )}
-      {dangerPulse !== null && (
-        <div aria-hidden="true" className="low-life-edges pointer-events-none fixed inset-0 z-[60]" style={{ ["--danger-pulse-duration" as string]: `${dangerPulse}s` }} />
       )}
       <div className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-4 px-4 py-5">
         {shown && (
@@ -504,7 +501,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
             <BigTotal value={String(total(s.player))} score={total(s.player)} target={s.target} label={`You / ${s.target}`} />
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-            <Hp hp={s.player.hp} label="You" />
+            <Hp hp={s.player.hp} label="You" pulseDuration={dangerPulse} />
             <span className="text-xs text-muted-foreground">
               Bet {s.player.bet} · Total{" "}
               <span className={totalClasses[totalStatus(total(s.player), s.target)]}>{total(s.player)}</span>
