@@ -183,7 +183,7 @@ export function playTrump(prev: State, index: number): State {
       } else detail = `No card left could keep ${sub.toLowerCase()} at or below ${s.target}, so no card was drawn.`;
     } else detail = "The deck is empty.";
       } else if (id === "perfectplus") {
-    opp.bet += 3;
+    opp.bet += 4;
     if (me.cards.length >= MAX_HAND_CARDS) detail = `${sub} already has the maximum of ${MAX_HAND_CARDS} cards. The opponent bet still increased by 3.`;
     else if (s.deck.length) {
       const room = s.target - total(me);
@@ -203,8 +203,8 @@ export function playTrump(prev: State, index: number): State {
     const up = id === "oneup" ? 1 : 2;    opp.bet += up; detail = `${opp_[0]?.toUpperCase()}${opp_.slice(1)} bet went up by ${up} to ${opp.bet}.`;
   } else if (id === "allin") {
     me.trumps = me.trumps.filter((trump) => trump !== "allin");
-    me.bet += 3;
-    opp.bet += 3;
+    me.bet += 4;
+    opp.bet += 4;
     s.allInUsed[side] = true;
     detail = `${sub} played All In! Both players' bets increased by 4. Your bet is ${s.player.bet} and Hoffman's bet is ${s.ai.bet}. This player has used their All In for the game.`;
   } else if (id === "shield") {
