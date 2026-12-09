@@ -11,6 +11,27 @@ describe("winner", () => {
 
 import { aiKnowledge, aiStep, newGame, playTrump, resolve, total, type State, type TrumpId } from "../lib/twentyone";
 const withTrump = (id: TrumpId): State => { const s = newGame(); s.turn = "player"; s.player.trumps = [id]; s.player.bet = 1; s.ai.bet = 1; return s; };
+describe("multiple trump cards in one turn", () => {
+  it("allows the player to play consecutive trump cards without ending their turn", () => {
+    const initial = withTrump("twoup");
+    initial.player.trumps.push("shield");
+    initial.player.bet = 2;
+
+    const first = playTrump(initial, 0);
+    expect(first.turn).toBe("player");
+    expect(first.player.trumps).toEqual(["shield"]);
+    expect(first.player.bet).toBe(2);
+    expect(first.ai.bet).toBe(3);
+
+    const second = playTrump(first, 0);
+    expect(second.turn).toBe("player");
+    expect(second.player.trumps).toEqual([]);
+    expect(second.player.bet).toBe(1);
+    expect(second.passes).toBe(0);
+    expect(second.lastTrump?.id).toBe("shield");
+  });
+});
+
 describe("trump bets decide lives lost", () => {
   it("Two-Up: opponent who loses loses 3 lives", () => {
     const s = playTrump(withTrump("twoup"), 0);
