@@ -504,7 +504,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
             <BigTotal value={String(total(s.player))} score={total(s.player)} target={s.target} label={`You / ${s.target}`} />
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-            <Hp hp={s.player.hp} label="You" maxLives={difficulty === "deathwish" ? 5 : START_HP} pulseDuration={dangerPulse} />
+            <Hp hp={s.player.hp} label="You" maxLives={difficulty === "deathwish" ? 3 : START_HP} pulseDuration={dangerPulse} />
             <span className="text-xs text-muted-foreground">
               Bet {s.player.bet} · Total{" "}
               <span className={totalClasses[totalStatus(total(s.player), s.target)]}>{total(s.player)}</span>
