@@ -97,6 +97,9 @@ export default function GameMenu() {
     setBusy(true); setError("");
     try {
       const next = hosting ? await create({ data: { isPublic: publicRoom } }) : await join({ data: { code: code.trim().toUpperCase() } });
+      if (hosting && publicRoom) {
+        try { setPublicRooms(await listPublic()); } catch { /* The room can still be created if the list refresh fails. */ }
+      }
       sessionStorage.setItem("21-room-code", next.code);
       setRoom(next);
     } catch (e) { setError(e instanceof Error ? e.message : "Couldn't connect. Try again."); }
@@ -191,10 +194,18 @@ export default function GameMenu() {
         <div className="menu-panel w-full max-w-md space-y-4">
           {room?.status === "waiting" ? <>
             <h2 className="menu-heading text-center text-xl">{room.isPublic ? "Public room created" : "Your room code"}</h2>
-            {<div className="flex items-center justify-center gap-3">
-              <output aria-label="Room code" className="menu-room-code rounded-md px-5 py-2 text-3xl sm:text-4xl">{room.code}</output>
-              <Button variant="ghost" size="icon" title={copied ? "Copied" : "Copy room code"} aria-label="Copy room code" onClick={() => { void navigator.clipboard.writeText(room.code).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }).catch(() => setError("Select the code to copy it.")); }}>{copied ? <Check /> : <Copy />}</Button>
-            </div>}
+            <div className="flex items-center justify-center gap-3">
+              {room.isPublic ? (
+                <output aria-label="Public room number" className="menu-room-code rounded-md px-5 py-2 text-3xl sm:text-4xl">
+                  Room {Math.max(1, publicRooms.findIndex((item) => item.code === room.code) + 1)}
+                </output>
+              ) : (
+                <>
+                  <output aria-label="Room code" className="menu-room-code rounded-md px-5 py-2 text-3xl sm:text-4xl">{room.code}</output>
+                  <Button variant="ghost" size="icon" title={copied ? "Copied" : "Copy room code"} aria-label="Copy room code" onClick={() => { void navigator.clipboard.writeText(room.code).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }).catch(() => setError("Select the code to copy it.")); }}>{copied ? <Check /> : <Copy />}</Button>
+                </>
+              )}
+            </div>
             <p role="status" className="flex items-center justify-center gap-2 text-sm text-menu-muted"><LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />Waiting for another player…</p>
             <Button variant="menu" className="w-full" disabled={busy} onClick={() => void sendMove("leave")}>Exit room</Button>
           </> : room?.status === "closed" ? <>
@@ -240,16 +251,16 @@ export default function GameMenu() {
               <section className="min-h-48 space-y-2 rounded-md border border-accent/25 bg-black/20 p-3">
                 <h3 className="menu-heading text-center">Active Public Games</h3>
                 <p className="text-center text-xs text-menu-muted">Tap a room once to select it, then tap it again to join.</p>
-                {publicRooms.length === 0 ? <p className="py-4 text-center text-sm text-menu-muted">No public rooms are open right now.</p> : publicRooms.map((item) => <button key={item.code} type="button" disabled={busy} onClick={() => {
+                {publicRooms.length === 0 ? <p className="py-4 text-center text-sm text-menu-muted">No public rooms are open right now.</p> : publicRooms.map((item, index) => <button key={item.code} type="button" disabled={busy} onClick={() => {
                   if (selectedPublicCode !== item.code) { setSelectedPublicCode(item.code); return; }
                   setBusy(true); setError("");
                   void join({ data: { code: item.code } }).then((next) => {
                     sessionStorage.setItem("21-room-code", next.code);
                                   setRoom(next);
                   }).catch((e) => setError(e instanceof Error ? e.message : "Couldn't join this room.")).finally(() => setBusy(false));
-                }} className={`flex w-full items-center justify-between rounded-md border px-4 py-3 text-left transition hover:border-accent hover:bg-accent/10 disabled:opacity-50 ${selectedPublicCode === item.code ? "border-total-gold bg-accent/15" : "border-accent/30 bg-black/25"}`}>
-                  <span><span className="block font-semibold text-[#ead9b5]">Public Game</span><span className="text-xs text-menu-muted">{selectedPublicCode === item.code ? "Selected — tap again to join" : "Waiting for a player"}</span></span>
-                  <span className="font-mono text-lg tracking-widest text-[#e8c77f]">{item.code}</span>
+                }} className={`flex w-full min-w-0 items-center justify-between gap-3 rounded-md border px-3 py-3 text-left transition hover:border-accent hover:bg-accent/10 disabled:opacity-50 ${selectedPublicCode === item.code ? "border-total-gold bg-accent/15" : "border-accent/30 bg-black/25"}`}>
+                  <span className="min-w-0 flex-1 break-words"><span className="block break-words font-semibold text-[#ead9b5]">Public Game {index + 1}</span><span className="block break-words text-xs leading-snug text-menu-muted">{selectedPublicCode === item.code ? "Selected — tap again to join" : "Waiting for a player"}</span></span>
+                  <span className="shrink-0 rounded border border-accent/30 px-3 py-1 font-mono text-lg text-[#e8c77f]">{index + 1}</span>
                 </button>)}
               </section>
             </div>
