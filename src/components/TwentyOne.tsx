@@ -215,7 +215,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
       setLocalTurnDeadline(null);
       return;
     }
-    setLocalTurnDeadline(Date.now() + 30_000);
+    setLocalTurnDeadline(Date.now() + (difficulty === "extreme" ? 15_000 : 30_000));
     setLocalTimeoutUntil(null);
   }, [room, s?.phase, s?.turn, s?.round]);
 
