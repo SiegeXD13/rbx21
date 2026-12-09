@@ -33,7 +33,7 @@ export const TRUMPS: Record<TrumpId, { name: string; text: string }> = {
 const ALL_TRUMPS = Object.keys(TRUMPS) as TrumpId[];
 
 export type Side = "player" | "ai";
-export type Difficulty = "easy" | "medium" | "hard" | "nightmare" | "extreme";
+export type Difficulty = "easy" | "medium" | "hard" | "nightmare" | "extreme" | "deathwish";
 export type Hand = { cards: number[]; trumps: TrumpId[]; hp: number; bet: number };
 export type TrumpEvent = { side: Side; id: TrumpId; detail: string; seq: number };
 export type Phase = "turn" | "roundOver" | "gameOver";
@@ -56,6 +56,7 @@ export type State = {
   lastTrumpUndo?: TrumpUndoSnapshot | null;
   /** All In is a once-per-player, whole-game trump. */
   allInUsed?: { player: boolean; ai: boolean };
+  trumpHandLimit?: number;
 };
 
 export const START_HP = 10;
@@ -77,18 +78,20 @@ function drawRandom(s: State, side: Side) {
 
 function giveTrump(s: State, side: Side) {
   const h = s[side];
-  if (h.trumps.length >= 6) return;
+  if (h.trumps.length >= (s.trumpHandLimit ?? 6)) return;
   const used = s.allInUsed?.[side] ?? false;
   const pool = used ? ALL_TRUMPS.filter((id) => id !== "allin") : ALL_TRUMPS;
   h.trumps.push(pool[Math.floor(Math.random() * pool.length)] ?? "perfect");
 }
 
-export function newGame(): State {
-  return startRound({
-    deck: [], player: { cards: [], trumps: [], hp: START_HP, bet: 1 },
-    ai: { cards: [], trumps: [], hp: START_HP, bet: 1 },
-    target: 21, turn: "player", passes: 0, trumpUsedThisTurn: false, phase: "turn", round: 0, log: [], result: "", lastTrump: null, lastTrumpUndo: null, allInUsed: { player: false, ai: false },
+export function newGame(difficulty: Difficulty = "medium"): State {
+  const state = startRound({
+    deck: [], player: { cards: [], trumps: [], hp: difficulty === "deathwish" ? 5 : START_HP, bet: 1 },
+    ai: { cards: [], trumps: [], hp: difficulty === "deathwish" ? 15 : START_HP, bet: 1 },
+    target: 21, turn: "player", passes: 0, trumpUsedThisTurn: false, phase: "turn", round: 0, log: [], result: "", lastTrump: null, lastTrumpUndo: null, allInUsed: { player: false, ai: false }, trumpHandLimit: difficulty === "deathwish" ? 2 : 6,
   });
+  if (difficulty === "extreme") state.ai.hp += 3;
+  return state;
 }
 
 export function startRound(prev: State): State {
@@ -308,6 +311,46 @@ export function aiStep(s: State, difficulty: Difficulty = "medium"): State {
   const find = (id: TrumpId) => me.trumps.indexOf(id);
   const knowledge = aiKnowledge(s);
   const pVisible = knowledge.playerVisible;
+  if (difficulty === "deathwish") {
+    const handover = find("handover");
+    if (handover >= 0 && s.lastTrump?.side === "player") return playTrump(s, handover);
+    const remove = find("remove");
+    if (remove >= 0 && s.player.cards.length > 1 && (pVisible >= s.target - 9 || t >= s.target - 4)) return playTrump(s, remove);
+    if (t > s.target) {
+      for (const id of ["return", "exchange", "refresh"] as TrumpId[]) {
+        const i = find(id);
+        if (i >= 0 && (id !== "exchange" || (me.cards.length > 1 && s.player.cards.length > 1))) return playTrump(s, i);
+      }
+    }
+    if (t <= s.target) {
+      const pp = find("perfectplus");
+      if (pp >= 0 && s.target - t >= 1 && knowledge.deckCount) return playTrump(s, pp);
+      for (const n of [7, 6, 5, 4, 3, 2]) {
+        const i = find(("draw" + n) as TrumpId);
+        if (i >= 0 && knowledge.unknown.includes(n) && t + n <= s.target) return playTrump(s, i);
+      }
+      if (t >= s.target - 4) {
+        const pressure = find("twoup") >= 0 ? find("twoup") : find("oneup");
+        if (pressure >= 0) return playTrump(s, pressure);
+      }
+      if (me.bet > 0 && (me.hp <= 8 || me.hp <= s.player.hp)) {
+        const insurance = find("insurance");
+        if (insurance >= 0) return playTrump(s, insurance);
+        const shield = find("shield");
+        if (shield >= 0) return playTrump(s, shield);
+      }
+      const allin = find("allin");
+      if (allin >= 0 && !s.allInUsed?.ai && t >= s.target - 3 && me.hp > s.player.hp) return playTrump(s, allin);
+      const friendship = find("friendship");
+      if (friendship >= 0 && me.trumps.length < 2 && s.player.trumps.length < 2) return playTrump(s, friendship);
+      const shuffle = find("trumpshuffle");
+      if (shuffle >= 0 && me.trumps.length <= 1) return playTrump(s, shuffle);
+    }
+    const safeDeathWish = knowledge.unknown.length ? knowledge.unknown.filter((card) => t + card <= s.target).length / knowledge.unknown.length : 0;
+    const oppEstimate = pVisible + (knowledge.unknown.length ? knowledge.unknown.reduce((a,b)=>a+b,0) / knowledge.unknown.length : 0);
+    if (knowledge.deckCount && t < s.target && (t <= s.target - 5 || (t < oppEstimate ? safeDeathWish > 0.18 : safeDeathWish > 0.72))) return hit(s);
+    return stay(s);
+  }
   if (difficulty === "easy") {
     if (t > s.target) {
       const i = find("return");
