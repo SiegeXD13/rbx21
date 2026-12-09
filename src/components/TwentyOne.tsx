@@ -189,7 +189,11 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
   const storyResultSent = useRef(false);
   const s = room?.state ?? localState;
   const opponent = room ? "Opponent" : "Hoffman";
-  useEffect(() => setS(newGame()), []);
+  useEffect(() => {
+    const initial = newGame();
+    if (difficulty === "extreme") initial.ai.hp += 3;
+    setS(initial);
+  }, []);
 
   const [shown, setShown] = useState<TrumpEvent | null>(null);
   const [selectedTrump, setSelectedTrump] = useState<number | null>(null);
