@@ -1071,3 +1071,48 @@
     #10090a;
   box-shadow: inset 0 0 0 4px rgba(185,145,93,.06), 0 18px 55px rgba(0,0,0,.55);
 }
+
+
+/* EXTREME difficulty: ominous blood-red warning plaque. */
+.game-menu .menu-panel button.extreme-difficulty-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 2px solid #a3162b !important;
+  color: #ffe4df !important;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 40, 55, .07) 0 2px, transparent 2px 8px),
+    radial-gradient(ellipse at 50% 0%, rgba(190, 12, 35, .42), transparent 72%),
+    linear-gradient(180deg, #390711 0%, #170307 55%, #080203 100%) !important;
+  text-shadow: 0 2px 0 #45000b, 0 0 8px rgba(255, 25, 45, .8);
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 80, 80, .1),
+    inset 0 -12px 24px rgba(120, 0, 15, .38),
+    0 0 8px rgba(190, 0, 28, .55),
+    0 5px 16px rgba(0, 0, 0, .65);
+  animation: extreme-warning-pulse 2.2s ease-in-out infinite;
+}
+.game-menu .menu-panel button.extreme-difficulty-button::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  border: 1px solid rgba(255, 120, 120, .2);
+  pointer-events: none;
+}
+.game-menu .menu-panel button.extreme-difficulty-button:hover:not(:disabled) {
+  border-color: #ff5264 !important;
+  color: #fff !important;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 50, 65, .11) 0 2px, transparent 2px 8px),
+    radial-gradient(ellipse at 50% 0%, rgba(235, 10, 40, .55), transparent 72%),
+    linear-gradient(180deg, #570b1a 0%, #21040b 60%, #0b0204 100%) !important;
+  box-shadow: inset 0 0 0 3px rgba(255, 100, 100, .15), 0 0 24px rgba(235, 10, 40, .7), 0 5px 18px rgba(0,0,0,.7);
+}
+@keyframes extreme-warning-pulse {
+  0%, 100% { box-shadow: inset 0 0 0 3px rgba(255,80,80,.08), inset 0 -12px 24px rgba(120,0,15,.35), 0 0 7px rgba(190,0,28,.42), 0 5px 16px rgba(0,0,0,.65); }
+  50% { box-shadow: inset 0 0 0 3px rgba(255,100,100,.18), inset 0 -12px 24px rgba(160,0,20,.48), 0 0 17px rgba(255,0,35,.78), 0 5px 18px rgba(0,0,0,.7); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-menu .menu-panel button.extreme-difficulty-button { animation: none; }
+}
