@@ -345,19 +345,9 @@
 @utility total-golden-glow {
   text-shadow: 0 0 6px var(--total-gold-glow), 0 0 18px var(--total-gold-glow), 0 0 36px color-mix(in oklab, var(--total-gold-glow) 70%, transparent);
 }
-@utility low-life-edges {
-  background: radial-gradient(ellipse at center, transparent 48%, color-mix(in oklab, var(--danger-edge) 35%, transparent) 75%, var(--danger-edge) 100%);
-  animation: danger-edge-beat var(--danger-pulse-duration) ease-in-out infinite;
-}
-@keyframes danger-edge-beat {
-  0%, 100% { opacity: 0.12; }
-  25% { opacity: 0.85; }
-  55% { opacity: 0.22; }
-}
 @media (prefers-reduced-motion: reduce) {
   .deal-from-up, .deal-from-down, .spotlight, .lamp-dim, .heart-low { animation: none; }
   .lamp-dim { opacity: 0.18; }
-  .low-life-edges { animation: none; opacity: 0.4; }
 }
 
 @utility trump-reveal { animation: reveal 2.5s ease both; }
@@ -371,8 +361,9 @@
 }
 @utility heart-low {
   filter: drop-shadow(1px 1.5px 1.2px var(--heart-shadow))
-    drop-shadow(0 0 6px color-mix(in oklab, var(--primary) 75%, transparent));
-  animation: heartbeat 0.9s ease-in-out infinite;
+    drop-shadow(0 0 3px var(--danger-edge))
+    drop-shadow(0 0 7px color-mix(in oklab, var(--danger-edge) 85%, transparent));
+  animation: heartbeat var(--heart-pulse-duration, 1.8s) ease-in-out infinite;
   transform-origin: 50% 55%;
 }
 @keyframes heartbeat {
