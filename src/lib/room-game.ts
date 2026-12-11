@@ -8,6 +8,8 @@ export type RoomTimeout = {
 export type RoomView = {
   code: string;
   isPublic: boolean;
+  playerCardSkin: string;
+  opponentCardSkin: string;
   status: "waiting" | "playing" | "closed";
   version: number;
   state: State;
