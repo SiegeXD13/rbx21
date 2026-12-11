@@ -33,13 +33,21 @@ function GameOverScene({ won, onRestart, onRematch, busy, multiplayer, storyMode
 
 function Card({ value, hidden, from }: { value: number; hidden?: boolean; from: "up" | "down" }) {
   const tilt = ((value * 37) % 7) - 3;
+  const [skin, setSkin] = useState("classic");
+  useEffect(() => {
+    const readSkin = () => setSkin(localStorage.getItem("equipped-card-skin") || "classic");
+    readSkin();
+    window.addEventListener("storage", readSkin);
+    return () => window.removeEventListener("storage", readSkin);
+  }, []);
+  const skinClass = skin === "royal-blue" ? "card-skin-royal-blue" : skin === "green" ? "card-skin-green" : "";
   return (
     <div
       style={{ ["--tilt" as string]: `${tilt}deg` }}
-      className={`${from === "up" ? "deal-from-up" : "deal-from-down"} ${hidden ? "" : "card-face-reveal"} card-3d worn-card relative flex h-24 w-16 shrink-0 items-center justify-center rounded-md text-3xl font-bold sm:h-28 sm:w-20 ${hidden ? "card-back text-primary" : "text-card-foreground"}`}
+      className={`${from === "up" ? "deal-from-up" : "deal-from-down"} ${hidden ? "" : "card-face-reveal"} card-3d worn-card relative flex h-24 w-16 shrink-0 items-center justify-center rounded-md text-3xl font-bold sm:h-28 sm:w-20 ${hidden ? `card-back ${skinClass} text-primary` : `${skinClass} text-card-foreground`}`}
     >
-      {hidden ? "" : value}
-      {!hidden && <span className="absolute top-1 left-1.5 text-xs opacity-70">{value}</span>}
+      {hidden ? "" : <span className={skin === "classic" ? "" : skin === "royal-blue" ? "card-number-blue" : "card-number-green"}>{value}</span>}
+      {!hidden && <span className={`absolute top-1 left-1.5 text-xs opacity-70 ${skin === "royal-blue" ? "card-number-blue" : skin === "green" ? "card-number-green" : ""}`}>{value}</span>}
     </div>
   );
 }
