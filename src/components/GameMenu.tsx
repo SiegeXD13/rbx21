@@ -8,6 +8,7 @@ import { submitFeedback } from "@/lib/feedback.functions";
 import TwentyOne from "./TwentyOne";
 import StoryMode from "./StoryMode";
 import AccountBar from "./AccountBar";
+import { equipCardSkin, getCardCosmetics, purchaseCardSkin } from "../lib/cosmetics.functions";
 import { actInRoom, createRoom, joinRoom, listPublicRooms, readRoom } from "../lib/rooms.functions";
 import type { Difficulty } from "../lib/twentyone";
 import type { RoomAction, RoomView } from "../lib/room-game";
@@ -27,6 +28,11 @@ export default function GameMenu() {
   const [menuProgress, setMenuProgress] = useState({ xp: 0, trophies: 0 });
   const [ownedCardSkins, setOwnedCardSkins] = useState<string[]>(["classic"]);
   const [equippedCardSkin, setEquippedCardSkin] = useState("classic");
+  const [cosmeticsBusy, setCosmeticsBusy] = useState(false);
+  const [cosmeticsError, setCosmeticsError] = useState("");
+  const loadCardCosmetics = useServerFn(getCardCosmetics);
+  const buyCardSkin = useServerFn(purchaseCardSkin);
+  const equipSkin = useServerFn(equipCardSkin);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [feedbackType, setFeedbackType] = useState<"Bug report" | "Recommendation">("Bug report");
   const [feedbackText, setFeedbackText] = useState("");
@@ -43,6 +49,51 @@ export default function GameMenu() {
   const read = useServerFn(readRoom);
   const listPublic = useServerFn(listPublicRooms);
   const act = useServerFn(actInRoom);
+
+  useEffect(() => {
+    if (screen !== "cosmetics" || !isSignedIn) return;
+    let cancelled = false;
+    setCosmeticsBusy(true);
+    setCosmeticsError("");
+    void loadCardCosmetics().then((data) => {
+      if (cancelled) return;
+      setOwnedCardSkins(data.ownedSkins);
+      setEquippedCardSkin(data.equippedSkin);
+      setMenuProgress((current) => ({ ...current, trophies: data.trophies }));
+      localStorage.setItem("story-trophies", String(data.trophies));
+      localStorage.setItem("equipped-card-skin", data.equippedSkin);
+    }).catch((error) => {
+      if (!cancelled) setCosmeticsError(error instanceof Error ? error.message : "Couldn't load your card collection.");
+    }).finally(() => { if (!cancelled) setCosmeticsBusy(false); });
+    return () => { cancelled = true; };
+  }, [screen, isSignedIn, loadCardCosmetics]);
+
+  const purchaseOrEquipCardSkin = async (skinId: string) => {
+    if (cosmeticsBusy || !isSignedIn) return;
+    setCosmeticsBusy(true);
+    setCosmeticsError("");
+    try {
+      if (!ownedCardSkins.includes(skinId)) {
+        const purchased = await buyCardSkin({ data: { skinId: skinId as "royal-blue" | "green" | "stained-glass" } });
+        setOwnedCardSkins(purchased.ownedSkins);
+        setMenuProgress((current) => ({ ...current, trophies: purchased.trophies }));
+        localStorage.setItem("story-trophies", String(purchased.trophies));
+      }
+      const equipped = await equipSkin({ data: { skinId: skinId as "classic" | "royal-blue" | "green" | "stained-glass" } });
+      setEquippedCardSkin(equipped.equippedSkin);
+      localStorage.setItem("equipped-card-skin", equipped.equippedSkin);
+    } catch (error) {
+      setCosmeticsError(error instanceof Error ? error.message : "Couldn't update your card skin.");
+      try {
+        const latest = await loadCardCosmetics();
+        setOwnedCardSkins(latest.ownedSkins);
+        setEquippedCardSkin(latest.equippedSkin);
+        setMenuProgress((current) => ({ ...current, trophies: latest.trophies }));
+      } catch { /* Keep the original error visible. */ }
+    } finally {
+      setCosmeticsBusy(false);
+    }
+  };
 
   useEffect(() => {
     if (screen !== "menu") return;
@@ -243,9 +294,11 @@ export default function GameMenu() {
           </> : screen === "cosmetics" ? <>
             <div className="mb-3 flex items-center justify-between gap-3">
               <h2 className="menu-heading text-xl">Card Cosmetics</h2>
-              <span className="rounded-md border border-accent/30 bg-black/25 px-3 py-1 text-sm text-[#e8c77f]">🏆 {menuProgress.trophies}</span>
+              <span className="rounded-md border border-accent/30 bg-black/25 px-3 py-1 text-sm text-[#e8c77f]">🏆 {menuProgress.trophies.toLocaleString()}</span>
             </div>
-            <p className="mb-4 text-center text-xs text-menu-muted">Same exact cards and artwork as the original deck, recoloured blue or green.</p>
+            <p className="mb-4 text-center text-xs text-menu-muted">Buy a skin once, then equip it whenever you want. Only your cards use your equipped design.</p>
+            {!isSignedIn && <p className="mb-3 text-center text-xs text-menu-muted">Sign in to buy and save card skins to your account.</p>}
+            {cosmeticsError && <p role="alert" className="mb-3 text-center text-sm text-primary">{cosmeticsError}</p>}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {([
                 { id: "royal-blue", name: "Royal Blue", color: "#174a9c", number: "#174a9c" },
@@ -263,8 +316,8 @@ export default function GameMenu() {
                     <div className={`worn-card card-back h-28 w-[4.5rem] rounded-md ${skin.id === "royal-blue" ? "card-skin-royal-blue" : skin.id === "green" ? "card-skin-green" : "card-skin-stained-glass"}`} aria-label={`${skin.name} card back preview`} />
                   </div>
                   <p className="my-3 text-center text-[11px] uppercase tracking-widest text-menu-muted">Front <span className="mx-2">·</span> Back</p>
-                  <Button variant={equipped ? "menuGold" : "menu"} className="w-full" disabled={!owned && menuProgress.trophies < 400} onClick={() => purchaseOrEquipCardSkin(skin.id)}>
-                    {equipped ? "Equipped" : owned ? "Equip" : "Buy · 400 Trophies"}
+                  <Button variant={equipped ? "menuGold" : "menu"} className="w-full" disabled={!isSignedIn || cosmeticsBusy || (!owned && menuProgress.trophies < (skin.id === "stained-glass" ? 400 : 20))} onClick={() => void purchaseOrEquipCardSkin(skin.id)}>
+                    {cosmeticsBusy ? "Please wait..." : equipped ? "Equipped" : owned ? "Equip" : `Buy · ${skin.id === "stained-glass" ? 400 : 20} Trophies`}
                   </Button>
                 </section>;
               })}
