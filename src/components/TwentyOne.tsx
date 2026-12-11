@@ -194,6 +194,14 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
   onStoryForfeit?: () => void;
 }) {
   const [localState, setS] = useState<State | null>(null);
+  const [equippedCardSkin, setEquippedCardSkin] = useState("classic");
+  useEffect(() => {
+    const readEquippedCardSkin = () => setEquippedCardSkin(localStorage.getItem("equipped-card-skin") || "classic");
+    readEquippedCardSkin();
+    window.addEventListener("storage", readEquippedCardSkin);
+    return () => window.removeEventListener("storage", readEquippedCardSkin);
+  }, []);
+  const deckSkinClass = equippedCardSkin === "royal-blue" ? "card-skin-royal-blue" : equippedCardSkin === "green" ? "card-skin-green" : "";
   const s = room?.state ?? localState;
   const opponent = room ? "Opponent" : "Hoffman";
   useEffect(() => {
@@ -459,7 +467,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
           </div>
 
           <div className="my-4 flex min-h-12 items-center justify-center gap-4 text-center text-sm">
-            <div className="deck-stack shrink-0" aria-label="Card draw pile" />
+            <div className={`deck-stack shrink-0 ${deckSkinClass}`} aria-label="Card draw pile" />
             {s.phase === "turn" ? (
               <span className={myTurn ? "text-primary" : "text-muted-foreground"}>
                 {busy ? "Sending move…" : myTurn ? "Your move." : room ? "Opponent's move…" : "Hoffman is thinking…"}
