@@ -25,6 +25,8 @@ export default function GameMenu() {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const [menuProgress, setMenuProgress] = useState({ xp: 0, trophies: 0 });
+  const [ownedCardSkins, setOwnedCardSkins] = useState<string[]>(["classic"]);
+  const [equippedCardSkin, setEquippedCardSkin] = useState("classic");
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [feedbackType, setFeedbackType] = useState<"Bug report" | "Recommendation">("Bug report");
   const [feedbackText, setFeedbackText] = useState("");
@@ -239,8 +241,33 @@ export default function GameMenu() {
             </div>
             <Button variant="menu" className="w-full" onClick={() => setScreen("cosmetics")}>Cosmetics</Button>
           </> : screen === "cosmetics" ? <>
-            <h2 className="menu-heading mb-5 text-center text-xl">Cosmetics</h2>
-            <p className="rounded-md border border-accent/30 bg-black/25 px-4 py-6 text-center text-sm tracking-wide text-menu-muted">The Cosmetics Tab Is Currently In Progress</p>
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 className="menu-heading text-xl">Card Cosmetics</h2>
+              <span className="rounded-md border border-accent/30 bg-black/25 px-3 py-1 text-sm text-[#e8c77f]">🏆 {menuProgress.trophies}</span>
+            </div>
+            <p className="mb-4 text-center text-xs text-menu-muted">Each deck changes the card backs and the numbers on the card fronts.</p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {([
+                { id: "royal-blue", name: "Royal Blue", color: "#174a9c", number: "#174a9c" },
+                { id: "green", name: "Emerald Green", color: "#176b43", number: "#176b43" },
+              ] as const).map((skin) => {
+                const owned = ownedCardSkins.includes(skin.id);
+                const equipped = equippedCardSkin === skin.id;
+                return <section key={skin.id} className="rounded-lg border border-accent/30 bg-black/25 p-3">
+                  <h3 className="mb-3 text-center font-semibold tracking-wide text-[#ead9b5]">{skin.name}</h3>
+                  <div className="flex items-center justify-center gap-3">
+                    <div className="worn-card flex h-28 w-[4.5rem] flex-col items-center justify-center rounded-md text-3xl font-bold" style={{ ["--tilt" as string]: "0deg", color: skin.number }}>
+                      <span>21</span><span className="text-sm">♠ ♥</span>
+                    </div>
+                    <div className={`card-back card-back-${skin.id} h-28 w-[4.5rem] rounded-md`} aria-label={`${skin.name} card back preview`} />
+                  </div>
+                  <p className="my-3 text-center text-[11px] uppercase tracking-widest text-menu-muted">Front <span className="mx-2">·</span> Back</p>
+                  <Button variant={equipped ? "menuGold" : "menu"} className="w-full" disabled={!owned && menuProgress.trophies < 20} onClick={() => purchaseOrEquipCardSkin(skin.id)}>
+                    {equipped ? "Equipped" : owned ? "Equip" : "Buy · 20 Trophies"}
+                  </Button>
+                </section>;
+              })}
+            </div>
           </> : screen === "difficulty" ? <>
             <h2 className="menu-heading mb-5 text-center text-xl">Choose difficulty</h2>
             {(["easy", "medium", "hard", "nightmare", "extreme", "deathwish"] as const).map((level) => <Button key={level} variant={level === "nightmare" ? "menuGold" : "menu"} className={`w-full ${level === "extreme" ? "extreme-difficulty-button" : level === "deathwish" ? "deathwish-difficulty-button" : ""}`} onClick={() => { setDifficulty(level); setScreen("ai"); }}>{level === "extreme" ? "EXTREME" : level === "deathwish" ? "DEATH WISH" : level}</Button>)}
