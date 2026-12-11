@@ -122,6 +122,28 @@ export type Database = {
         }
         Relationships: []
       }
+      player_card_cosmetics: {
+        Row: {
+          equipped_skin: string
+          owned_skins: string[]
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          equipped_skin?: string
+          owned_skins?: string[]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          equipped_skin?: string
+          owned_skins?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       player_progress: {
         Row: {
           chips: number
@@ -156,24 +178,25 @@ export type Database = {
         }
         Relationships: []
       }
-      player_card_cosmetics: {
+      player_recovery_codes: {
         Row: {
-          equipped_skin: string
-          owned_skins: string[]
-          updated_at: string
-          user_id: string
+          code_hash: string
+          created_at: string
+          redeemed_at: string | null
+          redeemed_by: string | null
         }
+        ComputedFields: never
         Insert: {
-          equipped_skin?: string
-          owned_skins?: string[]
-          updated_at?: string
-          user_id: string
+          code_hash: string
+          created_at?: string
+          redeemed_at?: string | null
+          redeemed_by?: string | null
         }
         Update: {
-          equipped_skin?: string
-          owned_skins?: string[]
-          updated_at?: string
-          user_id?: string
+          code_hash?: string
+          created_at?: string
+          redeemed_at?: string | null
+          redeemed_by?: string | null
         }
         Relationships: []
       }
@@ -182,13 +205,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      equip_card_skin: {
+        Args: { p_skin_id: string; p_user_id: string }
+        Returns: string
+      }
       purchase_card_skin: {
         Args: { p_price: number; p_skin_id: string; p_user_id: string }
         Returns: Json
       }
-      equip_card_skin: {
-        Args: { p_skin_id: string; p_user_id: string }
-        Returns: string
+      redeem_recovery_code: {
+        Args: { p_code_hash: string; p_user_id: string }
+        Returns: Json
       }
     }
     Enums: {
