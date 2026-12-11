@@ -8,7 +8,7 @@ export const redeemRecoveryCode = createServerFn({ method: "POST" })
     const request = getRequest();
     const { authenticateRequest } = await import("@/integrations/supabase/auth-factory.server");
     const auth = await authenticateRequest(request);
-    const email = typeof auth?.claims.email === "string" ? auth.claims.email.trim() : "";
+    const email = typeof auth?.claims["email"] === "string" ? auth.claims["email"].trim() : "";
     if (!auth || !email.includes("@")) throw new Error("Sign in with Google before redeeming a code.");
     setResponseHeader("Cache-Control", "private, no-store");
     const normalized = data.code.toUpperCase().replace(/\s/g, "");
@@ -21,5 +21,6 @@ export const redeemRecoveryCode = createServerFn({ method: "POST" })
       if (error.message.includes("INVALID_RECOVERY_CODE")) throw new Error("That code is not valid.");
       throw new Error("Could not redeem the code. Please try again.");
     }
-    return { chips: Number(result?.chips ?? 0), lives: Number(result?.lives ?? 0) };
+    const redeemed = (result ?? {}) as { chips?: number; lives?: number };
+    return { chips: Number(redeemed.chips ?? 0), lives: Number(redeemed.lives ?? 0) };
   });
