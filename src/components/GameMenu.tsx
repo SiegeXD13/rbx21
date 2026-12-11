@@ -78,6 +78,7 @@ export default function GameMenu() {
         setOwnedCardSkins(purchased.ownedSkins);
         setMenuProgress((current) => ({ ...current, trophies: purchased.trophies }));
         localStorage.setItem("story-trophies", String(purchased.trophies));
+        return;
       }
       const equipped = await equipSkin({ data: { skinId: skinId as "classic" | "royal-blue" | "green" | "stained-glass" } });
       setEquippedCardSkin(equipped.equippedSkin);
