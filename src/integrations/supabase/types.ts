@@ -156,12 +156,40 @@ export type Database = {
         }
         Relationships: []
       }
+      player_card_cosmetics: {
+        Row: {
+          equipped_skin: string
+          owned_skins: string[]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          equipped_skin?: string
+          owned_skins?: string[]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          equipped_skin?: string
+          owned_skins?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      purchase_card_skin: {
+        Args: { p_price: number; p_skin_id: string; p_user_id: string }
+        Returns: Json
+      }
+      equip_card_skin: {
+        Args: { p_skin_id: string; p_user_id: string }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
