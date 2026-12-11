@@ -1173,3 +1173,10 @@
 @media (prefers-reduced-motion: reduce) {
   .game-menu .menu-panel button.deathwish-difficulty-button { animation: none; }
 }
+
+
+/* Cosmetic card decks: recolour the existing deck artwork while preserving its ornate pattern. */
+.card-back-royal-blue { filter: hue-rotate(145deg) saturate(1.18); }
+.card-back-green { filter: hue-rotate(82deg) saturate(1.25); }
+.card-number-blue { color: #2563c7 !important; }
+.card-number-green { color: #16834f !important; }
