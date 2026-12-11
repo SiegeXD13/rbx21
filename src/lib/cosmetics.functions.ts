@@ -40,7 +40,8 @@ export const purchaseCardSkin = createServerFn({ method: "POST" })
     });
     if (error) {
       if (error.message.includes("NOT_ENOUGH_TROPHIES")) throw new Error("You don't have enough trophies for that card skin.");
-      throw new Error("Couldn't purchase that card skin. Please try again.");
+      console.error("[Card cosmetics] purchase_card_skin RPC failed:", { code: error.code, message: error.message, details: error.details, hint: error.hint });
+      throw new Error(`Card shop database error (${error.code ?? "unknown"}): ${error.message}`);
     }
     const purchased = result as { trophies: number; owned_skins: string[]; already_owned: boolean };
     return { trophies: purchased.trophies, ownedSkins: purchased.owned_skins, alreadyOwned: purchased.already_owned };
