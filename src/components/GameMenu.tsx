@@ -9,6 +9,7 @@ import TwentyOne from "./TwentyOne";
 import StoryMode from "./StoryMode";
 import AccountBar from "./AccountBar";
 import { equipCardSkin, getCardCosmetics, purchaseCardSkin } from "../lib/cosmetics.functions";
+import { redeemRecoveryCode } from "../lib/recovery.functions";
 import { actInRoom, createRoom, joinRoom, listPublicRooms, readRoom } from "../lib/rooms.functions";
 import type { Difficulty } from "../lib/twentyone";
 import type { RoomAction, RoomView } from "../lib/room-game";
@@ -30,9 +31,15 @@ export default function GameMenu() {
   const [equippedCardSkin, setEquippedCardSkin] = useState("classic");
   const [cosmeticsBusy, setCosmeticsBusy] = useState(false);
   const [cosmeticsError, setCosmeticsError] = useState("");
+  const [recoveryOpen, setRecoveryOpen] = useState(false);
+  const [recoveryCode, setRecoveryCode] = useState("");
+  const [recoveryBusy, setRecoveryBusy] = useState(false);
+  const [recoveryMessage, setRecoveryMessage] = useState("");
+  const [recoveryError, setRecoveryError] = useState("");
   const loadCardCosmetics = useServerFn(getCardCosmetics);
   const buyCardSkin = useServerFn(purchaseCardSkin);
   const equipSkin = useServerFn(equipCardSkin);
+  const redeemCode = useServerFn(redeemRecoveryCode);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [feedbackType, setFeedbackType] = useState<"Bug report" | "Recommendation">("Bug report");
   const [feedbackText, setFeedbackText] = useState("");
@@ -206,7 +213,43 @@ export default function GameMenu() {
       {adminReportsOpen && isAdmin && <FeedbackAdminPanel onClose={() => setAdminReportsOpen(false)} />}
       <button
         type="button"
-        onClick={() => setFeedbackOpen(true)}
+        onClick={() => { setRecoveryOpen(true); setRecoveryMessage(""); setRecoveryError(""); }}
+        className="fixed bottom-4 right-4 z-40 rounded-md border border-[#b99a5c] bg-[#171411]/95 px-3 py-2 text-xs tracking-wide text-[#ead9b5] shadow-lg transition hover:bg-[#30271b] sm:bottom-6 sm:right-6 sm:text-sm"
+        style={{ fontFamily: '"Rye", Georgia, serif' }}
+      >
+        Redeem Code
+      </button>
+      {recoveryOpen && (
+        <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" onClick={() => { if (!recoveryBusy) setRecoveryOpen(false); }} role="presentation">
+          <section role="dialog" aria-modal="true" aria-labelledby="recovery-code-title" className="w-full max-w-sm rounded-xl border border-[#b99a5c] bg-[#171411] p-5 text-[#ead9b5] shadow-2xl" onClick={(event) => event.stopPropagation()}>
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h2 id="recovery-code-title" className="text-xl tracking-wide text-[#e2bd78]" style={{ fontFamily: '"Rye", Georgia, serif' }}>Redeem Code</h2>
+              <button type="button" disabled={recoveryBusy} onClick={() => setRecoveryOpen(false)} className="rounded px-2 py-1 text-menu-muted hover:text-[#ead9b5]" aria-label="Close">✕</button>
+            </div>
+            <p className="mb-3 text-sm text-menu-muted">Enter a one-time code to claim its reward. You must be signed in.</p>
+            <form className="space-y-3" onSubmit={async (event) => {
+              event.preventDefault();
+              if (recoveryBusy || !recoveryCode.trim()) return;
+              setRecoveryBusy(true); setRecoveryError(""); setRecoveryMessage("");
+              try {
+                const result = await redeemCode({ data: { code: recoveryCode.trim() } });
+                setRecoveryMessage("Code redeemed! Your balance is now " + result.chips.toLocaleString() + " credits and " + result.lives.toLocaleString() + " lives.");
+                setRecoveryCode("");
+              } catch (e) {
+                setRecoveryError(e instanceof Error ? e.message : "Could not redeem that code. Please try again.");
+              } finally { setRecoveryBusy(false); }
+            }}>
+              <input aria-label="Redemption code" value={recoveryCode} onChange={(event) => setRecoveryCode(event.target.value.toUpperCase().replace(/\s/g, "").slice(0, 40))} autoComplete="off" spellCheck={false} placeholder="ENTER CODE" className="h-12 w-full rounded-md border border-accent/40 bg-black/40 px-3 text-center font-mono text-lg tracking-wider text-[#ead9b5] outline-none focus:border-[#e2bd78]" />
+              {recoveryError && <p role="alert" className="text-center text-sm text-primary">{recoveryError}</p>}
+              {recoveryMessage && <p role="status" className="text-center text-sm text-[#9bd49b]">{recoveryMessage}</p>}
+              <Button type="submit" variant="menuGold" className="w-full" disabled={recoveryBusy || !recoveryCode.trim()}>{recoveryBusy ? "Redeeming..." : "Redeem"}</Button>
+            </form>
+          </section>
+        </div>
+      )}
+      <button
+        type="button"
+        onClick={() => setFeedbackOpen(true)
         className="fixed left-4 top-4 z-40 rounded-md border border-[#b99a5c] bg-[#171411]/95 px-3 py-2 text-xs tracking-wide text-[#ead9b5] shadow-lg transition hover:bg-[#30271b] sm:left-6 sm:top-6 sm:text-sm"
         style={{ fontFamily: '"Rye", Georgia, serif' }}
       >
