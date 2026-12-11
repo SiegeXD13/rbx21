@@ -19,7 +19,7 @@ export const getCardCosmetics = createServerFn({ method: "GET" }).handler(async 
   const auth = await requirePlayer();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const [{ data: cosmetics, error: cosmeticsError }, { data: progress, error: progressError }] = await Promise.all([
-    supabaseAdmin.from("player_card_cosmetics").select("owned_skins,equipped_skin").eq("user_id", auth.userId).maybeSingle(),
+    supabaseAdmin.from("player_card_skins").select("owned_skins,equipped_skin").eq("user_id", auth.userId).maybeSingle(),
     supabaseAdmin.from("player_progress").select("trophies").eq("user_id", auth.userId).maybeSingle(),
   ]);
   if (cosmeticsError || progressError) throw new Error("Couldn't load your card collection. Please try again.");
@@ -35,7 +35,7 @@ export const purchaseCardSkin = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const auth = await requirePlayer();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: result, error } = await supabaseAdmin.rpc("purchase_card_skin", {
+    const { data: result, error } = await supabaseAdmin.rpc("purchase_player_card_skin", {
       p_user_id: auth.userId, p_skin_id: data.skinId, p_price: prices[data.skinId],
     });
     if (error) {
@@ -52,7 +52,7 @@ export const equipCardSkin = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const auth = await requirePlayer();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: result, error } = await supabaseAdmin.rpc("equip_card_skin", {
+    const { data: result, error } = await supabaseAdmin.rpc("equip_player_card_skin", {
       p_user_id: auth.userId, p_skin_id: data.skinId,
     });
     if (error) {

@@ -144,6 +144,28 @@ export type Database = {
         }
         Relationships: []
       }
+      player_card_skins: {
+        Row: {
+          equipped_skin: string
+          owned_skins: string[]
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          equipped_skin?: string
+          owned_skins?: string[]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          equipped_skin?: string
+          owned_skins?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       player_progress: {
         Row: {
           chips: number
@@ -209,7 +231,15 @@ export type Database = {
         Args: { p_skin_id: string; p_user_id: string }
         Returns: string
       }
+      equip_player_card_skin: {
+        Args: { p_skin_id: string; p_user_id: string }
+        Returns: string
+      }
       purchase_card_skin: {
+        Args: { p_price: number; p_skin_id: string; p_user_id: string }
+        Returns: Json
+      }
+      purchase_player_card_skin: {
         Args: { p_price: number; p_skin_id: string; p_user_id: string }
         Returns: Json
       }
