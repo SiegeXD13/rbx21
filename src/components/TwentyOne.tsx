@@ -31,15 +31,8 @@ function GameOverScene({ won, onRestart, onRematch, busy, multiplayer, storyMode
   );
 }
 
-function Card({ value, hidden, from }: { value: number; hidden?: boolean; from: "up" | "down" }) {
+function Card({ value, hidden, from, skin = "classic" }: { value: number; hidden?: boolean; from: "up" | "down"; skin?: string }) {
   const tilt = ((value * 37) % 7) - 3;
-  const [skin, setSkin] = useState("classic");
-  useEffect(() => {
-    const readSkin = () => setSkin(localStorage.getItem("equipped-card-skin") || "classic");
-    readSkin();
-    window.addEventListener("storage", readSkin);
-    return () => window.removeEventListener("storage", readSkin);
-  }, []);
   const skinClass = skin === "royal-blue" ? "card-skin-royal-blue" : skin === "green" ? "card-skin-green" : skin === "stained-glass" ? "card-skin-stained-glass" : "";
   const numberClass = skin === "royal-blue" ? "card-number-blue" : skin === "green" ? "card-number-green" : skin === "stained-glass" ? (value <= 5 ? "card-number-stained-blue" : "card-number-stained-red") : "";
   return (
@@ -202,7 +195,9 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
     window.addEventListener("storage", readEquippedCardSkin);
     return () => window.removeEventListener("storage", readEquippedCardSkin);
   }, []);
-  const deckSkinClass = equippedCardSkin === "royal-blue" ? "card-skin-royal-blue" : equippedCardSkin === "green" ? "card-skin-green" : "";
+  const playerSkin = room?.playerCardSkin ?? equippedCardSkin;
+  const opponentSkin = room?.opponentCardSkin ?? "classic";
+  const deckSkinClass = playerSkin === "royal-blue" ? "card-skin-royal-blue" : playerSkin === "green" ? "card-skin-green" : playerSkin === "stained-glass" ? "card-skin-stained-glass" : "";
   const s = room?.state ?? localState;
   const opponent = room ? "Opponent" : "Hoffman";
   useEffect(() => {
@@ -462,7 +457,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
           </div>
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 gap-2 overflow-x-auto p-3">
-              {s.ai.cards.map((c, i) => <Card key={`${s.round}-${i}-${c}`} value={c} hidden={i === 0 && !reveal} from="down" />)}
+              {s.ai.cards.map((c, i) => <Card key={`${s.round}-${i}-${c}`} value={c} hidden={i === 0 && !reveal} from="down" skin={opponentSkin} />)}
             </div>
             <BigTotal value={reveal ? String(total(s.ai)) : `?+${aiVisible}`} score={reveal ? total(s.ai) : null} target={s.target} label={opponent} />
           </div>
@@ -498,7 +493,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
                       className={`relative shrink-0 ${i >= 5 ? "-mt-12 sm:-mt-14" : ""}`}
                       style={{ zIndex: i >= 5 ? 10 + i : 1 + i }}
                     >
-                      <Card value={c} from="up" />
+                      <Card value={c} from="up" skin={playerSkin} />
                     </div>
                   ))}
                 </div>
