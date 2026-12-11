@@ -233,7 +233,14 @@ export default function GameMenu() {
               setRecoveryBusy(true); setRecoveryError(""); setRecoveryMessage("");
               try {
                 const result = await redeemCode({ data: { code: recoveryCode.trim() } });
-                setRecoveryMessage("Code redeemed! Your balance is now " + result.chips.toLocaleString() + " credits and " + result.lives.toLocaleString() + " lives.");
+                localStorage.setItem("story-trophies", String(result.trophies));
+                setMenuProgress((current) => ({ ...current, trophies: result.trophies }));
+                const rewards = [
+                  result.rewardTrophies ? result.rewardTrophies.toLocaleString() + " trophies" : "",
+                  result.rewardChips ? result.rewardChips.toLocaleString() + " credits" : "",
+                  result.rewardLives ? result.rewardLives.toLocaleString() + " lives" : "",
+                ].filter(Boolean).join(" and ");
+                setRecoveryMessage("Code redeemed! You received " + rewards + ". Your trophy balance is now " + result.trophies.toLocaleString() + ".");
                 setRecoveryCode("");
               } catch (e) {
                 setRecoveryError(e instanceof Error ? e.message : "Could not redeem that code. Please try again.");
