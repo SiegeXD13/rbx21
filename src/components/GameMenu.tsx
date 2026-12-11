@@ -245,7 +245,7 @@ export default function GameMenu() {
               <h2 className="menu-heading text-xl">Card Cosmetics</h2>
               <span className="rounded-md border border-accent/30 bg-black/25 px-3 py-1 text-sm text-[#e8c77f]">🏆 {menuProgress.trophies}</span>
             </div>
-            <p className="mb-4 text-center text-xs text-menu-muted">Each deck changes the card backs and the numbers on the card fronts.</p>
+            <p className="mb-4 text-center text-xs text-menu-muted">Same exact cards and artwork as the original deck, recoloured blue or green.</p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {([
                 { id: "royal-blue", name: "Royal Blue", color: "#174a9c", number: "#174a9c" },
@@ -256,10 +256,10 @@ export default function GameMenu() {
                 return <section key={skin.id} className="rounded-lg border border-accent/30 bg-black/25 p-3">
                   <h3 className="mb-3 text-center font-semibold tracking-wide text-[#ead9b5]">{skin.name}</h3>
                   <div className="flex items-center justify-center gap-3">
-                    <div className="worn-card flex h-28 w-[4.5rem] flex-col items-center justify-center rounded-md text-3xl font-bold" style={{ ["--tilt" as string]: "0deg", color: skin.number }}>
-                      <span>21</span><span className="text-sm">♠ ♥</span>
+                    <div className={`worn-card flex h-28 w-[4.5rem] flex-col items-center justify-center rounded-md text-3xl font-bold ${skin.id === "royal-blue" ? "card-number-blue" : "card-number-green"}`} style={{ ["--tilt" as string]: "0deg" }}>
+                      <span>21</span>
                     </div>
-                    <div className={`card-back card-back-${skin.id} h-28 w-[4.5rem] rounded-md`} aria-label={`${skin.name} card back preview`} />
+                    <div className={`worn-card card-back h-28 w-[4.5rem] rounded-md ${skin.id === "royal-blue" ? "card-skin-royal-blue" : "card-skin-green"}`} aria-label={`${skin.name} card back preview`} />
                   </div>
                   <p className="my-3 text-center text-[11px] uppercase tracking-widest text-menu-muted">Front <span className="mx-2">·</span> Back</p>
                   <Button variant={equipped ? "menuGold" : "menu"} className="w-full" disabled={!owned && menuProgress.trophies < 20} onClick={() => purchaseOrEquipCardSkin(skin.id)}>
