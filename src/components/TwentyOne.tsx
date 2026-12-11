@@ -40,14 +40,15 @@ function Card({ value, hidden, from }: { value: number; hidden?: boolean; from: 
     window.addEventListener("storage", readSkin);
     return () => window.removeEventListener("storage", readSkin);
   }, []);
-  const skinClass = skin === "royal-blue" ? "card-skin-royal-blue" : skin === "green" ? "card-skin-green" : "";
+  const skinClass = skin === "royal-blue" ? "card-skin-royal-blue" : skin === "green" ? "card-skin-green" : skin === "stained-glass" ? "card-skin-stained-glass" : "";
+  const numberClass = skin === "royal-blue" ? "card-number-blue" : skin === "green" ? "card-number-green" : skin === "stained-glass" ? (value <= 5 ? "card-number-stained-blue" : "card-number-stained-red") : "";
   return (
     <div
       style={{ ["--tilt" as string]: `${tilt}deg` }}
       className={`${from === "up" ? "deal-from-up" : "deal-from-down"} ${hidden ? "" : "card-face-reveal"} card-3d worn-card relative flex h-24 w-16 shrink-0 items-center justify-center rounded-md text-3xl font-bold sm:h-28 sm:w-20 ${hidden ? `card-back ${skinClass} text-primary` : `${skinClass} text-card-foreground`}`}
     >
-      {hidden ? "" : <span className={skin === "classic" ? "" : skin === "royal-blue" ? "card-number-blue" : "card-number-green"}>{value}</span>}
-      {!hidden && <span className={`absolute top-1 left-1.5 text-xs opacity-70 ${skin === "royal-blue" ? "card-number-blue" : skin === "green" ? "card-number-green" : ""}`}>{value}</span>}
+      {hidden ? "" : <span className={numberClass}>{value}</span>}
+      {!hidden && <span className={`absolute top-1 left-1.5 text-xs opacity-70 ${numberClass}`}>{value}</span>}
     </div>
   );
 }
