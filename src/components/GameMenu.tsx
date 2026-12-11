@@ -263,8 +263,8 @@ export default function GameMenu() {
                     <div className={`worn-card card-back h-28 w-[4.5rem] rounded-md ${skin.id === "royal-blue" ? "card-skin-royal-blue" : skin.id === "green" ? "card-skin-green" : "card-skin-stained-glass"}`} aria-label={`${skin.name} card back preview`} />
                   </div>
                   <p className="my-3 text-center text-[11px] uppercase tracking-widest text-menu-muted">Front <span className="mx-2">·</span> Back</p>
-                  <Button variant={equipped ? "menuGold" : "menu"} className="w-full" disabled={!owned && menuProgress.trophies < 20} onClick={() => purchaseOrEquipCardSkin(skin.id)}>
-                    {equipped ? "Equipped" : owned ? "Equip" : "Buy · 20 Trophies"}
+                  <Button variant={equipped ? "menuGold" : "menu"} className="w-full" disabled={!owned && menuProgress.trophies < 400} onClick={() => purchaseOrEquipCardSkin(skin.id)}>
+                    {equipped ? "Equipped" : owned ? "Equip" : "Buy · 400 Trophies"}
                   </Button>
                 </section>;
               })}
