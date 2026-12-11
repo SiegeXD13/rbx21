@@ -21,6 +21,13 @@ export const redeemRecoveryCode = createServerFn({ method: "POST" })
       if (error.message.includes("INVALID_RECOVERY_CODE")) throw new Error("That code is not valid.");
       throw new Error("Could not redeem the code. Please try again.");
     }
-    const redeemed = (result ?? {}) as { chips?: number; lives?: number };
-    return { chips: Number(redeemed.chips ?? 0), lives: Number(redeemed.lives ?? 0) };
+    const redeemed = (result ?? {}) as { chips?: number; lives?: number; trophies?: number; reward_chips?: number; reward_lives?: number; reward_trophies?: number };
+    return {
+      chips: Number(redeemed.chips ?? 0),
+      lives: Number(redeemed.lives ?? 0),
+      trophies: Number(redeemed.trophies ?? 0),
+      rewardChips: Number(redeemed.reward_chips ?? 0),
+      rewardLives: Number(redeemed.reward_lives ?? 0),
+      rewardTrophies: Number(redeemed.reward_trophies ?? 0),
+    };
   });
