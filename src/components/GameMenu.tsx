@@ -92,13 +92,13 @@ export default function GameMenu() {
     setCosmeticsError("");
     try {
       if (!ownedCardSkins.includes(skinId)) {
-        const purchased = await buyCardSkin({ data: { skinId: skinId as "royal-blue" | "green" | "stained-glass" } });
+        const purchased = await buyCardSkin({ data: { skinId: skinId as "royal-blue" | "green" | "stained-glass" | "black-silver-gold" } });
         setOwnedCardSkins(purchased.ownedSkins);
         setMenuProgress((current) => ({ ...current, trophies: purchased.trophies }));
         localStorage.setItem("story-trophies", String(purchased.trophies));
         return;
       }
-      const equipped = await equipSkin({ data: { skinId: skinId as "classic" | "royal-blue" | "green" | "stained-glass" } });
+      const equipped = await equipSkin({ data: { skinId: skinId as "classic" | "royal-blue" | "green" | "stained-glass" | "black-silver-gold" } });
       setEquippedCardSkin(equipped.equippedSkin);
       localStorage.setItem("equipped-card-skin", equipped.equippedSkin);
     } catch (error) {
@@ -372,6 +372,7 @@ export default function GameMenu() {
                 { id: "royal-blue", name: "Royal Blue", color: "#174a9c", number: "#174a9c" },
                 { id: "green", name: "Emerald Green", color: "#176b43", number: "#176b43" },
                 { id: "stained-glass", name: "Stained Glass", color: "#a8434b", number: "#e56b72" },
+                { id: "black-silver-gold", name: "Obsidian Silver & Gold", color: "#111216", number: "#d8c28e" },
               ] as const).map((skin) => {
                 const owned = ownedCardSkins.includes(skin.id);
                 const equipped = equippedCardSkin === skin.id;
@@ -379,13 +380,13 @@ export default function GameMenu() {
                   <h3 className="mb-3 text-center font-semibold tracking-wide text-[#ead9b5]">{skin.name}</h3>
                   <div className="flex items-center justify-center gap-3">
                     <div className={`worn-card flex h-28 w-[4.5rem] flex-col items-center justify-center rounded-md text-3xl font-bold ${skin.id === "royal-blue" ? "card-number-blue" : skin.id === "green" ? "card-number-green" : "card-skin-stained-glass card-number-stained-red"}`} style={{ ["--tilt" as string]: "0deg" }}>
-                      <span>{skin.id === "stained-glass" ? "6" : "21"}</span>
+                      <span>{skin.id === "stained-glass" ? "6" : skin.id === "black-silver-gold" ? "8" : "21"}</span>
                     </div>
                     <div className={`worn-card card-back h-28 w-[4.5rem] rounded-md ${skin.id === "royal-blue" ? "card-skin-royal-blue" : skin.id === "green" ? "card-skin-green" : "card-skin-stained-glass"}`} aria-label={`${skin.name} card back preview`} />
                   </div>
                   <p className="my-3 text-center text-[11px] uppercase tracking-widest text-menu-muted">Front <span className="mx-2">·</span> Back</p>
-                  <Button variant={equipped ? "menuGold" : "menu"} className="w-full" disabled={!isSignedIn || cosmeticsBusy || (!owned && menuProgress.trophies < (skin.id === "stained-glass" ? 400 : 20))} onClick={() => void purchaseOrEquipCardSkin(skin.id)}>
-                    {cosmeticsBusy ? "Please wait..." : equipped ? "Equipped" : owned ? "Equip" : `Buy · ${skin.id === "stained-glass" ? 400 : 20} Trophies`}
+                  <Button variant={equipped ? "menuGold" : "menu"} className="w-full" disabled={!isSignedIn || cosmeticsBusy || (!owned && menuProgress.trophies < (skin.id === "stained-glass" || skin.id === "black-silver-gold" ? 400 : 20))} onClick={() => void purchaseOrEquipCardSkin(skin.id)}>
+                    {cosmeticsBusy ? "Please wait..." : equipped ? "Equipped" : owned ? "Equip" : `Buy · ${skin.id === "stained-glass" || skin.id === "black-silver-gold" ? 400 : 20} Trophies`}
                   </Button>
                 </section>;
               })}
