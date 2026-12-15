@@ -1239,3 +1239,74 @@
   background-position: center !important;
   background-size: 100% 100% !important;
 }
+
+
+/* Rich stained-glass card fronts: the value selects the glass colour. */
+.card-face-stained-blue,
+.card-face-stained-red {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 2px solid rgba(218, 210, 184, .9) !important;
+  box-shadow: inset 0 0 0 2px rgba(8, 12, 18, .9), inset 0 0 0 4px rgba(230, 220, 190, .55), 0 3px 9px rgba(0,0,0,.4) !important;
+}
+.card-face-stained-blue {
+  background-color: #102b50 !important;
+  background-image:
+    radial-gradient(ellipse at 50% 50%, rgba(116,205,245,.78) 0 5%, transparent 6%),
+    repeating-conic-gradient(from 22.5deg at 50% 50%, rgba(139,215,250,.9) 0 3deg, rgba(10,38,77,.9) 3deg 11deg, rgba(54,128,184,.9) 11deg 14deg, rgba(7,25,54,.95) 14deg 22.5deg),
+    radial-gradient(ellipse at 50% 50%, #347fb3, #102b50 68%) !important;
+}
+.card-face-stained-red {
+  background-color: #4b1420 !important;
+  background-image:
+    radial-gradient(ellipse at 50% 50%, rgba(255,195,145,.8) 0 5%, transparent 6%),
+    repeating-conic-gradient(from 22.5deg at 50% 50%, rgba(255,173,139,.92) 0 3deg, rgba(91,20,37,.95) 3deg 11deg, rgba(190,64,76,.92) 11deg 14deg, rgba(48,9,24,.98) 14deg 22.5deg),
+    radial-gradient(ellipse at 50% 50%, #a6384c, #4b1420 68%) !important;
+}
+.card-face-stained-blue::before,
+.card-face-stained-red::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(240,225,190,.9);
+  border-radius: 5px;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 10px, rgba(235,222,190,.22) 10px 11px, transparent 11px 20px),
+    repeating-linear-gradient(-45deg, transparent 0 10px, rgba(235,222,190,.2) 10px 11px, transparent 11px 20px);
+  box-shadow: inset 0 0 0 3px rgba(4,8,15,.55);
+  pointer-events: none;
+  z-index: -1;
+}
+.card-face-stained-blue > span,
+.card-face-stained-red > span { position: relative; z-index: 1; }
+
+/* Ornate stained-glass treatment shared by every trump card, including its pile back. */
+.trump-card-ornate,
+.trump-card-back-ornate {
+  isolation: isolate;
+  border: 2px solid rgba(224,211,177,.95) !important;
+  background-color: #17191c !important;
+  background-image:
+    radial-gradient(ellipse at 50% 50%, rgba(230,211,161,.28) 0 2%, transparent 3% 15%, rgba(230,211,161,.18) 16% 17%, transparent 18%),
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(198,180,139,.65) 0 1.2deg, transparent 1.2deg 7.5deg),
+    repeating-linear-gradient(45deg, transparent 0 13px, rgba(198,180,139,.25) 13px 14px, transparent 14px 27px),
+    repeating-linear-gradient(-45deg, transparent 0 13px, rgba(198,180,139,.22) 13px 14px, transparent 14px 27px),
+    radial-gradient(ellipse at center, #303238 0%, #111216 75%) !important;
+  box-shadow: inset 0 0 0 3px rgba(7,8,11,.95), inset 0 0 0 5px rgba(216,201,164,.55), 0 8px 24px rgba(0,0,0,.5) !important;
+}
+.trump-card-ornate::before,
+.trump-card-back-ornate::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(226,211,174,.85);
+  border-radius: 7px;
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 0 30%, rgba(226,211,174,.18) 31% 32%, transparent 33%),
+    repeating-radial-gradient(ellipse at 50% 50%, transparent 0 8px, rgba(226,211,174,.14) 8px 9px, transparent 9px 16px);
+  pointer-events: none;
+  z-index: -1;
+}
+.trump-card-ornate > *,
+.trump-card-back-ornate > * { position: relative; z-index: 1; }
