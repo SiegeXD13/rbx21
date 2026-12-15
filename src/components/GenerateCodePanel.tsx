@@ -33,9 +33,9 @@ export default function GenerateCodePanel({ onClose }: { onClose: () => void }) 
       }}>
         <div className="grid grid-cols-2 gap-3">{fields.map(([key, label]) => <label key={key} className="space-y-1 text-sm">
           <span>{label}</span>
-          <input type="number" min="0" max="1000000" step="1" required disabled={busy} value={rewards[key]} onChange={(e) => setRewards((current) => ({ ...current, [key]: Number(e.target.value) }))} className="h-11 w-full rounded-md border border-accent/40 bg-black/30 px-3 text-menu-ink" />
+          <input type="number" min="0" max="10000000000000" step="1" required disabled={busy} value={rewards[key]} onChange={(e) => setRewards((current) => ({ ...current, [key]: Number(e.target.value) }))} className="h-11 w-full rounded-md border border-accent/40 bg-black/30 px-3 text-menu-ink" />
         </label>)}</div>
-        <p className="text-xs text-menu-muted">0–1,000,000 per reward. Generate as many codes as you need.</p>
+        <p className="text-xs text-menu-muted">0–10,000,000,000,000 per reward. Generate as many codes as you need.</p>
         {error && <p role="alert" className="text-sm text-primary">{error}</p>}
         <Button variant="menuGold" type="submit" className="w-full" disabled={busy || !Object.values(rewards).some((v) => v > 0)}>{busy ? "Generating..." : "Generate Code"}</Button>
       </form>
