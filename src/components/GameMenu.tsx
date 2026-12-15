@@ -385,8 +385,8 @@ export default function GameMenu() {
                     <div className={`worn-card card-back h-28 w-[4.5rem] rounded-md ${skin.id === "royal-blue" ? "card-skin-royal-blue" : skin.id === "green" ? "card-skin-green" : "card-skin-stained-glass"}`} aria-label={`${skin.name} card back preview`} />
                   </div>
                   <p className="my-3 text-center text-[11px] uppercase tracking-widest text-menu-muted">Front <span className="mx-2">·</span> Back</p>
-                  <Button variant={equipped ? "menuGold" : "menu"} className="w-full" disabled={!isSignedIn || cosmeticsBusy || (!owned && menuProgress.trophies < (skin.id === "stained-glass" || skin.id === "black-silver-gold" ? 400 : 20))} onClick={() => void purchaseOrEquipCardSkin(skin.id)}>
-                    {cosmeticsBusy ? "Please wait..." : equipped ? "Equipped" : owned ? "Equip" : `Buy · ${skin.id === "stained-glass" || skin.id === "black-silver-gold" ? 400 : 20} Trophies`}
+                  <Button variant={equipped ? "menuGold" : "menu"} className="w-full" disabled={!isSignedIn || cosmeticsBusy || (!owned && menuProgress.trophies < (skin.id === "stained-glass" || skin.id === "black-silver-gold" ? 3000 : 20))} onClick={() => void purchaseOrEquipCardSkin(skin.id)}>
+                    {cosmeticsBusy ? "Please wait..." : equipped ? "Equipped" : owned ? "Equip" : `Buy · ${skin.id === "stained-glass" || skin.id === "black-silver-gold" ? 3000 : 20} Trophies`}
                   </Button>
                 </section>;
               })}
