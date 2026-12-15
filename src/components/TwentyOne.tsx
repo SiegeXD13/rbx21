@@ -344,7 +344,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
                     }}
                     className={`trump-card-face ${playerSkin === "black-silver-gold" ? "trump-card-black-silver-gold" : "trump-card-ornate"} deal-from-up worn-card relative flex h-[min(52vw,210px)] min-h-[150px] w-[min(31vw,138px)] min-w-[105px] shrink-0 flex-col items-center justify-between overflow-hidden rounded-lg p-2.5 text-card-foreground shadow-xl transition-all duration-300 hover:-translate-y-3 hover:scale-105 hover:shadow-[0_0_32px_rgba(225,181,91,0.42)] disabled:cursor-not-allowed disabled:opacity-70"
                     style={{ ["--tilt" as string]: "0deg" }}
-                    aria-label={`Select ${TRUMPS[id].name}`}
+                    aria-label={"Select " + TRUMPS[id].name}
                   >
                     <span className="self-start text-[9px] uppercase tracking-widest opacity-65">21 · Trump</span>
                     <TrumpSymbol id={id} className="trump-symbol-glow relative z-10 h-20 w-20 text-7xl leading-none text-primary" />
