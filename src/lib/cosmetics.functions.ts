@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest, setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 
-const prices = { "royal-blue": 20, green: 20, "stained-glass": 400 } as const;
+const prices = { "royal-blue": 20, green: 20, "stained-glass": 400, "black-silver-gold": 400 } as const;
 type SkinId = keyof typeof prices;
 
 async function requirePlayer() {
@@ -31,7 +31,7 @@ export const getCardCosmetics = createServerFn({ method: "GET" }).handler(async 
 });
 
 export const purchaseCardSkin = createServerFn({ method: "POST" })
-  .inputValidator((input) => z.object({ skinId: z.enum(["royal-blue", "green", "stained-glass"]) }).parse(input))
+  .inputValidator((input) => z.object({ skinId: z.enum(["royal-blue", "green", "stained-glass", "black-silver-gold"]) }).parse(input))
   .handler(async ({ data }) => {
     const auth = await requirePlayer();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -48,7 +48,7 @@ export const purchaseCardSkin = createServerFn({ method: "POST" })
   });
 
 export const equipCardSkin = createServerFn({ method: "POST" })
-  .inputValidator((input) => z.object({ skinId: z.enum(["classic", "royal-blue", "green", "stained-glass"]) }).parse(input))
+  .inputValidator((input) => z.object({ skinId: z.enum(["classic", "royal-blue", "green", "stained-glass", "black-silver-gold"]) }).parse(input))
   .handler(async ({ data }) => {
     const auth = await requirePlayer();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
