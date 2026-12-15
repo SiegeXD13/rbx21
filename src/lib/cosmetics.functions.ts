@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest, setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 
-const prices = { "royal-blue": 20, green: 20, "stained-glass": 400, "black-silver-gold": 400 } as const;
+const prices = { "royal-blue": 20, green: 20, "stained-glass": 400, "black-silver-gold": 3000 } as const;
 type SkinId = keyof typeof prices;
 
 async function requirePlayer() {
