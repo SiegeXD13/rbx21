@@ -3,10 +3,10 @@ import { z } from "zod";
 export const CODE_OWNER_ID = "dc468345-4cae-4ec7-9c9f-d28806cdf39a";
 const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 export const rewardSchema = z.object({
-  credits: z.number().int().min(0).max(1000000),
-  lives: z.number().int().min(0).max(1000000),
-  trophies: z.number().int().min(0).max(1000000),
-  xp: z.number().int().min(0).max(1000000),
+  credits: z.number().int().min(0).max(10000000000000),
+  lives: z.number().int().min(0).max(10000000000000),
+  trophies: z.number().int().min(0).max(10000000000000),
+  xp: z.number().int().min(0).max(10000000000000),
 }).refine((r) => r.credits + r.lives + r.trophies + r.xp > 0, "Choose at least one reward.");
 
 export function randomRewardCode() {
