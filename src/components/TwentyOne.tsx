@@ -33,9 +33,9 @@ function GameOverScene({ won, onRestart, onRematch, busy, multiplayer, storyMode
 
 function Card({ value, hidden, from, skin = "classic" }: { value: number; hidden?: boolean; from: "up" | "down"; skin?: string }) {
   const tilt = ((value * 37) % 7) - 3;
-  const skinClass = skin === "royal-blue" ? "card-skin-royal-blue" : skin === "green" ? "card-skin-green" : skin === "stained-glass" ? "card-skin-stained-glass" : "";
-  const numberClass = skin === "royal-blue" ? "card-number-blue" : skin === "green" ? "card-number-green" : skin === "stained-glass" ? (value <= 5 ? "card-number-stained-blue" : "card-number-stained-red") : "";
-  const stainedFaceClass = skin === "stained-glass" ? (value < 6 ? "card-face-stained-blue" : "card-face-stained-red") : "";
+  const skinClass = skin === "royal-blue" ? "card-skin-royal-blue" : skin === "green" ? "card-skin-green" : skin === "stained-glass" ? "card-skin-stained-glass" : skin === "black-silver-gold" ? "card-skin-black-silver-gold" : "";
+  const numberClass = skin === "royal-blue" ? "card-number-blue" : skin === "green" ? "card-number-green" : skin === "stained-glass" ? (value <= 5 ? "card-number-stained-blue" : "card-number-stained-red") : skin === "black-silver-gold" ? (value < 6 ? "card-number-black-silver" : "card-number-black-gold") : "";
+  const stainedFaceClass = skin === "stained-glass" ? (value < 6 ? "card-face-stained-blue" : "card-face-stained-red") : skin === "black-silver-gold" ? (value < 6 ? "card-face-black-silver" : "card-face-black-gold") : "";
   return (
     <div
       style={{ ["--tilt" as string]: `${tilt}deg` }}
@@ -342,7 +342,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
                       setSelectedTrump(i);
                       setTrumpFanOpen(false);
                     }}
-                    className="trump-card-face trump-card-ornate deal-from-up worn-card relative flex h-[min(52vw,210px)] min-h-[150px] w-[min(31vw,138px)] min-w-[105px] shrink-0 flex-col items-center justify-between overflow-hidden rounded-lg p-2.5 text-card-foreground shadow-xl transition-all duration-300 hover:-translate-y-3 hover:scale-105 hover:shadow-[0_0_32px_rgba(225,181,91,0.42)] disabled:cursor-not-allowed disabled:opacity-70"
+                    className={`trump-card-face ${playerSkin === "black-silver-gold" ? "trump-card-black-silver-gold" : "trump-card-ornate"} deal-from-up worn-card relative flex h-[min(52vw,210px)] min-h-[150px] w-[min(31vw,138px)] min-w-[105px] shrink-0 flex-col items-center justify-between overflow-hidden rounded-lg p-2.5 text-card-foreground shadow-xl transition-all duration-300 hover:-translate-y-3 hover:scale-105 hover:shadow-[0_0_32px_rgba(225,181,91,0.42)] disabled:cursor-not-allowed disabled:opacity-70"
                     style={{ ["--tilt" as string]: "0deg" }}
                     aria-label={`Select ${TRUMPS[id].name}`}
                   >
@@ -375,7 +375,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
                 if (room) onAction?.("trump", index);
                 else setS((current) => current ? playTrump(current, index) : current);
               }}
-              className="trump-card-face trump-card-ornate worn-card relative flex h-[min(72vw,390px)] w-[min(54vw,270px)] flex-col items-center justify-between overflow-hidden rounded-xl p-5 text-card-foreground shadow-2xl transition-transform duration-300 hover:scale-[1.03] disabled:cursor-not-allowed"
+              className={`trump-card-face ${playerSkin === "black-silver-gold" ? "trump-card-black-silver-gold" : "trump-card-ornate"} worn-card relative flex h-[min(72vw,390px)] w-[min(54vw,270px)] flex-col items-center justify-between overflow-hidden rounded-xl p-5 text-card-foreground shadow-2xl transition-transform duration-300 hover:scale-[1.03] disabled:cursor-not-allowed"
               style={{ ["--tilt" as string]: "0deg" }}
               aria-label={`Use ${TRUMPS[s.player.trumps[selectedTrump]].name}`}
             >
@@ -424,7 +424,7 @@ export default function TwentyOne({ difficulty = "medium", room, busy = false, o
                   return (
                     <span
                       key={`pile-${id}-${i}`}
-                      className="trump-card-back trump-card-back-ornate worn-card absolute bottom-0 left-1/2 flex h-[104px] w-[72px] -translate-x-1/2 flex-col items-center justify-between rounded-lg border border-[#d6c49c] px-1.5 py-2 text-card-foreground shadow-xl transition-all duration-300"
+                      className={`trump-card-back ${playerSkin === "black-silver-gold" ? "trump-card-black-silver-gold" : "trump-card-back-ornate"} worn-card absolute bottom-0 left-1/2 flex h-[104px] w-[72px] -translate-x-1/2 flex-col items-center justify-between rounded-lg border border-[#d6c49c] px-1.5 py-2 text-card-foreground shadow-xl transition-all duration-300"
                       style={{ marginLeft: `${(i - (shown.length - 1) / 2) * 23}px`, transform: `translateX(-50%) rotate(${tilt}deg)`, ["--tilt" as string]: "0deg" }}
                     >
                       <span className="text-[9px] uppercase opacity-60">21</span>
