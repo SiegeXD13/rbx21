@@ -35,3 +35,6 @@ use the editor.
 - Keep multiplayer state authoritative in server-only room storage; authenticate guest seats with hashed HttpOnly cookies, return only roomPlayerView projections, and use version-checked updates to prevent conflicting moves. No direct browser table grants are allowed for hidden game state.
 - GameMenu owns mode selection and room synchronization; TwentyOne renders either local AI state or a caller-scoped room view, never running AI or local actions in multiplayer.
 - Read menu progress from browser storage only after hydration; signed-in server rendering must never access localStorage.
+- Reward-code generation verifies the protected admin role and the designated owner's stable Lovable Auth ID server-side; never authorize it with an email or UI visibility alone.
+- Store reward codes as hashes with private server-only access, and redeem via a row-locking transaction that updates every balance and consumes the code together; this prevents duplicate rewards across devices.
+- Keep code-generation schemas and normalization in the client-safe reward-codes module and privileged calls in reward-codes.functions; this shares validation without exposing private storage.

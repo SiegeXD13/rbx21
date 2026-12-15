@@ -4,6 +4,8 @@ import { ArrowLeft, Check, Copy, LoaderCircle, LockKeyhole } from "lucide-react"
 import { Button } from "./ui/button";
 import { lovable } from "@/integrations/lovable-client";
 import FeedbackAdminPanel from "./FeedbackAdminPanel";
+import GenerateCodePanel from "./GenerateCodePanel";
+import { getCodeAdminAccess } from "@/lib/reward-codes.functions";
 import { submitFeedback } from "@/lib/feedback.functions";
 import TwentyOne from "./TwentyOne";
 import StoryMode from "./StoryMode";
@@ -47,8 +49,10 @@ export default function GameMenu() {
   const [feedbackMessage, setFeedbackMessage] = useState("");
   const [feedbackError, setFeedbackError] = useState("");
   const [adminReportsOpen, setAdminReportsOpen] = useState(false);
+  const [generateCodeOpen, setGenerateCodeOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const checkAdmin = useServerFn(getCodeAdminAccess);
   const { data: session } = lovable.auth.useSession();
-  const isAdmin = session?.user?.email?.toLowerCase() === "siegexd13@gmail.com";
   const isSignedIn = Boolean(session?.user);
   const sendFeedback = useServerFn(submitFeedback);
   const create = useServerFn(createRoom);
@@ -56,6 +60,13 @@ export default function GameMenu() {
   const read = useServerFn(readRoom);
   const listPublic = useServerFn(listPublicRooms);
   const act = useServerFn(actInRoom);
+
+  useEffect(() => {
+    let cancelled = false;
+    setIsAdmin(false);
+    if (session?.user) void checkAdmin().then((allowed) => { if (!cancelled) setIsAdmin(allowed); }).catch(() => { if (!cancelled) setIsAdmin(false); });
+    return () => { cancelled = true; };
+  }, [session?.user?.id, checkAdmin]);
 
   useEffect(() => {
     if (screen !== "cosmetics" || !isSignedIn) return;
@@ -210,6 +221,8 @@ export default function GameMenu() {
     <main className="game-menu min-h-dvh bg-menu-background font-display text-menu-ink">
       <AccountBar />
       {isAdmin && <button type="button" onClick={() => setAdminReportsOpen(true)} className="fixed right-4 top-16 z-40 rounded-md border border-[#b99a5c] bg-[#171411]/95 px-3 py-2 text-xs tracking-wide text-[#ead9b5] shadow-lg transition hover:bg-[#30271b] sm:right-6 sm:top-16 sm:text-sm" style={{ fontFamily: '"Rye", Georgia, serif' }}>Admin Reports</button>}
+      {isAdmin && <button type="button" onClick={() => setGenerateCodeOpen(true)} className="fixed right-4 top-28 z-40 rounded-md border border-accent bg-menu-background px-3 py-2 text-xs tracking-wide text-menu-ink shadow-lg sm:right-6 sm:text-sm">Generate Code</button>}
+      {generateCodeOpen && isAdmin && <GenerateCodePanel onClose={() => setGenerateCodeOpen(false)} />}
       {adminReportsOpen && isAdmin && <FeedbackAdminPanel onClose={() => setAdminReportsOpen(false)} />}
       <button
         type="button"
@@ -234,11 +247,15 @@ export default function GameMenu() {
               try {
                 const result = await redeemCode({ data: { code: recoveryCode.trim() } });
                 localStorage.setItem("story-trophies", String(result.trophies));
-                setMenuProgress((current) => ({ ...current, trophies: result.trophies }));
+                localStorage.setItem("story-xp", String(result.xp));
+                localStorage.setItem("story-chips", String(result.chips));
+                localStorage.setItem("story-lives", String(result.lives));
+                setMenuProgress({ xp: result.xp, trophies: result.trophies });
                 const rewards = [
                   result.rewardTrophies ? result.rewardTrophies.toLocaleString() + " trophies" : "",
                   result.rewardChips ? result.rewardChips.toLocaleString() + " credits" : "",
                   result.rewardLives ? result.rewardLives.toLocaleString() + " lives" : "",
+                  result.rewardXp ? result.rewardXp.toLocaleString() + " XP" : "",
                 ].filter(Boolean).join(" and ");
                 setRecoveryMessage("Code redeemed! You received " + rewards + ". Your trophy balance is now " + result.trophies.toLocaleString() + ".");
                 setRecoveryCode("");

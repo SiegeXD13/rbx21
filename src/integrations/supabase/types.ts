@@ -222,6 +222,59 @@ export type Database = {
         }
         Relationships: []
       }
+      reward_codes: {
+        Row: {
+          code_hash: string
+          created_at: string
+          created_by: string
+          credits: number
+          lives: number
+          redeemed_at: string | null
+          redeemed_by: string | null
+          trophies: number
+          xp: number
+        }
+        ComputedFields: never
+        Insert: {
+          code_hash: string
+          created_at?: string
+          created_by: string
+          credits?: number
+          lives?: number
+          redeemed_at?: string | null
+          redeemed_by?: string | null
+          trophies?: number
+          xp?: number
+        }
+        Update: {
+          code_hash?: string
+          created_at?: string
+          created_by?: string
+          credits?: number
+          lives?: number
+          redeemed_at?: string | null
+          redeemed_by?: string | null
+          trophies?: number
+          xp?: number
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -235,6 +288,13 @@ export type Database = {
         Args: { p_skin_id: string; p_user_id: string }
         Returns: string
       }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       purchase_card_skin: {
         Args: { p_price: number; p_skin_id: string; p_user_id: string }
         Returns: Json
@@ -247,9 +307,13 @@ export type Database = {
         Args: { p_code_hash: string; p_user_id: string }
         Returns: Json
       }
+      redeem_reward_code: {
+        Args: { p_code_hash: string; p_user_id: string }
+        Returns: Json
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -376,6 +440,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin"],
+    },
   },
 } as const

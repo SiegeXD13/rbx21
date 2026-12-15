@@ -8,3 +8,8 @@
 - [x] Restore missing room storage fields and resolve room build errors.
 - [x] Keep room seats private and verify public listings, private codes, joining, and synchronized moves.
 - [x] Run room regression tests and check the preview.
+
+# Admin reward codes
+- [x] Add owner-only generation and atomic one-time redemption with all four rewards.
+- [x] Connect generation and redemption controls and refresh player balances.
+- [x] Test authorization, rewards, repeated redemption, and the running app.
