@@ -21,8 +21,8 @@ export const getPlayerProgress = createServerFn({ method: "GET" }).handler(async
 });
 export const savePlayerProgress = createServerFn({ method: "POST" })
   .inputValidator((input) => z.object({
-    xp: z.number().int().min(0).max(10000000), trophies: z.number().int().min(0).max(10000000),
-    chips: z.number().int().min(0).max(1000000000), lives: z.number().int().min(0).max(10000),
+    xp: z.number().int().min(0).max(10000000000000), trophies: z.number().int().min(0).max(10000000000000),
+    chips: z.number().int().min(0).max(10000000000000), lives: z.number().int().min(0).max(10000000000000),
     completed: z.array(z.string().max(200)).max(500), cityIndex: z.number().int().min(0).max(5),
   }).parse(input))
   .handler(async ({ data }) => {
