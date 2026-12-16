@@ -43,6 +43,13 @@
       "when": 1797326513032,
       "tag": "0005_admin_reward_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797407395514,
+      "tag": "0006_big_balances_and_generic_skins",
+      "breakpoints": true
     }
   ]
 }

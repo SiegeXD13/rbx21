@@ -169,34 +169,46 @@ export type Database = {
       player_progress: {
         Row: {
           chips: number
+          chips_total: number
           city_index: number
           completed: string[]
           lives: number
+          lives_total: number
           trophies: number
+          trophies_total: number
           updated_at: string
           user_id: string
           xp: number
+          xp_total: number
         }
         ComputedFields: never
         Insert: {
           chips?: number
+          chips_total?: number
           city_index?: number
           completed?: string[]
           lives?: number
+          lives_total?: number
           trophies?: number
+          trophies_total?: number
           updated_at?: string
           user_id: string
           xp?: number
+          xp_total?: number
         }
         Update: {
           chips?: number
+          chips_total?: number
           city_index?: number
           completed?: string[]
           lives?: number
+          lives_total?: number
           trophies?: number
+          trophies_total?: number
           updated_at?: string
           user_id?: string
           xp?: number
+          xp_total?: number
         }
         Relationships: []
       }
@@ -228,11 +240,15 @@ export type Database = {
           created_at: string
           created_by: string
           credits: number
+          credits_amount: number
           lives: number
+          lives_amount: number
           redeemed_at: string | null
           redeemed_by: string | null
           trophies: number
+          trophies_amount: number
           xp: number
+          xp_amount: number
         }
         ComputedFields: never
         Insert: {
@@ -240,22 +256,30 @@ export type Database = {
           created_at?: string
           created_by: string
           credits?: number
+          credits_amount?: number
           lives?: number
+          lives_amount?: number
           redeemed_at?: string | null
           redeemed_by?: string | null
           trophies?: number
+          trophies_amount?: number
           xp?: number
+          xp_amount?: number
         }
         Update: {
           code_hash?: string
           created_at?: string
           created_by?: string
           credits?: number
+          credits_amount?: number
           lives?: number
+          lives_amount?: number
           redeemed_at?: string | null
           redeemed_by?: string | null
           trophies?: number
+          trophies_amount?: number
           xp?: number
+          xp_amount?: number
         }
         Relationships: []
       }
@@ -280,6 +304,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      buy_card_skin: {
+        Args: { p_price: number; p_skin_id: string; p_user_id: string }
+        Returns: Json
+      }
       equip_card_skin: {
         Args: { p_skin_id: string; p_user_id: string }
         Returns: string
@@ -310,6 +338,10 @@ export type Database = {
       redeem_reward_code: {
         Args: { p_code_hash: string; p_user_id: string }
         Returns: Json
+      }
+      wear_card_skin: {
+        Args: { p_skin_id: string; p_user_id: string }
+        Returns: string
       }
     }
     Enums: {
