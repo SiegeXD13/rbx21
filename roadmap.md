@@ -13,3 +13,8 @@
 - [x] Add owner-only generation and atomic one-time redemption with all four rewards.
 - [x] Connect generation and redemption controls and refresh player balances.
 - [x] Test authorization, rewards, repeated redemption, and the running app.
+
+# Repair large reward amounts
+- [ ] Generate using the 10-trillion storage fields.
+- [ ] Keep full balances when loading, saving, and spending rewards.
+- [ ] Test the maximum and verify the owner’s generator in the preview.
